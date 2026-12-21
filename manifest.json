@@ -1,0 +1,29 @@
+{
+  "name": "今晚喝点啥 · 派对喝酒游戏",
+  "short_name": "今晚喝点啥",
+  "description": "聚会破冰喝酒游戏合集：转盘、国王扑克牌、真心话大冒险、数字炸弹、吹牛骰子、我有你没有、射龙门、斗牛",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0a14",
+  "theme_color": "#0b0a14",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

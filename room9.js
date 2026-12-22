@@ -87,7 +87,7 @@ let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],eng
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const url=()=>location.origin+location.pathname+'?v=9'+(relayKey?'#join='+relayKey:'#room='+code);
+const url=()=>location.origin+location.pathname+'?v=90'+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{if(!lobby.open)lobby.showModal()};
 el('online').onclick=el('backLobby').onclick=openLobby;
 el('dismiss').onclick=()=>lobby.close();
@@ -122,7 +122,7 @@ async function startRelay(owner){
  relayKey=owner?crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''):ticket[1];
  const raw=Uint8Array.from(relayKey.match(/../g),x=>parseInt(x,16));
  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
- const topic='pt9/'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+ const topic='pt90/'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',raw))).slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
  code='中转房';identity=topic;
  token=sessionStorage.getItem(identity)||crypto.randomUUID();sessionStorage.setItem(identity,token);
  const self=owner?'host':(sessionStorage.getItem(topic+'-id')||crypto.randomUUID()),peers=new Map(),seen=new Set();
@@ -179,7 +179,19 @@ async function startRelay(owner){
    if(!add.length)return;
    add.sort(compare);
    if(seq.length&&compare(seq.at(-1),add[0])>=0){
-    seq=seq.concat(add).sort(compare);launch();return
+    // Independent submissions commute. Keep the current frame and any unfinished input.
+    const overlap=seq.slice(seq.findIndex(m=>compare(m,add[0])>=0)).concat(add);
+    let independent=false;
+    if(overlap.every(m=>m.group==='hub')&&new Set(overlap.map(m=>m.seat)).size===overlap.length){
+      try{
+        const ops=overlap.map(m=>JSON.parse(m.value));
+        independent=ops.every(o=>o.t==='key')||ops.every(o=>o.t==='answer'&&o.r&&o.r===ops[0].r);
+      }catch{}
+    }
+    seq=seq.concat(add).sort(compare);
+    if(!independent)launch();
+    else if(ready)for(const m of add)engine.applyMove(m);
+    return
    }
    for(const a of add)apply(a)
  }
@@ -360,7 +372,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=9#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=90#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
@@ -430,7 +442,7 @@ async function connect(owner,retries=0){relayKey='';
  if(!owner&&!/^\d{6}$/.test(el('pin').value))return note('请输入 6 位房间号');
  const run=++attempt;peer?.destroy();host=owner;active=false;
  code=host?String(100000+random()%900000):el('pin').value;
- identity='party8-v9-'+code;
+ identity='party8-v90-'+code;
  token=sessionStorage.getItem(identity)||crypto.randomUUID();sessionStorage.setItem(identity,token);
  el('relay').disabled=el('createRoom').disabled=el('joinRoom').disabled=true;note('正在连接…');
  try{

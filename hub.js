@@ -27,6 +27,10 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 3 match 💘 灵魂匹配 2 各自回答十题，比较两两答案相似度。仅供娱乐。
 3 mail 📬 匿名信箱 2 各寄一封预设短笺。收件人可拒收、私读、公开或猜作者。
 3 pick 🌙 今晚你选谁 2 情境选人，可选择只看票数、双向匹配或自愿公开。
+3 pulse 💓 心动温度计 2 给同一个暧昧瞬间打分，只公布平均温度。
+3 line 🚦 恋爱红线 2 匿名表态，看看全桌能否达成共识。只公布总票数。
+3 mind 🔮 猜透你的心 2 随机一位主角公开答案，其他人猜主角会怎么选。
+3 date 🌃 午夜碰头 2 选个地点秘密赴约，揭晓各地点的人数，看看谁落单。
 4 wheel 🎡 喝酒大转盘 1 自定义转盘
 4 kings 🃏 国王扑克牌 1 抽牌看规则
 4 cards 💬 真心话大冒险 1 153张题卡
@@ -39,6 +43,17 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 const arr=x=>x.split('|'),questions=arr('旅行去哪 海边 山里|约会 看电影 散步|晚餐 在家做 下馆子|养宠物 猫 狗|假日 睡懒觉 早起|沟通 电话 文字|生活 随性 计划|季节 夏天 冬天|感情 主动 等暗示|收到礼物 惊喜 事先商量|旅行 故地重游 探索新城|矛盾 立即沟通 冷静再聊|一起听歌 摇滚 民谣|聚会 大桌热闹 三五好友|合拍 爱好相同 性格互补|浪漫 鲜花 手写信|散心 独处 找好友|生活地点 繁华都市 安静小镇|遇到难题 想听安慰 想听建议|周末 出门玩 宅在家').map(x=>x.split(' ')),
 missions=arr('让人主动夸你|让人问时间|带动一次鼓掌|让人说你名字两次|引出家乡话|让大家倒数三秒|让人讲笑话|让人提到水果|让人哼歌|让人说真的假的|让人说一种颜色|引出明天的计划|引出一个地名|让大家讨论一道菜|让人说一部电影|让朋友模仿你|引出生日快乐|让人自报星座|引出童年故事|引出一声猫叫'),
 horses=arr('闪电|桃子|追风|阿福|小满|乌龙'),rooms=arr('🌲森林|🏖海滩|🏰城堡|🌋火山|🌙月球'),rps=arr('石头 ✊|剪刀 ✌️|布 🖐️'),letters=arr('你笑起来很好看。|今晚有你在，气氛真好。|谢谢你总是照顾大家。|很高兴今天认识你。|你真的很有趣！|下次还想和你一队。|希望你最近一切顺利。|你值得被认真喜欢。'),challenges=arr('夸夸自己|模仿刚睡醒的猫|给今晚起电影名|哼首歌让人猜|说绕口令|分享小确幸');
+const rules={
+ heart:'双向心动的两人举杯，单向保密',vote:'得票最多的人举杯，并列一起',
+ pick:'只看票数时最高票举杯，双向模式配对举杯，公开模式只展示选择',
+ task:'未报完成的人举杯',match:'最高匹配组合举杯，并列一起',mail:'信箱只传心意，不点名',
+ duo:'五题结束后，默契不足三题的搭档举杯',
+ pulse:'偏离平均分最远的人举杯，并列一起，全员相同免杯',
+ line:'两边都有人选时全桌举杯，一致则免杯',
+ mind:'猜错的人举杯，主角跳过则免杯',date:'独自到场的人举杯'
+};
+const drinkRule=id=>rules[id]?help('🥂 '+rules[id]+'。可换水或跳过。'):'';
+const drinkResult=r=>rules[r.id]?'<div class="toast90"><strong>🥂 本轮谁喝</strong>'+txt(r.cups?.length?list(r.cups):'本轮免杯')+help(r.why||rules[r.id])+help('自愿参与 · 可换水或跳过')+'</div>':'';
 let cat=0,view='',round=null,preview='',task=null,secret='',draft=[],privateMode=false,timer=0,startedAt=0,timeout,openLock=false,keys={},pair,mailbox=[],letterText='',remember=null;
 const button=(op,label,v='',cls='opt')=>'<button class="'+cls+'" data-do="'+op+'" data-v="'+esc(v)+'">'+esc(label)+'</button>',go=(op,label,v)=>button(op,label,v,'go'),line=s=>'<div class="line">'+s+'</div>',options=(op,a)=>line(a.map((x,i)=>button(op,x,i)).join('')),players=(op,a=ids)=>line(a.map(i=>button(op,safe(i),i)).join('')),txt=s=>'<div class="result">'+esc(s)+'</div>',help=s=>'<p>'+esc(s)+'</p>',warn='熟人娱乐 · 匿名仅指界面隐藏身份，结算者设备可处理答案。请勿填写隐私。';
 const hub=document.createElement('section');hub.id='hub';document.querySelector('main').before(hub);
@@ -46,7 +61,7 @@ const back=document.createElement('button');back.id='hubBack';back.textContent='
 function home(){
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
- hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 31 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–20 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">今晚喝点啥 · V9</div>';
+ hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 35 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–20 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
  hub.querySelector('.chosen')?.scrollIntoView?.({block:'nearest',inline:'center'})
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
@@ -54,7 +69,7 @@ function classic(){requestAnimationFrame(()=>window.dispatchEvent(new Event("res
 back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
 function details(id){
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–20 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–20 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -77,9 +92,13 @@ async function begin(id,mode=0,old=null){
  try{
  let r={id,mode,uid:crypto.randomUUID(),dealer:me,alive:old?.alive||ids,turn:one(ids),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
  if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
- if(id==='vote')r.q=one(arr(['谁最会偷偷攒钱？|谁最会选餐厅？|谁最能和陌生人聊起来？|谁最会拍照？|谁最擅长救场？','谁笑起来最让人心动？|谁最擅长制造惊喜？|谁最容易被表白？|谁最懂浪漫？','谁最能藏住心事？|谁最容易旧情复燃？|谁最可能写过没寄出的信？|谁最会假装不在乎？'][mode]));
- if(id==='pick')r.q=one(arr('一起去海边看日出，你选谁？|谁是最好的双人旅行搭子？|谁适合陪你听一场演唱会？|如果要搭档出演爱情电影，你选谁？|你想和谁交换一天生活？|一起开咖啡馆，你选谁？'));
+ if(id==='vote')r.q=one(arr(['谁最会偷偷攒钱？|谁最会选餐厅？|谁最能和陌生人聊起来？|谁最会拍照？|谁最擅长救场？','谁笑起来最让人心动？|谁最擅长制造惊喜？|谁最容易被表白？|谁最懂浪漫？','谁最能藏住心事？|谁最容易旧情复燃？|谁最可能写过没寄出的信？|谁最会假装不在乎？|谁最可能把心动说成玩笑？|谁最可能偷偷喜欢朋友很久？|谁最可能在散场后单独约人？|谁最可能先说喜欢又撤回？'][mode]));
+ if(id==='pick')r.q=one(arr('一起去海边看日出，你选谁？|谁是最好的双人旅行搭子？|谁适合陪你听一场演唱会？|如果要搭档出演爱情电影，你选谁？|你想和谁交换一天生活？|一起开咖啡馆，你选谁？|散场想多走一站，你想和谁同行？|如果今晚要拍一张情侣照，你选谁？|谁说一句想你最容易让你失眠？|假装情侣一天，你选谁？'));
  if(id==='heart')r.q='今晚，你想把心动票投给谁？';
+ if(id==='pulse'){r.q=one(arr('对视三秒，对方突然说「你脸红了」，有多心动？|喜欢的人半夜发来「我想见你」，心动几分？|对方把你设成唯一置顶，心动几分？|散场时对方问「能再陪我走一会吗」，你有多心动？|暗恋的人突然问「你觉得我们像情侣吗」，心动几分？|对方记得你随口提过的小愿望，心动几分？'));r.opts=['0 分','25 分','50 分','75 分','100 分']}
+ if(id==='line'){r.q=one(arr('恋人和前任单独吃饭，你能接受吗？|暧昧期同时和两个人约会，能接受吗？|恋爱半年仍对朋友保密，能接受吗？|恋人留着前任送的情书，能接受吗？|恋人和朋友互称宝贝，能接受吗？|约会时一直回别人的消息，能接受吗？'));r.opts=['可以接受','踩到红线']}
+ if(id==='mind'){let [q,...opts]=one(arr('收到深夜告白，第一反应？ 立刻回拨 假装睡了 截图问朋友|最招架不住哪一招？ 直球表白 温柔照顾 眼神拉丝|约会快结束了，会怎么做？ 约下一次 再走一段 等对方开口|发现好友暗恋自己，会怎么办？ 当面问清 先装不懂 试探一下|最怕被谁看到聊天记录？ 前任 暗恋对象 父母')).split(' ');r.q=q;r.opts=opts}
+ if(id==='date'){r.q='午夜十二点，你会在哪里等心动的人？';r.opts=['天台看星星','海边听浪','街角吃夜宵','末班车站'].slice(0,Math.min(4,n))}
  if(id==='choice')r.opts=one(questions);
  if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
  if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(ids).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
@@ -116,8 +135,30 @@ async function settle(){
  let v={},out='',extra={};for(let i of a)v[i]=await read(r.answers[i]);
  let ok=a.filter(i=>v[i]!==null),vals=ok.map(i=>v[i]);
  const rev=r.reveal?await read(r.reveal):null;
+ if(rules[id])extra.cups=[];
+ if(['pulse','mind','line','date'].includes(id)){
+ const counts=r.opts.map((_,k)=>vals.filter(x=>x===k).length);
+ const summary=r.opts.map((x,k)=>x+' · '+counts[k]+' 人').join('\n');
+ out=summary;
+ if(id==='pulse'&&ok.length){
+ let sum=vals.reduce((a,b)=>a+b,0),dist=i=>Math.abs(v[i]*ok.length-sum),max=Math.max(...ok.map(dist));
+ out='平均心动值 '+(25*sum/ok.length).toFixed(1)+' 分';
+ if(max)extra.cups=ok.filter(i=>dist(i)===max)
+ }
+ if(id==='date')extra.cups=ok.filter(i=>counts[v[i]]===1);
+ if(id==='line'&&counts.every(Boolean))extra.cups=ids;
+ if(id==='mind'){
+ let valid=ok.includes(r.turn);
+ out=valid?safe(r.turn)+' 的答案：'+r.opts[v[r.turn]]:'主角没有作答';
+ if(valid)extra.cups=ok.filter(i=>v[i]!==v[r.turn])
+ }
+ if(ok.length<2){extra.cups=[];extra.why='有效回答不足两人'}
+ }
+ if(id==='heart'||id==='pick'&&r.mode===1)extra.cups=ok.filter(i=>v[i]!==i&&v[v[i]]===i);
+ if(id==='task')extra.cups=ids.filter(i=>!r.claim[i]);
  if(['likely','vote','spy','traitor','pick','secret'].includes(id)){
  let count=i=>vals.filter(x=>x===i).length,rank=ids.filter(count).sort((i,j)=>count(j)-count(i));
+ if(id==='vote'||id==='pick'&&r.mode===0)extra.cups=rank.filter(i=>count(i)===count(rank[0]));
  out=rank.map(i=>safe(i)+'　'+count(i)+' 票').join('\n')||'无人投票';
  if(rev)out+='\n'+(rank[0]===rev[0]&&count(rank[0])>count(rank[1])?'抓到了！':'未能锁定目标。')+'\n'+safe(rev[0])+' · '+(id==='spy'?'卧底词「'+rev[2]+'」\n平民词「'+rev[1]+'」':rev[1]+'\n请大家确认任务是否完成')
  }
@@ -149,12 +190,14 @@ async function settle(){
  if(!ok.includes(i)||!ok.includes(j))return showToast('请等两位搭档回答');
  let points=r.points+Number(same),score=r.score.map((x,k)=>x+Number(!r.duo.includes(k)&&v[k]===(same?0:1)));
  out=r.duo.map(k=>safe(k)+'：'+qs[1+v[k]]).join('\n')+'\n'+(same?'默契成功！':'各有所爱')+' · '+points+'/'+(r.phase+1);
+ if(r.phase===4&&points<3)extra.cups=r.duo;else if(r.phase<4)extra.why="第 5 题结束后结算";
  if(r.phase===4)out+='\n默契度 '+points*20+'%\n'+ids.filter(k=>!r.duo.includes(k)).map(k=>safe(k)+' 猜中 '+score[k]+' 题').join('\n');
- extra={points,score}
+ Object.assign(extra,{points,score})
  }
  if(id==='match'){
  const rows=[];for(let i of ok)for(let j of ok)if(i<j)rows.push([v[i].filter((x,k)=>x===v[j][k]).length*10,i,j]);
  out=rows.sort((a,b)=>b[0]-a[0]).map(([p,i,j])=>safe(i)+' × '+safe(j)+'　'+p+'%').join('\n')||'有效回答不足两人'
+ extra.cups=[...new Set(rows.filter(row=>row[0]===rows[0][0]).flatMap(row=>row.slice(1)))]
  }
  if(r===round)send('end',{out:out||'本轮没有有效回答',...extra},r)
  }finally{openLock=false}
@@ -219,11 +262,11 @@ function render(){
  const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
  clearInterval(timer);
  hub.style.setProperty('--tint',groups[g.group][4]);
- let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong></div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule);
+ let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong></div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+drinkRule(id);
  if(r.done){
  let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
  if(id==='race')h+=horses.map((x,k)=>'<div class="track"><small>'+x+'</small><span style="--time:'+(2+r.order.indexOf(k)*.33)+'s;--mid:'+r.mid[k]+'%">🏇</span></div>').join('');
- hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>'+txt(r.out)+'</div>'+(lead?go(more?'next':'again',more?'下一轮':'再玩一局'):'')+button('home','回到大厅');return
+ hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>' +drinkResult(r)+txt(r.out)+'</div>'+(lead?go(more?'next':'again',more?'下一轮':'再玩一局'):'')+button('home','回到大厅');return
  }
  if(['balloon','memory','croc','wire','bombpass'].includes(id)){
  let mine=r.turn===me;
@@ -249,6 +292,8 @@ function render(){
  if(id==='pick')a+=help(['只看票数','仅双向公布','提交即自愿公开选择'][r.mode]);
  a+=players('answer',ids.filter(i=>i!==me))
  }
+ if(id==='mind')h+=help(me===r.turn?'你是主角，答案会公开':'猜猜 '+nm(r.turn)+' 怎么选');
+ if(['mind','pulse','line','date'].includes(id))a=options('answer',r.opts);
  if(id==='choice')a=txt(r.opts[0])+options('answer',r.opts.slice(1));
  if(id==='high')a=options('card',['保留原牌','换一张']);
  if(id==='race')a=options('answer',horses.map(x=>'🏇 '+x));

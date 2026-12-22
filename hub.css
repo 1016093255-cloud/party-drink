@@ -28,9 +28,6 @@ body.hubMode header{position:relative;background:transparent;border:0}
 #hub .result{font-size:18px;white-space:pre-line;line-height:1.75;margin:12px 0}
 #hub input,#hub select{display:block;width:100%;font-size:16px;color:white;background:#241c38;padding:12px;border:1px solid #ffffff27;border-radius:12px;margin:7px 0}
 #hub .tiny{font-size:13px;color:var(--tint);padding:10px 0}
-#hub .track{height:40px;background:#ffffff0a;border-bottom:1px dashed #ffffff38;position:relative;margin:4px;border-right:3px solid #fff}
-#hub .track span{position:absolute;font-size:24px;animation:ride var(--time) ease-in-out both}
-@keyframes ride{from{left:0}45%{left:var(--mid)}to{left:calc(100% - 36px)}}
 #hub .board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 #hub .board button{padding:10px 0;font-size:21px}
 #hub .pad{height:150px;font-size:24px;font-weight:900}
@@ -40,8 +37,6 @@ body.hubMode header{position:relative;background:transparent;border:0}
 #hub .foot{margin-top:16px;text-align:center;font-size:12px;color:#b4a6c9}
 @media(max-width:360px){#hub .tile{padding:10px}#hub .banner:after{font-size:48px;right:10px}}
 @keyframes hubResult{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-#hub .track span{transform:scaleX(-1)}
-#hub .track small{position:absolute;left:8px;top:10px;opacity:.8}
 #hub .rail{scrollbar-width:none}
 #hub .tile{min-height:126px}
 #hub .tile:hover,#hub .opt:hover{border-color:var(--tint)}
@@ -63,3 +58,53 @@ body.hubMode header{position:relative;background:transparent;border:0}
 #hub .actionDock .go{flex:1}
 #hub .actionDock .opt{width:auto;min-height:54px}
 #hub .actionDock p{flex:1}
+
+/* Longmen Cup */
+#hub .derby{margin:12px auto;border-radius:20px;overflow:hidden;border:1px solid #ffd6984d;background:#153c42;box-shadow:0 12px 28px #08061655}
+#hub .sky{height:70px;position:relative;isolation:isolate;background:radial-gradient(circle at 67% 79%,#fff6b4 0 19px,transparent 20px),linear-gradient(#51419a,#d57898 55%,#ffbd76);display:flex;align-items:flex-start;justify-content:space-between;padding:10px 12px;color:white;text-shadow:0 2px 4px #311038;font-size:15px;border-bottom:4px double #ffe9bd}
+#hub .sky:before,#hub .sky:after{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(0 78%,12% 52%,23% 76%,42% 61%,62% 90%,81% 61%,94% 77%,100% 51%,100% 100%,0 100%);background:#57386e}
+#hub .sky:after{background:#213452;transform:scaleX(-1) translateY(10px)}
+#hub .sky span{font-weight:800;color:#fff1b3}
+#hub .lane{height:clamp(43px,6.3vh,58px);display:flex;align-items:center;position:relative;overflow:hidden;background:repeating-linear-gradient(110deg,#ffffff04 0 28px,transparent 28px 56px),#206055;border-bottom:1px dashed #a4e6c851}
+#hub .lane:nth-child(odd){background-color:#184e4a}
+#hub .lane.winner{background:linear-gradient(95deg,#75562a,#a57529)}
+#hub .lane b{width:58px;text-align:center;color:var(--team);font-size:12px;line-height:1.6;background:#0c162877;padding:5px 0;border-radius:0 18px 18px 0}
+#hub .lane:before{content:"";position:absolute;inset:0 35px 0 auto;width:10px;background:conic-gradient(#fffa 25%,#191632 0 50%,#fffa 0 75%,#191632 0) 0 0/10px 10px}
+#hub .lane em{position:absolute;right:5px;width:25px;text-align:center;font-weight:900;color:#fff4b9;font-size:18px}
+#hub .runway{position:absolute;left:57px;right:calc(33px + var(--horse));--horse:clamp(60px,9vh,84px);height:100%}
+#hub .runner{width:100%;height:100%;display:flex;align-items:center}
+#hub .pony{width:var(--horse);max-height:100%;overflow:visible;flex:none}
+#hub .leg{fill:none;stroke:var(--coat);stroke-width:4.5;transform-origin:29px 31px;transform:rotate(-33deg)}
+#hub .front{transform-origin:56px 31px;transform:rotate(34deg)}
+#hub .far{stroke:#583242;transform:rotate(-55deg)}
+#hub .front.far{transform:rotate(52deg)}
+#hub .running .leg{animation:stride .36s var(--phase) ease-in-out infinite alternate}
+#hub .running .front{animation-direction:alternate-reverse}
+#hub .running .far{animation-delay:calc(var(--phase) - .13s)}
+#hub .running .gallop{animation:bob .36s var(--phase) ease-in-out infinite}
+@keyframes stride{from{transform:rotate(-61deg)}to{transform:rotate(7deg)}}
+#hub .running .front{animation-name:reach}
+@keyframes reach{from{transform:rotate(-7deg)}to{transform:rotate(61deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+#hub #podium94:not([hidden]) > .box{animation:hubResult .34s both}
+#hub .racePick{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;padding:10px 0}
+#hub .racePick svg{width:54px}
+#hub .burst{font-size:56px;position:relative;display:grid;place-items:center;height:112px;overflow:hidden;animation:pop94 .38s both}
+#hub .burst i{position:absolute;width:6px;height:12px;border-radius:2px;animation:scatter .85s ease-out both}
+@keyframes scatter{from{transform:rotate(var(--angle)) translateY(0)}to{transform:rotate(var(--angle)) translateY(-125px) rotate(220deg);opacity:0}}
+@keyframes pop94{0%{transform:scale(.55);opacity:0}70%{transform:scale(1.08)}}
+#hub .pump{height:176px;display:grid;place-items:center;background:radial-gradient(ellipse,#ef477528,transparent 70%)}
+#hub .pump i{position:relative;width:106px;height:126px;border-radius:50% 50% 49% 49% / 43% 43% 57% 57%;background:radial-gradient(ellipse at 26% 22%,#fff9 0 4%,transparent 12%),radial-gradient(circle at 34% 32%,#ffac83,#fe416e 52%,#b01659 78%,#ff6084);box-shadow:inset 3px -4px 10px #ffbc9677,0 10px 32px #e92a6550;animation:inflate94 .4s both}
+#hub .pump i:after{content:"";position:absolute;top:98%;left:43%;border:8px solid transparent;border-bottom:12px solid #ed4774;transform:translateY(-8px)}
+@keyframes inflate94{0%{transform:scale(var(--from))}70%{transform:scale(calc(var(--size) + .05))}100%{transform:scale(var(--size))}}
+#hub .fuse{background:radial-gradient(circle,#ff673855,transparent 55%);animation:fuse94 .72s ease-in-out infinite alternate}
+@keyframes fuse94{to{transform:rotate(7deg) scale(1.13)}}
+#hub .board button.face94{background:#493859;opacity:1;animation:flip94 .25s ease-out both}
+@keyframes flip94{from{transform:perspective(320px) rotateY(90deg)}}
+#hub .board .cut94{background:linear-gradient(0deg,transparent 44%,var(--wire) 44% 54%,transparent 54%),#15172c}
+#hub .cut94 b{display:inline-block;min-width:32px;border-radius:12px;font-size:18px;padding:3px;background:#202036;border:2px solid var(--wire)}
+#hub .board .spent94{opacity:.42;background:#0c1123;color:#7cf5bd}
+#hub button.pad.hot{animation:pop94 .16s both}
+@media(prefers-reduced-motion:reduce){#hub .burst i{display:none}#hub .running *,#hub .fuse{animation:none!important}}
+
+

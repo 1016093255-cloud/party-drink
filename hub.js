@@ -215,7 +215,7 @@ function act(r,x,i){
  else if(ids.includes(x)&&x!==i)r.turn=x
  }
  if(r.id==='balloon'&&[1,2,3].includes(x)){
- r.size+=x;r.log=safe(i)+' 充了 '+x+' 下';if(r.size>=r.limit)end('🎈 第 '+r.limit+' 下爆了，'+safe(i)+' 中招！');else next()
+ r.beforeSize=r.size;r.size+=x;r.log=safe(i)+' 充了 '+x+' 下';if(r.size>=r.limit)end('🎈 第 '+r.limit+' 下爆了，'+safe(i)+' 中招！');else next()
  }
  if(['croc','wire'].includes(r.id)&&range(12).includes(x)&&!r.used.includes(x)){
  r.used.push(x);if(x===r.trap)end('第 '+(x+1)+' 号！'+safe(i)+' 中招了');else next()
@@ -283,6 +283,81 @@ function progress(){
  $('count9').textContent=submitted(round).length+' / '+eligible(round).length+' 已提交';
  if(round.answers[me]&&$('answer9')&&round.id!=='task'&&round.id!=='mail')$('answer9').innerHTML=help('已提交，全员交齐后倒数 3 秒自动揭晓。')
 }
+const silks=['#ffce55','#ff829e','#66ebd2','#a6a3ff','#9ade63','#76c4ff'];
+function pony(i){
+ const coat=['#b35d32','#e4c3a2','#835047','#ab6547','#c87b3c','#d9def1'][i];
+ return `<svg viewBox="0 0 90 56" aria-hidden="true" class="pony" style="--coat:${coat};--silk:${silks[i]};--phase:-${i*.07}s">
+ <ellipse cx="44" cy="52" rx="32" ry="2" fill="#101524" opacity=".4"/>
+ <g class="gallop" stroke-linecap="round" stroke-linejoin="round">
+ <path class="leg rear far" d="M29 31L23 41 15 48 11 48"/>
+ <path class="leg front far" d="M56 31L64 40 73 47 77 47"/>
+ <path fill="#392332" d="M28 26Q19 16 9 25L1 24Q6 31 19 28L10 33Q20 33 28 26"/>
+ <path fill="#392332" d="M47 27Q53 11 71 11L58 26Z"/>
+ <path fill="var(--coat)" stroke="#301d2b" stroke-width="1.3" d="M22 31Q20 20 33 22L49 25Q58 17 65 14L65 8 70 14 75 13 83 22Q85 27 79 27L68 23Q64 29 60 36Q55 41 39 37Q23 40 22 31Z"/>
+ <path class="leg rear" d="M29 31L23 41 15 48 11 48"/>
+ <path class="leg front" d="M56 31L64 40 73 47 77 47"/>
+ <path stroke="#342033" stroke-width="1.5" fill="none" d="M77 17L73 25Q64 31 54 21"/>
+ <circle cx="73" cy="18" r="1.5" fill="#241621"/>
+ <path d="M33 23L50 24 48 34 34 33Z" fill="var(--silk)" stroke="#fff"/>
+ <path d="M42 21L51 25 46 30" stroke="white" stroke-width="5" fill="none"/>
+ <path d="M46 30L42 33" stroke="#282232" stroke-width="4"/>
+ <path d="M42 20L53 11" stroke="var(--silk)" stroke-width="9"/>
+ <path d="M52 13L54 21 63 21" stroke="var(--silk)" stroke-width="4" fill="none"/>
+ <circle cx="59" cy="10" r="5" fill="#ffcea4"/>
+ <path d="M53 9Q55 -2 64 6L67 8Z" fill="var(--silk)"/>
+ <path d="M60 10L63 10" stroke="#201830" stroke-width="2"/>
+ </g></svg>`
+}
+function derby(){
+ return '<section class="derby"><div class="sky"><b>龙门杯 ‧ 冲刺赛</b><span id="call94" aria-live="polite">各就各位</span></div>'+
+ horses.map((x,i)=>'<div class="lane" style="--team:'+silks[i]+'"><b>'+(i+1)+' '+x+'</b><div class="runway"><div class="runner">'+pony(i)+'</div></div><em></em></div>').join('')+'</section>'
+}
+function runDerby(r){
+ const track=hub.querySelector('.derby'),panel=$('podium94');
+ if(!track||!panel)return;
+ const reduced=window.replayingTable||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+ const call=$('call94'),lanes=[...track.querySelectorAll('.lane')];
+ const finish=()=>{
+   if(!track.isConnected)return;
+   call.textContent='🏆 '+horses[r.order[0]]+' 夺冠';
+   lanes.forEach((lane,i)=>{
+     const rank=r.order.indexOf(i);
+     lane.classList.remove('running');
+     lane.querySelector('em').textContent=rank+1;
+     lane.classList.toggle('winner',rank===0)
+   });
+   panel.hidden=false
+ };
+ if(reduced||!track.animate){
+   lanes.forEach(l=>l.querySelector('.runner').style.transform='translateX(100%)');
+   finish();return
+ }
+ const cue=(ms,text)=>setTimeout(()=>{if(track.isConnected)call.textContent=text},ms);
+ cue(450,'开跑！');cue(2350,'弯道加速');cue(3850,'最后冲刺！');
+ // Use the room's shared pace and finishing order, never local randomness.
+ const runs=lanes.map((lane,i)=>{
+   const runner=lane.querySelector('.runner'),rank=r.order.indexOf(i);
+   const pace=(r.mid[i]-42)/22;
+   lane.classList.add('running');
+   const frames=[0,19+pace*7,43-pace*9,68+pace*6,85-pace*3,100].map((x,j)=>({
+     offset:[0,.21,.43,.67,.84,1][j],transform:'translateX('+x+'%)'
+   }));
+   const anim=runner.animate(frames,{duration:4400+rank*190,delay:450,fill:'both'});
+   anim.onfinish=()=>{
+     lane.classList.remove('running');
+     lane.querySelector('em').textContent=rank+1;
+     if(!rank){lane.classList.add('winner');call.textContent='🏆 '+horses[i]+' 夺冠'}
+   };
+   return anim.finished
+ });
+ Promise.all(runs).then(finish,finish)
+}
+function burst(id){
+ const icon={wire:'💥',bombpass:'💥',balloon:'🎉',croc:'🐊',memory:'🏆'}[id];
+ return icon?'<div class="burst" aria-hidden="true">'+icon+range(14).map(i=>'<i style="--angle:'+i*360/14+'deg;background:'+silks[i%6]+'"></i>').join('')+'</div>':''
+}
+
+
 function render(){
  const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
  clearInterval(timer);
@@ -291,22 +366,31 @@ function render(){
  if(r.done){
  document.documentElement.scrollTop=0;
  let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
- if(id==='race')h+=horses.map((x,k)=>'<div class="track"><small>'+x+'</small><span style="--time:'+(2+r.order.indexOf(k)*.33)+'s;--mid:'+r.mid[k]+'%">🏇</span></div>').join('');
- hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>' +drinkResult(r)+txt(r.out)+'</div>'+dock((lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));return
+ const racing=id==='race';
+ const result='<div class="box"><strong>本轮结果</strong>'+drinkResult(r)+txt(r.out)+'</div>'+dock((lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
+ hub.innerHTML=h+(racing?derby()+'<div id="podium94" hidden>'+result+'</div>':burst(id)+result);
+ if(racing)runDerby(r);
+ return
  }
  if(['balloon','memory','croc','wire','bombpass'].includes(id)){
  let mine=r.turn===me;
  h+='<div class="box"><strong>'+(mine?'轮到你了':'轮到 '+nm(r.turn))+'</strong>'+help(r.log);
  if(id==='bombpass'){
- h+='<div class="orb">💣</div>'+(mine?players('act',ids.filter(i=>i!==me)):help('等对方传递炸弹'));
+ h+='<div class="orb fuse">💣</div>'+(mine?players('act',ids.filter(i=>i!==me)):help('等对方传递炸弹'));
  timer=setInterval(()=>{if(Date.now()>=r.until){clearInterval(timer);if(mine)send('act',-1,r)}},150)
- }else if(id==='balloon')h+='<div class="orb" style="font-size:'+(38+r.size*3)+'px">🎈</div>'+txt('已充 '+r.size+' 下')+(mine?options('air',['充 1 下','充 2 下','充 3 下']):'');
+ }else if(id==='balloon'){
+ const scale=n=>.46+n*.032;
+ h+='<div class="pump"><i style="--from:'+scale(r.beforeSize||0)+';--size:'+scale(r.size)+'"></i></div>'+txt('已充 '+r.size+' 下')+(mine?options('air',['充 1 下','充 2 下','充 3 下']):'')
+ }
  else{
  let mem=id==='memory';
  h+='<div class="board">'+range(mem?16:12).map(k=>{
  let used=r.used.includes(k),face=mem&&r.up.includes(k);
  let val=used?'✓':face?Array.from('🍓🍋🍏🍉🍇🍒🥝🥭')[r.faces[k]]:mem?'？':id==='wire'?['🔴','🟢','🟡','🔵'][k%4]+(k+1):'🦷'+(k+1);
- return button('act',val,k).replace('<button','<button '+(used||face||!mine?'disabled':''))}).join('')+'</div>';
+ const wire=id==='wire'&&!used;
+ const cls=used?'spent94':face?'face94':wire?'cut94':'';
+ const style=wire?' style="--wire:'+['#ff567e','#45e1ac','#ffca56','#588eff'][k%4]+'"':'';
+ return '<button class="opt '+cls+'" data-do="act" data-v="'+k+'"'+style+(used||face||!mine?' disabled':'')+'>'+(wire?'<b>'+(k+1)+'</b>':val)+'</button>'}).join('')+'</div>';
  if(mem)h+=(r.up.length===2?go('act','翻回并换人',-1):'')+help(ids.map(i=>nm(i)+' '+r.score[i]+' 分').join(' · '))
  }
  hub.innerHTML=h+'</div>';return
@@ -322,7 +406,7 @@ function render(){
  if(['mind','pulse','line','date'].includes(id))a=options('answer',r.opts);
  if(id==='choice')a=txt(r.opts[0])+options('answer',r.opts.slice(1));
  if(id==='high')a=options('card',['保留原牌','换一张']);
- if(id==='race')a=options('answer',horses.map(x=>'🏇 '+x));
+ if(id==='race')a=line(horses.map((x,i)=>'<button class="opt racePick" data-do="answer" data-v="'+i+'" style="color:'+silks[i]+'">'+pony(i)+(i+1)+' '+x+'</button>').join(''));
  if(id==='speed'||id==='ten')a=go('clock','准备开始');
  if(id==='rps'||id==='escape'){h+=help('第 '+(r.phase+1)+' 轮 · '+esc(list(r.alive)));a=options('answer',id==='rps'?rps:rooms)}
  if(id==='lies'){

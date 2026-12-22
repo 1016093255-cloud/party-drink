@@ -62,6 +62,10 @@ function home(){
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
  hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 35 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–20 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
+ if(cat===0){
+ const classics=Object.values(games).filter(g=>g.group===4&&g.id!=='scoreboard');
+ hub.querySelector('.rail').insertAdjacentHTML('afterend','<div class="sub"><b>经典游戏</b>'+button('pick','🏆 记分榜','scoreboard','tiny')+'</div><div class="quick91">'+classics.map(g=>button('pick',g.icon+' '+g.title,g.id,'quickGame')).join('')+'</div>')
+ }
  hub.querySelector('.chosen')?.scrollIntoView?.({block:'nearest',inline:'center'})
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
@@ -253,20 +257,42 @@ function receive({value,seat:i}){
  }
 }
 
+const dock=html=>'<div class="actionSpace"></div><div class="actionDock">'+html+'</div>';
+let revealTimer, pendingAnswers;
+function countdown(r){
+ if(r.done||['mail','task','king'].includes(r.id)||!submitted(r).length||submitted(r).length!==eligible(r).length||pendingAnswers===r.answers)return;
+ clearInterval(revealTimer);
+ const batch=pendingAnswers=r.answers, deadline=Date.now()+3000;
+ async function tick(){
+   if(r!==round||r.done||r.answers!==batch){clearInterval(revealTimer);return}
+   const left=Math.ceil((deadline-Date.now())/1000);
+   const status=$('count9');
+   if(status&&view===r.uid)status.textContent=left>0?'全员已提交 · '+left+' 秒后'+(r.id==='secret'&&!r.story?'抽取故事':'揭晓结果'):'等待发起人同步结果…';
+   if(left>0||openLock)return;
+   clearInterval(revealTimer);
+   if(me===r.dealer){
+     try{await settle()}catch(e){console.error(e)}
+     if(r===round&&!r.done&&r.answers===batch&&$('count9'))$('count9').textContent='未能同步，请手动揭晓';
+   }
+ }
+ revealTimer=setInterval(tick,150);tick()
+}
 function progress(){
+ if(round)countdown(round);
  if(!round||!$('count9'))return;
  $('count9').textContent=submitted(round).length+' / '+eligible(round).length+' 已提交';
- if(round.answers[me]&&$('answer9')&&round.id!=='task'&&round.id!=='mail')$('answer9').innerHTML=help('已提交，等待本轮发起人揭晓。')
+ if(round.answers[me]&&$('answer9')&&round.id!=='task'&&round.id!=='mail')$('answer9').innerHTML=help('已提交，全员交齐后倒数 3 秒自动揭晓。')
 }
 function render(){
  const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
  clearInterval(timer);
- hub.style.setProperty('--tint',groups[g.group][4]);
+ hub.style.setProperty('--tint',groups[g.group][3]);
  let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong></div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+drinkRule(id);
  if(r.done){
+ document.documentElement.scrollTop=0;
  let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
  if(id==='race')h+=horses.map((x,k)=>'<div class="track"><small>'+x+'</small><span style="--time:'+(2+r.order.indexOf(k)*.33)+'s;--mid:'+r.mid[k]+'%">🏇</span></div>').join('');
- hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>' +drinkResult(r)+txt(r.out)+'</div>'+(lead?go(more?'next':'again',more?'下一轮':'再玩一局'):'')+button('home','回到大厅');return
+ hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>' +drinkResult(r)+txt(r.out)+'</div>'+dock((lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));return
  }
  if(['balloon','memory','croc','wire','bombpass'].includes(id)){
  let mine=r.turn===me;
@@ -331,10 +357,10 @@ function render(){
  if(skip)a+=button('skip','跳过 / 弃权');
  if(!eligible(r).includes(me)&&id!=='lies')a=help('本轮观战中');
  h+='<div class="box"><div id="answer9">'+a+'</div></div>';
- if(!['king','task'].includes(id)&&!(id==='lies'&&!r.lines))h+='<strong id="count9"></strong>';
- if(manual&&lead)h+=go('settle',id==='secret'&&!r.story?'随机抽一条故事':'揭晓结果');
- if(!lead&&manual)h+=help('由 '+nm(r.dealer)+' 揭晓');
- hub.innerHTML=h+help(warn);progress()
+ let actions=manual&&id!=='task'?'<strong id="count9" role="status"></strong>':'';
+ if(manual&&lead)actions+=go('settle',id==='secret'&&!r.story?'随机抽一条故事':'揭晓结果');
+ if(!lead&&id==='task')actions+=help('由 '+nm(r.dealer)+' 揭晓');
+ hub.innerHTML=h+help(warn)+(actions?dock(actions):'');progress()
 }
 hub.onclick=async e=>{
  let b=e.target.closest('button[data-do]');if(!b||b.disabled)return;

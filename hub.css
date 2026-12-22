@@ -51,3 +51,15 @@ body.hubMode header{position:relative;background:transparent;border:0}
 @media(prefers-reduced-motion:reduce){#hub *{animation-duration:.01s!important;animation-delay:0s!important}}
 
 #hub .toast90{background:#ffbd5214;border:1px solid #ffbd5266;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere;color:#ffd083}
+
+#hub .quick91{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+#hub .quickGame{background:#292239;border:1px solid #ffc87942;border-radius:14px;font-size:14px;font-weight:700;padding:12px 2px}
+@media(min-width:560px){#hub .quick91{grid-template-columns:repeat(3,1fr)}}
+#hub button.go{background:linear-gradient(115deg,#ffda83,#ffa96d);color:#24122a;font-size:18px;font-weight:900;line-height:1.4;min-height:54px;border:1px solid #ffeab1;box-shadow:0 4px 16px #ffb05626}
+#hub button[data-do=clock]{min-height:68px;font-size:21px}
+#hub .actionSpace{height:calc(120px + env(safe-area-inset-bottom,0px))}
+#hub .actionDock{position:fixed;z-index:80;bottom:0;left:0;right:0;margin:auto;max-width:870px;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#181529;border-top:1px solid #ffffff26;box-shadow:0 -8px 20px #09061466;border-radius:20px 20px 0 0}
+#hub .actionDock strong{width:100%;text-align:center;font-size:16px;color:#ffdb8a}
+#hub .actionDock .go{flex:1}
+#hub .actionDock .opt{width:auto;min-height:54px}
+#hub .actionDock p{flex:1}

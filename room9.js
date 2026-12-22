@@ -76,7 +76,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <strong id="codeLabel" style="font-size:24px;letter-spacing:3px;color:#ffce70"></strong>
 <div id="partyQR"></div><button id="invite">复制邀请链接</button>
 <p id="seats" style="margin:10px 0;overflow-wrap:anywhere"></p>
-<small>中转房开局后，房主暂离时其他人也能切换游戏。记分按当前玩家。仅适合熟人娱乐，暗牌不防作弊。开局后锁定座位，断线可重连。</small>
+<small>中转房开局后，房主暂离时其他人可切换游戏。新一局按在线人数开局，暂离者回来后下一局入座。轮到暂离玩家时可跳过，发起人暂离时可重新开局。记分按当前玩家。仅适合熟人娱乐，暗牌不防作弊。开局后锁定座位，断线可重连。</small>
 <button id="begin" class="hot">开始游戏</button>
 <button id="repair" hidden>恢复中转连接</button> <button id="awake" hidden>保持亮屏</button><small id="health" role="status"></small><button id="again">重新连接</button>
 <button id="leave">退出房间</button>
@@ -88,7 +88,7 @@ let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],eng
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const url=()=>location.origin+location.pathname+'?v=95'+(relayKey?'#join='+relayKey:'#room='+code);
+const url=()=>location.origin+location.pathname+'?v=96'+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{if(!lobby.open)lobby.showModal()};
 el('online').onclick=el('backLobby').onclick=openLobby;
 el('dismiss').onclick=()=>lobby.close();
@@ -197,9 +197,14 @@ async function startRelay(owner){
    for(const a of add)apply(a)
  }
  function group(data){send('table',{...data,round:config.seed,seat:me})}
+ let replyTimer,lastPulse=0;
+ function replySoon(){
+   if(replyTimer||document.hidden)return;
+   replyTimer=setTimeout(()=>{replyTimer=null;pulse()},Math.max(180,800-(Date.now()-lastPulse))+me*35)
+ }
  function pulse(request=false){
    if(!started||!live||document.hidden)return;
-   group({t:'presence',counts,request});
+   lastPulse=Date.now();group({t:'presence',counts,request});
  }
  function mark(i,away){
    let p=roster[i];if(!p)return;
@@ -212,32 +217,35 @@ async function startRelay(owner){
    if(m.t==='end'&&m.seat===0){error('房主已解散房间');openLobby();return}
    mark(m.seat,m.t==='away');
    if(m.t==='turn'&&m.move?.seat===m.seat)merge([m.move]);
-   if(m.t==='missing'&&Array.isArray(m.moves)){merge(m.moves);el('health').textContent='已补齐 '+seq.length+' 次操作';pulse()}
+   if(m.t==='missing'&&Array.isArray(m.moves)){merge(m.moves);el('health').textContent='已补齐 '+seq.length+' 次操作';replySoon()}
    if(m.t==='presence'&&Array.isArray(m.counts)){
-     if(m.request)pulse();if(!m.request&&active)el('health').textContent='中转已连接 · 已记录 '+seq.length+' 次操作';
+     if(m.request)replySoon();if(!m.request&&active)el('health').textContent='中转已连接 · 已记录 '+seq.length+' 次操作';
      let batch=[],need=false;
      for(let i=0;i<roster.length;i++){
        const n=m.counts[i]||0;if(!Number.isSafeInteger(n)||n<0)continue;
        if(n>(counts[i]||0))need=true;
-       for(let j=n+1;j<=(counts[i]||0)&&batch.length<240;j++)batch.push(rows[i].get(j))
+       for(let j=n+1;j<=Math.min(counts[i]||0,n+240);j++)batch.push(rows[i].get(j))
      }
      if(batch.length&&!pending.has(from)){
        const rank=roster.filter((p,i)=>i<me&&!p.away&&i!==m.seat).length;
        pending.set(from,setTimeout(()=>{
          pending.delete(from);
          if(!live||closed)return;
-         batch.sort(compare);for(let i=0;i<batch.length;i+=8)send(from,{t:'missing',round:config.seed,seat:me,moves:batch.slice(i,i+8)})
-       },rank*280))
+         // Send the oldest missing events first, across all seats.
+         batch.sort(compare);
+         for(let i=0;i<Math.min(240,batch.length);i+=16)send(from,{t:'missing',round:config.seed,seat:me,moves:batch.slice(i,i+16)})
+       },(m.request?0:350)+rank*700))
      }else if(!batch.length&&pending.has(from)){clearTimeout(pending.get(from));pending.delete(from)}
-     if(need&&!m.request&&Date.now()-(peer.lastAsk||0)>1500){peer.lastAsk=Date.now();pulse(true)}
+     if(need&&!m.request&&Date.now()-(peer.lastAsk||0)>1500){peer.lastAsk=Date.now();replySoon()}
    }
  }
  shared={
   id:self,
+  announce(data){send('table',data)},
   start(){
     if(!byId.size&&seq.length){let old=seq;seq=[];merge(old)}
     for(let i=0;i<roster.length;i++)seenAt[i]??=Date.now();
-    pulse(true)
+    replySoon()
   },
   move(a){
     if(!live)return;
@@ -250,14 +258,22 @@ async function startRelay(owner){
  };
 
  function receive(from,m){
-  if(m.round!=null)return tableMessage(from,m);
+  if(m.round!=null){
+    if(!started&&!owner&&m.t==='presence'&&Date.now()-last>3000){last=Date.now();hello()}
+    return tableMessage(from,m)
+  }
+  if(m.t==='kickoff'&&!owner&&from==='host'&&!started){
+    const seat=m.config?.ids?.indexOf(self);
+    if(!(seat>0))return;
+    m={...m,t:'init',me:seat,seq:[],total:0}
+  }
   if(started&&m.t!=='check'&&m.t!=='hello'&&m.t!=='end')return;
 
   if(from===self&&m.t==='check'){probe=Date.now();return}
   if(owner){
    if(!/^[a-f0-9-]{36}$/.test(from))return;
    let c=peers.get(from);
-   if(started&&m.t==='hello'&&c?.seat!=null){c.offset=0;snapshot(c);return}
+   if(started&&m.t==='hello'&&c?.seat!=null){c.send({t:'kickoff',config,roster});return}
    if(!c&&m.t==='hello'){
     let events={};
     c={id:from,open:true,on:(e,f)=>events[e]=f,send:data=>send(from,data),close(){if(!this.open)return;this.open=false;peers.delete(from);events.close?.()},push:m=>events.data?.(m)};
@@ -269,7 +285,7 @@ async function startRelay(owner){
    status(c,false);
    if(m.t==='hello'){c.offset=Number.isSafeInteger(m.offset)&&m.game===config?.seed&&m.offset>=0&&m.offset<=seq.length?m.offset:0;c.v5=Number.isSafeInteger(m.offset)}
    if(m.t==='bye')return c.close();
-   if(m.t==='ping')return c.send({t:'pong',n:seq.length,started});
+   if(m.t==='ping')return;
    if(m.t==='hello'&&c.seat!=null)return snapshot(c);
    c.push(m);return
   }
@@ -336,6 +352,7 @@ async function startRelay(owner){
      let age=Date.now()-c.time;
      if(age>300000)c.close();else if(age>20000)status(c,true)
     }
+    broadcast({t:'pong',n:seq.length,started})
    }else if(!active||Date.now()-last>20000){active=false;health('等待房主 · 自动重连中');hello()}
    else send('host',{t:'ping'})
  },5000);
@@ -355,6 +372,7 @@ async function startRelay(owner){
 el('invite').onclick=async()=>{try{await navigator.clipboard.writeText(url());note('已复制，发给朋友即可加入')}catch{note(url())}};
 function bar(t){el('partyInfo').textContent=code+' · '+t}
 function draw(){
+ if(ready&&started)engine?.refreshAway?.();
  el('repair').hidden=!relayKey;el('awake').hidden=!navigator.wakeLock;el('entry').hidden=true;el('waiting').hidden=false;
  el('codeLabel').textContent=relayKey?'中转房间 · 扫码加入':'房间 '+code;
  el('seats').textContent=roster.filter(p=>p.on&&!p.away).length+'/10 在线 · '+roster.map((p,i)=>p.name+(i===0?' ♛':'')+(i===me?'（你）':'')+(!p.on?' 离线':p.away?' 暂离':' 在线')).join('、');
@@ -364,7 +382,7 @@ function draw(){
  if(!started&&!el('partyQR').children.length){let q=qrcode(0,'M');q.addData(url());q.make();el('partyQR').innerHTML=q.createImgTag(4,16)}
  el('partyQR').hidden=started;el('invite').hidden=started;
 }
-function broadcast(m){for(let c of connections.values())if(c.open)c.send(m)}
+function broadcast(m){if(relayKey&&shared)return shared.announce(m);for(let c of connections.values())if(c.open)c.send(m)}
 function sync(){draw();broadcast({t:'list',roster})}
 function snapshot(c){
  if(!c.v5)return c.send({t:'init',roster,config,seq,me:c.seat});
@@ -373,7 +391,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=95#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=96#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
@@ -387,6 +405,7 @@ function accept(a,seat){
  if(a.group==='base'&&a.idx>=0&&engine.hostOnly(a.idx)&&seat!==0)return;
  const move={seat,group:a.group,idx:a.idx,value:a.value};apply(move);broadcast({t:'move',move,n:seq.length});
 }
+window.partyPresent=i=>i===me||(!!roster[i]?.on&&!roster[i].away);
 window.canStartHub=()=>host||!!(relayKey&&roster[0]?.away);
 window.playMove=a=>{
  if(!active||!ready)return bar('连接中断，请点房间重连');
@@ -398,7 +417,8 @@ window.playMove=a=>{
 el('begin').onclick=()=>{
  if(!host||!active||started||roster.length<2||roster.some(p=>p.away||!p.on))return;
  config={seed:random(),names:roster.map(p=>p.name)};if(relayKey)config.ids=roster.map((_,i)=>i?connections.get(i).id:'host');
- for(let c of connections.values())snapshot(c);
+ if(relayKey)shared.announce({t:'kickoff',config,roster});
+ else for(let c of connections.values())snapshot(c);
  launch()
 };
 const tokens=[];

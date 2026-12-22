@@ -208,14 +208,24 @@ async function register(){
  const announce=()=>{if(keys[me]!==pub){send('key',pub);setTimeout(announce,3000)}};announce()
  }catch{showToast('请用新版 Safari 或 Chrome 打开')}
 }
-async function begin(id,mode=0,old=null){
+// Membership is stored in the game event so reconnects replay the same seats.
+const present=i=>parent.partyPresent?.(i)??true;
+const nextSeat=(seats,i)=>seats[(seats.indexOf(i)+1)%seats.length];
+const turns=['balloon','memory','croc','wire','bombpass'];
+async function begin(id,mode=0,old=null,restart=false){
  if(!online||n<games[id].min||openLock)return;
  if(!old&&!parent.canStartHub()&&round?.dealer!==me)return showToast('由房主选择游戏，房主暂离时可代选');
- if(Object.keys(keys).length<n)return showToast('正在等待其他设备准备好，请稍后再试');
- if(round&&!round.done&&round.id!=='task'&&round.id!==id&&!confirm('开始新游戏将结束当前一轮，继续吗？'))return;if(id==='task'&&task&&!task.done)return send('restore',{},task);
+ const seats=ids.filter(present);
+ if(!seats.includes(me)||seats.length<games[id].min)return showToast('当前在线人数不足，需要 '+games[id].min+' 人');
+ if(old&&old.id!=='lies'&&old.seats?.join()!==seats.join()){
+   if(!confirm('在线人数已变化，重新开始这一局？'))return;
+   old=null
+ }
+ if(seats.some(i=>!keys[i]))return showToast('正在等待其他设备准备好，请稍后再试');
+ if(round&&!round.done&&round.id!=='task'&&round.id!==id&&!confirm('开始新游戏将结束当前一轮，继续吗？'))return;if(!restart&&id==='task'&&task&&!task.done)return send('restore',{},task);
  openLock=true;
  try{
- let r={id,mode,uid:crypto.randomUUID(),dealer:me,alive:old?.alive||ids,turn:one(ids),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
+ let r={id,mode,uid:crypto.randomUUID(),dealer:me,seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
  if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
  if(id==='vote')r.q=one(arr(['谁最会偷偷攒钱？|谁最会选餐厅？|谁最能和陌生人聊起来？|谁最会拍照？|谁最擅长救场？','谁笑起来最让人心动？|谁最擅长制造惊喜？|谁最容易被表白？|谁最懂浪漫？','谁最能藏住心事？|谁最容易旧情复燃？|谁最可能写过没寄出的信？|谁最会假装不在乎？|谁最可能把心动说成玩笑？|谁最可能偷偷喜欢朋友很久？|谁最可能在散场后单独约人？|谁最可能先说喜欢又撤回？'][mode]));
  if(id==='pick')r.q=one(arr('一起去海边看日出，你选谁？|谁是最好的双人旅行搭子？|谁适合陪你听一场演唱会？|如果要搭档出演爱情电影，你选谁？|你想和谁交换一天生活？|一起开咖啡馆，你选谁？|散场想多走一站，你想和谁同行？|如果今晚要拍一张情侣照，你选谁？|谁说一句想你最容易让你失眠？|假装情侣一天，你选谁？'));
@@ -223,37 +233,37 @@ async function begin(id,mode=0,old=null){
  if(id==='pulse'){r.q=one(arr('对视三秒，对方突然说「你脸红了」，有多心动？|喜欢的人半夜发来「我想见你」，心动几分？|对方把你设成唯一置顶，心动几分？|散场时对方问「能再陪我走一会吗」，你有多心动？|暗恋的人突然问「你觉得我们像情侣吗」，心动几分？|对方记得你随口提过的小愿望，心动几分？'));r.opts=['0 分','25 分','50 分','75 分','100 分']}
  if(id==='line'){r.q=one(arr('恋人和前任单独吃饭，你能接受吗？|暧昧期同时和两个人约会，能接受吗？|恋爱半年仍对朋友保密，能接受吗？|恋人留着前任送的情书，能接受吗？|恋人和朋友互称宝贝，能接受吗？|约会时一直回别人的消息，能接受吗？'));r.opts=['可以接受','踩到红线']}
  if(id==='mind'){let [q,...opts]=one(arr('收到深夜告白，第一反应？ 立刻回拨 假装睡了 截图问朋友|最招架不住哪一招？ 直球表白 温柔照顾 眼神拉丝|约会快结束了，会怎么做？ 约下一次 再走一段 等对方开口|发现好友暗恋自己，会怎么办？ 当面问清 先装不懂 试探一下|最怕被谁看到聊天记录？ 前任 暗恋对象 父母')).split(' ');r.q=q;r.opts=opts}
- if(id==='date'){r.q='午夜十二点，你会在哪里等心动的人？';r.opts=['天台看星星','海边听浪','街角吃夜宵','末班车站'].slice(0,Math.min(4,n))}
+ if(id==='date'){r.q='午夜十二点，你会在哪里等心动的人？';r.opts=['天台看星星','海边听浪','街角吃夜宵','末班车站'].slice(0,Math.min(4,seats.length))}
  if(id==='choice')r.opts=one(questions);
  if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
- if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(ids).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
+ if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(seats).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
  if(id==='bombpass')r.until=Date.now()+12000+rand(19000);
  if(id==='balloon'){r.size=0;r.limit=7+rand(18)}
  if(id==='croc'||id==='wire')r.trap=rand(12);
  if(id==='memory'){r.faces=shuffle([...range(8),...range(8)]);r.up=[]}
  if(id==='rps'||id==='escape')r.phase=old?old.phase+1:0;
- if(id==='lies')r.writer=old?(old.writer+1)%n:r.turn;
+ if(id==='lies')r.writer=old?nextSeat(seats,old.writer):r.turn;
  if(['spy','traitor','king','task','high'].includes(id)){
- let who=one(ids),cards,rev;
+ let who=one(seats),cards,rev;
  if(id==='spy'){let w=shuffle(one(arr('豆浆 牛奶|海豚 鲨鱼|高铁 地铁|口红 唇膏|外卖 快递|咖啡 奶茶|露营 野餐|橘子 柚子|电影 电视剧|枕头 抱枕|火锅 麻辣烫|西瓜 哈密瓜|吉他 尤克里里|相机 手机|蛋糕 面包|沙漠 海滩|饺子 馄饨|春晚 演唱会|台灯 手电筒|雪糕 刨冰')).split(' '));cards=ids.map(i=>w[+(i===who)]);rev=[who,...w]}
  if(id==='traitor'){cards=ids.map(i=>i===who?'内鬼 · '+one(missions):'观察员 · 找出正在做任务的人');rev=[who,cards[who]]}
- if(id==='king'){let nums=shuffle(range(n-1).map(i=>i+1));cards=ids.map(i=>i===who?'你是国王':'你的号码 '+nums.pop());r.king=who;rev=cards.map(x=>+x.split(' ')[1]||0)}
+ if(id==='king'){let nums=shuffle(range(seats.length-1).map(i=>i+1));cards=ids.map(i=>!seats.includes(i)?'':i===who?'你是国王':'你的号码 '+nums.pop());r.king=who;rev=cards.map(x=>+x.split(' ')[1]||0)}
  if(id==='task'){let a=shuffle(range(20)).slice(0,n);cards=a.map(i=>missions[i]);r.claim={};r.accuse={};rev=a}
  if(id==='high'){let deck=shuffle(range(52));cards=ids.map(()=>[deck.pop(),deck.pop()])}
- r.cards=await Promise.all(cards.map((x,i)=>seal(i,x)));
+ r.cards=await Promise.all(cards.map((x,i)=>seats.includes(i)?seal(i,x):null));
  if(rev)r.reveal=await seal(me,rev)
  }
  send('new',r)
  }finally{openLock=false}
 }
-const card=v=>'♠♥♦♣'[Math.floor(v/13)]+'23456789TJQKA'[v%13].replace('T','10'),eligible=r=>r.id==='lies'?ids.filter(i=>i!==r.writer):r.alive,submitted=r=>eligible(r).filter(i=>r.answers[i]);
+const card=v=>'♠♥♦♣'[Math.floor(v/13)]+'23456789TJQKA'[v%13].replace('T','10'),eligible=r=>r.id==='lies'?r.alive.filter(i=>i!==r.writer):r.alive,submitted=r=>eligible(r).filter(i=>r.answers[i]);
 async function submit(x){
  let r=round;if(r.answers[me]||openLock)return;
  openLock=true;try{let a=await seal(r.dealer,x);if(r===round)send('answer',a,r)}finally{openLock=false}
 }
 async function settle(){
  let r=round;if(me!==r.dealer||r.done||openLock)return;
- let a=submitted(r),id=r.id;if(!a.length&&id!=='task')return showToast('还没人提交');
+ let a=submitted(r),id=r.id,ids=r.seats;if(!a.length&&id!=='task')return showToast('还没人提交');
  if(a.length<eligible(r).length&&id!=='task'&&!confirm('有人未提交，按现有结果揭晓？'))return;
  openLock=true;
  try{
@@ -302,7 +312,7 @@ async function settle(){
    let author=one(ok);return send('story',{story:String(v[author]).slice(0,42),author:await seal(me,author)},r)
  }
  if(id==='secret')out+='\n故事主人：'+safe(await read(r.author));
- if(id==='task')out=rev.map((x,i)=>safe(i)+' · '+missions[x]+(r.claim[i]?' ✓ 自报完成':'')+'\n被指认 '+Object.values(r.accuse).filter(j=>j===i).length+' 次').join('\n');
+ if(id==='task')out=ids.map(i=>safe(i)+' · '+missions[rev[i]]+(r.claim[i]?' ✓ 自报完成':'')+'\n被指认 '+Object.values(r.accuse).filter(j=>j===i).length+' 次').join('\n');
  if(id==='rps'||id==='escape'){
  let choices=[...new Set(vals)],lost=id==='escape'?one(choices):choices.find(x=>choices.includes((x+2)%3));
  let alive=ok.filter(i=>v[i]!==lost);
@@ -328,7 +338,7 @@ async function settle(){
  }finally{openLock=false}
 }
 function act(r,x,i){
- const next=()=>r.turn=(r.turn+1)%n;
+ const ids=r.seats,next=()=>r.turn=nextSeat(ids,r.turn);
  if(r.done||i!==r.turn)return;
  const end=msg=>{r.done=true;r.out=msg};
  if(r.id==='bombpass'){
@@ -355,16 +365,22 @@ function receive({value,seat:i}){
  let {t,x,r:uid}=JSON.parse(value),r=round;
  if(t==='key'){keys[i]=x;return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
-   r=round=x;if(x.id==='task')task=r
+   x.seats??=ids;r=round=x;if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
  if(!r||r.uid!==uid||r.done)return;
+ if(!r.seats.includes(i))return;
+ if(t==='skipSeat'&&turns.includes(r.id)&&r.id!=='bombpass'&&x.from===r.turn&&r.seats.includes(x.to)&&x.from!==x.to){
+   if(r.id==='memory')r.up=[];
+   r.turn=x.to;r.log=safe(x.from)+' 暂离，本次跳过'
+ }
  if(t==='answer'&&!r.answers[i]&&!r.done){r.answers[i]=x;if(i===me){privateMode=false;if(view===r.uid)render()}progress();return}
  if(t==='end'&&i===r.dealer){Object.assign(r,x,{done:true});if(r.id==='task')task=null}
  if(t==='story'&&i===r.dealer&&!r.story){Object.assign(r,x,{answers:{}})}
  if(t==='lines'&&r.writer===i&&!r.lines)Object.assign(r,x);
  if(t==='order'&&i===r.king)r.order=x;
  if(t==='act')act(r,x,i);
+ if(t==='expire'&&r.id==='bombpass'&&r.turn===x)act(r,-1,x);
  if(t==='claim')r.claim[i]=true;
  if(t==='accuse')r.accuse[i]=x;
  if(t==='mail'&&!r.answers[i]){r.answers[i]=true;if(x.to===me&&!r.refuse?.[me])mailbox.push({from:i,box:x.box});if(i!==me&&x.to!==me){progress();return}}
@@ -480,12 +496,29 @@ function burst(id){
 }
 
 
+function refreshAway(){
+ const r=round,box=$('away96');
+ if(!box||!r||view!==r.uid)return;
+ const missing=r.seats.filter(i=>!present(i));
+ let html=missing.length?help(esc(list(missing))+' 暂离'):'';
+ if(!r.done&&turns.includes(r.id)&&r.id!=='bombpass'&&missing.includes(r.turn)&&r.seats.includes(me))
+   html+=button('pass96','跳过暂离玩家');
+ if(missing.length&&(parent.canStartHub()||me===r.dealer))
+   html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
+ box.innerHTML=html
+}
+window.refreshAway=refreshAway;
 function render(){
  document.body.classList.remove('home95');
- const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
+ const r=round,g=games[r.id],id=r.id,lead=me===r.dealer,ids=r.seats,n=ids.length;
  clearInterval(timer);
  hub.style.setProperty('--tint',groups[g.group][3]);
  let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+drinkRule(id);
+ h+='<div id="away96"></div>';
+ queueMicrotask(refreshAway);
+ if(!r.done&&!ids.includes(me)){
+   hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
+ }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
  if(r.done){
  document.documentElement.scrollTop=0;
@@ -501,7 +534,7 @@ function render(){
  h+='<div class="box"><strong>'+(mine?'轮到你了':'轮到 '+nm(r.turn))+'</strong>'+help(r.log);
  if(id==='bombpass'){
  h+='<div class="orb fuse">💣</div>'+(mine?players('act',ids.filter(i=>i!==me)):help('等对方传递炸弹'));
- timer=setInterval(()=>{if(Date.now()>=r.until){clearInterval(timer);if(mine)send('act',-1,r)}},150)
+ timer=setInterval(()=>{if(Date.now()>=r.until){clearInterval(timer);if(mine||(!present(r.turn)&&me===ids.find(present)))send('expire',r.turn,r)}},150)
  }else if(id==='balloon'){
  const scale=n=>.46+n*.032;
  h+='<div class="pump"><i style="--from:'+scale(r.beforeSize||0)+';--size:'+scale(r.size)+'"></i></div>'+txt('已充 '+r.size+' 下')+(mine?options('air',['充 1 下','充 2 下','充 3 下']):'')
@@ -539,7 +572,7 @@ function render(){
  a=me!==r.writer?help('请 '+nm(r.writer)+' 写下三句话'):range(3).map(i=>'<input maxlength="36" id="lie'+i+'" placeholder="第 '+(i+1)+' 句">').join('')+help('点选哪句是假话并提交')+options('lies',['第一句','第二句','第三句'])
  }else{h+=help(nm(r.writer)+' 的三句话');a=me===r.writer?help('等待其他人猜答案'):r.lines.map((l,i)=>button('answer',l,i)).join('');skip=me!==r.writer}
  }
- if(id==='secret')a=r.story?txt('“'+r.story+'”')+players('answer'):'<input id="story9" maxlength="36" placeholder="一句匿名小趣事">'+go('story','提交故事');
+ if(id==='secret')a=r.story?txt('“'+r.story+'”')+players('answer',ids):'<input id="story9" maxlength="36" placeholder="一句匿名小趣事">'+go('story','提交故事');
  if(id==='king'){
  manual=skip=false;
  if(r.order)a=txt(r.order.num+' 号 · '+challenges[r.order.c])+(lead?go('kingEnd','揭晓号码'):'');
@@ -586,6 +619,18 @@ hub.onclick=async e=>{
   }
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
+ }
+ if(op==='restart96'){
+   if(confirm('将结束当前局，已提交的答案不会转交。按在线人数重新开局？'))return begin(r.id,r.mode,null,true);
+   return
+ }
+ if(op==='pass96'){
+   if(present(r.turn))return;
+   const seats=r.seats.filter(present);
+   if(seats.length<2)return showToast('请等另一位玩家回来');
+   let to=r.turn;
+   do{to=nextSeat(r.seats,to)}while(!seats.includes(to));
+   return send('skipSeat',{from:r.turn,to})
  }
  if(op==='start')return await begin(preview,Number($('mode')?.value||0));
  if(op==='answer')return await submit(k);

@@ -131,7 +131,7 @@
         linear-gradient(135deg, #312e81 0%, #701a75 55%, #9f1239 100%);
     }
   </style>
-<link rel="stylesheet" href="hub.css?v=91"></head>
+<link rel="stylesheet" href="hub.css?v=92"></head>
 <body class="flex flex-col">
 
   <!-- Header -->
@@ -1681,7 +1681,13 @@ const STORAGE_KEY = 'party_drink_game_v1';
       }
     }
 
-    let spinRaf = null;
+    let spinRaf = null, finishSpin = null;
+    function applyWheelMove(button, replay) {
+      // A delayed or simultaneous move must start from the same angle on every peer.
+      if (state.spinning && button.matches('#spinBtn,#wheelSpinAgainBtn,.preset-btn,#addSliceBtn,[data-rm-slice]')) finishSpin?.();
+      button.click();
+      if (replay && state.spinning) finishSpin?.();
+    }
     function spinWheel() {
       if (state.spinning || state.slices.length < 2) return;
       state.spinning = true;
@@ -1707,7 +1713,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       }
 
       function frame(now) {
-        const t = Math.min(1, (now - startTime) / duration);
+        const t = Math.max(0, Math.min(1, (now - startTime) / duration));
         const eased = 1 - Math.pow(1 - t, 3.6);
         state.wheelAngle = startAngle + (finalAngle - startAngle) * eased;
 
@@ -1727,7 +1733,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         if (t < 1) {
           spinRaf = requestAnimationFrame(frame);
         } else {
-          state.spinning = false;
+          finishSpin = null; spinRaf = null; state.spinning = false;
           const winner = state.slices[idx];
           state.lastWheelSlice = winner;
           $('wheelResultText').textContent = `🎉 ${winner.text}`;
@@ -1737,7 +1743,11 @@ const STORAGE_KEY = 'party_drink_game_v1';
         }
       }
 
-      if(spinRaf)cancelAnimationFrame(spinRaf);if(table)frame(startTime+5000);else spinRaf=requestAnimationFrame(frame);
+      finishSpin = () => {
+        cancelAnimationFrame(spinRaf);
+        frame(startTime + duration + 1);
+      };
+      spinRaf = requestAnimationFrame(frame);
     }
 
     $('spinBtn').addEventListener('click', spinWheel);
@@ -1781,6 +1791,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       `).join('');
       box.querySelectorAll('[data-rm-slice]').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (state.spinning) return;
           if (state.slices.length <= 2) {
             showToast('转盘至少要保留 2 个选项哦');
             return;
@@ -1801,6 +1812,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
     $('closeWheelEditorBtn').addEventListener('click', () => $('wheelEditor').classList.add('hidden'));
 
     function addSlice() {
+      if (state.spinning) return;
       const txt = $('newSliceInput').value.trim();
       if (!txt) return;
       if (state.slices.length >= 12) {
@@ -2504,7 +2516,7 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="room9.js?v=91"></script><script src="hub.js?v=91"></script></body>
+<script src="room9.js?v=92"></script><script src="hub.js?v=92"></script></body>
 </html>
 
 

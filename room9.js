@@ -62,7 +62,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <dialog id="lobby">
 <button id="dismiss" style="float:right;padding:5px 12px">关闭</button>
 <h2 style="font-size:23px;font-weight:800">联机大厅</h2>
-<small>2–20 人 · 同桌或异地 · 无需账号</small>
+<small>2–10 人 · 同桌或异地 · 无需账号</small>
 <div id="entry">
 <label>头像 <select id="avatar" style="background:#302846;padding:5px;border-radius:10px;margin-bottom:10px"><option>🐱</option><option>🐶</option><option>🐼</option><option>🐸</option><option>🦊</option><option>🐯</option><option>🐰</option><option>🐧</option></select></label><br><label>昵称<input id="nick" maxlength="8" placeholder="怎么称呼你？"></label>
 <button class="hot" id="relay">创建中转房间 · 推荐</button>
@@ -76,7 +76,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <strong id="codeLabel" style="font-size:24px;letter-spacing:3px;color:#ffce70"></strong>
 <div id="partyQR"></div><button id="invite">复制邀请链接</button>
 <p id="seats" style="margin:10px 0;overflow-wrap:anywhere"></p>
-<small>中转房开局后，房主暂离时其他人也能切换游戏。记分按当前玩家。牛牛超过 10 人用两副牌。仅适合熟人娱乐，暗牌不防作弊。开局后锁定座位，断线可重连。</small>
+<small>中转房开局后，房主暂离时其他人也能切换游戏。记分按当前玩家。仅适合熟人娱乐，暗牌不防作弊。开局后锁定座位，断线可重连。</small>
 <button id="begin" class="hot">开始游戏</button>
 <button id="repair" hidden>恢复中转连接</button> <button id="awake" hidden>保持亮屏</button><small id="health" role="status"></small><button id="again">重新连接</button>
 <button id="leave">退出房间</button>
@@ -88,7 +88,7 @@ let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],eng
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const url=()=>location.origin+location.pathname+'?v=92'+(relayKey?'#join='+relayKey:'#room='+code);
+const url=()=>location.origin+location.pathname+'?v=93'+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{if(!lobby.open)lobby.showModal()};
 el('online').onclick=el('backLobby').onclick=openLobby;
 el('dismiss').onclick=()=>lobby.close();
@@ -357,7 +357,7 @@ function bar(t){el('partyInfo').textContent=code+' · '+t}
 function draw(){
  el('repair').hidden=!relayKey;el('awake').hidden=!navigator.wakeLock;el('entry').hidden=true;el('waiting').hidden=false;
  el('codeLabel').textContent=relayKey?'中转房间 · 扫码加入':'房间 '+code;
- el('seats').textContent=roster.filter(p=>p.on&&!p.away).length+'/20 在线 · '+roster.map((p,i)=>p.name+(i===0?' ♛':'')+(i===me?'（你）':'')+(!p.on?' 离线':p.away?' 暂离':' 在线')).join('、');
+ el('seats').textContent=roster.filter(p=>p.on&&!p.away).length+'/10 在线 · '+roster.map((p,i)=>p.name+(i===0?' ♛':'')+(i===me?'（你）':'')+(!p.on?' 离线':p.away?' 暂离':' 在线')).join('、');
  el('begin').hidden=!host||started;el('begin').disabled=roster.length<2||roster.some(p=>p.away||!p.on);
  el('again').hidden=host||active||!!relayKey;
  el('leave').textContent=host?'解散房间':'退出房间';
@@ -373,7 +373,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=92#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=93#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
@@ -416,7 +416,7 @@ function incoming(c){
  let i=tokens.indexOf(m.token);
  if(i<1){
  if(started)return reject('已开局，请等下一局');
- if(roster.length>=20)return reject('房间已满');
+ if(roster.length>=10)return reject('房间已满，最多 10 人（含房主）');
  let name=m.name.trim().slice(0,10);
  if(!name||roster.some(p=>p.name===name))return reject('昵称已被使用，请换一个');
  i=roster.length;tokens[i]=m.token;roster.push({name,on:true})

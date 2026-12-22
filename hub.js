@@ -61,7 +61,7 @@ const back=document.createElement('button');back.id='hubBack';back.textContent='
 function home(){
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
- hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 35 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–20 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
+ hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 35 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
  if(cat===0){
  const classics=Object.values(games).filter(g=>g.group===4&&g.id!=='scoreboard');
  hub.querySelector('.rail').insertAdjacentHTML('afterend','<div class="sub"><b>经典游戏</b>'+button('pick','🏆 记分榜','scoreboard','tiny')+'</div><div class="quick91">'+classics.map(g=>button('pick',g.icon+' '+g.title,g.id,'quickGame')).join('')+'</div>')
@@ -73,7 +73,7 @@ function classic(){requestAnimationFrame(()=>window.dispatchEvent(new Event("res
 back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
 function details(id){
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–20 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–10 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}

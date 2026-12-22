@@ -1,7 +1,7 @@
 {
   "name": "今晚喝点啥 · 派对喝酒游戏",
   "short_name": "今晚喝点啥",
-  "description": "聚会破冰喝酒游戏合集：转盘、国王扑克牌、真心话大冒险、数字炸弹、吹牛骰子、我有你没有、射龙门、斗牛",
+  "description": "聚会破冰喝酒游戏合集：转盘、国王扑克牌、真心话大冒险、数字炸弹、射龙门、斗牛",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

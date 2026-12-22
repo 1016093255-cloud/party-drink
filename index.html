@@ -115,17 +115,6 @@
       border-radius: 9999px;
     }
 
-    /* Dice shake & bomb boom */
-    @keyframes diceShake {
-      0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-14deg) scale(1.06); }
-      40% { transform: rotate(12deg) scale(1.08); }
-      60% { transform: rotate(-10deg) scale(1.04); }
-      80% { transform: rotate(8deg) scale(1.02); }
-    }
-    .dice-shaking {
-      animation: diceShake 0.48s ease-in-out;
-    }
     @keyframes boomPop {
       0% { transform: scale(0.85); filter: brightness(1.8); }
       50% { transform: scale(1.08); filter: brightness(1.3); }
@@ -167,7 +156,7 @@
       </div>
     </div>
 
-    <button id="online" style="display:block;margin:0 auto 9px;border-radius:18px;background:#ffc554;color:#20152b;padding:5px 22px;font-weight:bold;font-size:14px">联机大厅 · 2–20 人 · V7</button><!-- Mode Tabs -->
+    <button id="online" style="display:block;margin:0 auto 9px;border-radius:18px;background:#ffc554;color:#20152b;padding:5px 22px;font-weight:bold;font-size:14px">联机大厅 · 2–20 人 · V8</button><!-- Mode Tabs -->
     <nav class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto thin-scroll">
       <button data-tab="wheel" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold transition bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 shadow">
         🎡 喝酒大转盘
@@ -180,12 +169,6 @@
       </button>
       <button data-tab="bomb" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition glass hover:bg-white/10 text-white/80">
         💣 数字炸弹
-      </button>
-      <button data-tab="dice" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition glass hover:bg-white/10 text-white/80">
-        🎲 吹牛骰子
-      </button>
-      <button data-tab="nhie" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition glass hover:bg-white/10 text-white/80">
-        ✋ 我有你没有
       </button>
       <button data-tab="gate" class="tab-btn whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition glass hover:bg-white/10 text-white/80">
         🥅 射龙门
@@ -441,70 +424,6 @@
       </div>
     </section>
 
-    <!-- TAB: LIAR'S DICE -->
-    <section id="tab-dice" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <label class="glass px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 cursor-pointer select-none">
-          <input id="diceWildToggle" type="checkbox" checked class="accent-amber-400 w-3.5 h-3.5" />
-          <span>1 点作万能赖子（飞）</span>
-        </label>
-        <button id="dicePeekToggleBtn" type="button" class="px-3.5 py-1.5 rounded-full glass hover:bg-white/10 text-xs font-semibold text-sky-300 transition">🙈 盖上骰盅</button>
-      </div>
-
-      <div class="glass rounded-3xl p-5 sm:p-7 flex flex-col items-center space-y-5">
-        <div id="diceTray" class="w-full max-w-md rounded-3xl bg-black/35 border border-white/15 p-5 sm:p-6 flex flex-col items-center justify-center min-h-[168px]">
-          <div id="diceRow" class="flex items-center justify-center gap-2.5 sm:gap-3.5 flex-wrap"></div>
-          <p id="diceCoverText" class="hidden text-center text-sm font-bold text-amber-200 mt-1">🙈 骰盅已盖上，传给下一位看点数时再掀开</p>
-        </div>
-
-        <div id="diceSummary" class="w-full max-w-md grid grid-cols-3 sm:grid-cols-6 gap-2 text-center"></div>
-
-        <div class="flex items-center justify-center gap-2.5 flex-wrap w-full max-w-md">
-          <button id="diceRollBtn" type="button" class="flex-1 min-w-[140px] py-2.5 px-5 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-extrabold text-sm shadow-lg active:scale-95 transition">🎲 摇一摇</button>
-          <button id="diceDrinkBtn" type="button" class="py-2.5 px-4 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/40 text-pink-200 font-bold text-xs sm:text-sm transition">开输了！+1 杯</button>
-        </div>
-
-        <p class="text-[11px] text-white/50 text-center max-w-md leading-relaxed">
-          玩法：每人用手机摇 5 颗并盖住，轮流报「全场至少有 X 个 Y 点」（1 可当任意点，喊过“斋”则 1 不再万能）。不信上家就喊「开」！
-        </p>
-      </div>
-    </section>
-
-    <!-- TAB: NEVER HAVE I EVER -->
-    <section id="tab-nhie" class="tab-panel hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex gap-1.5">
-          <button data-nhie-lvl="chill" class="nhie-lvl-btn px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-slate-950 transition">😄 轻松</button>
-          <button data-nhie-lvl="spicy" class="nhie-lvl-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">🔥 走心/刺激</button>
-        </div>
-        <button id="nhieResetFingersBtn" type="button" class="px-3 py-1 rounded-full glass hover:bg-white/10 text-xs text-amber-200 font-semibold transition">✋ 重置 5 指</button>
-      </div>
-
-      <div class="glass rounded-3xl p-5 sm:p-7 flex flex-col items-center space-y-5">
-        <div class="w-full max-w-md min-h-[190px] rounded-3xl p-6 bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-sky-500/20 border border-white/15 flex flex-col justify-between shadow-2xl">
-          <div class="flex items-center justify-between text-[11px] text-white/60">
-            <span id="nhieBadge" class="px-2.5 py-0.5 rounded-full bg-white/15 font-bold text-white">✋ 我有你没有 · 轻松</span>
-            <span id="nhieIdx">准备就绪</span>
-          </div>
-          <p id="nhieText" class="my-5 text-lg sm:text-xl font-extrabold text-center leading-relaxed text-white">
-            点击下方按钮抽题，做过这件事的人折一根手指并喝 1 口！
-          </p>
-          <p class="text-[11px] text-center text-white/55">先折完 5 根手指的人罚喝半杯</p>
-        </div>
-
-        <!-- Finger Counter -->
-        <div class="flex flex-col items-center gap-2">
-          <span class="text-xs text-white/60">我的手指（剩余 <strong id="nhieFingerCount" class="text-amber-300">5</strong> 根，点击折起）：</span>
-          <div id="nhieFingers" class="flex gap-2.5"></div>
-        </div>
-
-        <div class="flex items-center justify-center gap-2.5 flex-wrap w-full max-w-md">
-          <button id="nhieNextBtn" type="button" class="flex-1 min-w-[140px] py-2.5 px-5 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg active:scale-95 transition">下一题</button>
-          <button id="nhieDrinkBtn" type="button" class="py-2.5 px-4 rounded-full bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/40 text-pink-200 font-bold text-xs sm:text-sm transition">折完了！+1 杯</button>
-        </div>
-      </div>
-    </section>
-
     <!-- TAB: SHOOT THE GATE -->
     <section id="tab-gate" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -742,7 +661,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       '9': { tag: '接龙', title: '押韵/成语接龙', desc: '你说一个词或押韵字，大家依次接龙，卡壳超过 3 秒或重复的人喝。' },
       '10': { tag: '规矩王', title: '制定一条新规矩', desc: '在接下来 1 轮里新增一条规则（如：不准说「我」字、喝酒前必须干杯），违者喝。' },
       'J': { tag: '问答', title: '不要回答 Yes/No', desc: '所有人只能用提问来对话，答出陈述句或反应慢的人喝！' },
-      'Q': { tag: '话题王', title: '我有你没有', desc: '从你开始说一件自己做过/没做过的事，全场符合条件的人喝一口。' },
+      'Q': { tag: '话题王', title: '话题接龙', desc: '你选一个主题，大家轮流说一个相关词，不能重复。' },
       'K': { tag: '国王杯', title: '国王杯 King\'s Cup', desc: '前 3 张 K：往桌子中央的「国王杯」倒一点酒；第 4 张 K：恭喜你，一口闷掉国王杯！' }
     };
 
@@ -2208,158 +2127,6 @@ const STORAGE_KEY = 'party_drink_game_v1';
     $('bombPlayAgainBtn').addEventListener('click', () => { Sound.tick(); resetBomb(); });
     $('bombDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
 
-    // ---------- Liar's Dice ----------
-    const DICE_PIPS = {
-      1: [4],
-      2: [0, 8],
-      3: [0, 4, 8],
-      4: [0, 2, 6, 8],
-      5: [0, 2, 4, 6, 8],
-      6: [0, 2, 3, 5, 6, 8]
-    };
-    const diceState = { values: [1, 2, 3, 4, 5], hidden: false, wild: true };
-
-    function dieSvg(val) {
-      const pips = DICE_PIPS[val] || [];
-      const isOne = val === 1;
-      const cells = Array.from({ length: 9 }, (_, i) => {
-        if (!pips.includes(i)) return '<span></span>';
-        return `<span class="w-2.5 h-2.5 rounded-full ${isOne ? 'bg-rose-500' : 'bg-slate-900'} mx-auto my-auto"></span>`;
-      }).join('');
-      return `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-50 shadow-xl border-2 border-white grid grid-cols-3 grid-rows-3 p-2">${cells}</div>`;
-    }
-
-    function renderDice() {
-      const row = $('diceRow');
-      const sum = $('diceSummary');
-      if (diceState.hidden) {
-        row.innerHTML = Array.from({ length: 5 }, () => `<div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl card-pattern border border-amber-300/50 flex items-center justify-center text-xl shadow-lg">?</div>`).join('');
-        $('diceCoverText').classList.remove('hidden');
-        sum.innerHTML = '';
-        $('dicePeekToggleBtn').textContent = '👀 掀开骰盅';
-        return;
-      }
-      $('diceCoverText').classList.add('hidden');
-      $('dicePeekToggleBtn').textContent = '🙈 盖上骰盅';
-      row.innerHTML = diceState.values.map(dieSvg).join('');
-
-      const ones = diceState.values.filter(v => v === 1).length;
-      sum.innerHTML = [1, 2, 3, 4, 5, 6].map(face => {
-        const raw = diceState.values.filter(v => v === face).length;
-        const total = (diceState.wild && face !== 1) ? raw + ones : raw;
-        return `
-          <div class="rounded-xl bg-black/30 border border-white/10 py-2 px-1">
-            <div class="text-[11px] text-white/55">${face} 点</div>
-            <div class="text-sm font-extrabold ${total > 0 ? 'text-amber-300' : 'text-white/30'}">${total} 个</div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function rollDice() {
-      Sound.ensure();
-      diceState.hidden = false;
-      diceState.values = Array.from({ length: 5 }, () => Math.floor(roll() * 6) + 1);
-      const tray = $('diceTray');
-      tray.classList.remove('dice-shaking');
-      void tray.offsetWidth;
-      tray.classList.add('dice-shaking');
-      for (let i = 0; i < 4; i++) {
-        setTimeout(() => Sound.tone(240 + Math.random() * 260, 0.05, 'triangle', 0.08), i * 85);
-      }
-      setTimeout(renderDice, 160);
-    }
-
-    $('diceRollBtn').addEventListener('click', rollDice);
-    $('dicePeekToggleBtn').addEventListener('click', () => {
-      diceState.hidden = !diceState.hidden;
-      Sound.tick();
-      renderDice();
-    });
-    $('diceWildToggle').addEventListener('change', e => {
-      diceState.wild = e.target.checked;
-      renderDice();
-    });
-    $('diceDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
-
-    // ---------- Never Have I Ever ----------
-    const NHIE_PROMPTS = {
-      chill: [
-        '我从来没有上课时偷偷吃过零食或睡着过。',
-        '我从来没有把别人的名字叫错过。',
-        '我从来没有因为懒得出门而点过超贵的外卖。',
-        '我从来没有发错群聊消息并火速撤回过。',
-        '我从来没有假装看手机来避免和熟人打招呼。',
-        '我从来没有在洗澡时开过个人演唱会。',
-        '我从来没有熬夜追剧/打游戏一直到天亮。',
-        '我从来没有买过衣服吊牌没拆就压箱底。'
-      ],
-      spicy: [
-        '我从来没有偷偷视奸过前任或暗恋对象的社交媒体。',
-        '我从来没有同时对两个人产生过好感。',
-        '我从来没有喝醉后给别人发过第二天后悔的消息。',
-        '我从来没有在聚会里假装喝醉来逃避喝酒。',
-        '我从来没有在别人背后吐槽结果发现对方就在附近。',
-        '我从来没有因为颜值第一眼就决定去认识一个人。',
-        '我从来没有说过「马上到」其实还没出门。',
-        '我从来没有把朋友的秘密不小心说漏嘴过。'
-      ]
-    };
-    const nhie = { lvl: 'chill', cursor: 0, fingers: [true, true, true, true, true] };
-
-    function renderNhieFingers() {
-      const rem = nhie.fingers.filter(Boolean).length;
-      $('nhieFingerCount').textContent = rem;
-      $('nhieFingers').innerHTML = nhie.fingers.map((up, i) => `
-        <button data-finger="${i}" type="button" class="w-11 h-11 rounded-2xl border text-xl flex items-center justify-center transition ${up ? 'bg-amber-400/20 border-amber-300/60 scale-100' : 'bg-white/5 border-white/10 opacity-40 scale-90'}">
-          ${up ? '☝️' : '✊'}
-        </button>
-      `).join('');
-      $('nhieFingers').querySelectorAll('[data-finger]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.finger);
-          nhie.fingers[idx] = !nhie.fingers[idx];
-          Sound.tick();
-          renderNhieFingers();
-          if (nhie.fingers.filter(Boolean).length === 0) {
-            Sound.win();
-            showToast('5 根手指全折完啦，罚喝半杯！');
-          }
-        });
-      });
-    }
-
-    function nextNhiePrompt() {
-      const pool = NHIE_PROMPTS[nhie.lvl];
-      const idx = nhie.cursor % pool.length;
-      nhie.cursor += 1;
-      Sound.flip();
-      $('nhieBadge').textContent = nhie.lvl === 'chill' ? '✋ 我有你没有 · 轻松' : '🔥 我有你没有 · 刺激';
-      $('nhieIdx').textContent = `第 ${idx + 1} / ${pool.length} 题`;
-      $('nhieText').textContent = pool[idx];
-    }
-
-    document.querySelectorAll('.nhie-lvl-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        nhie.lvl = btn.dataset.nhieLvl;
-        nhie.cursor = 0;
-        document.querySelectorAll('.nhie-lvl-btn').forEach(b => {
-          b.className = 'nhie-lvl-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition';
-        });
-        btn.className = nhie.lvl === 'chill'
-          ? 'nhie-lvl-btn px-3 py-1 rounded-full text-xs font-bold bg-emerald-400 text-slate-950 transition'
-          : 'nhie-lvl-btn px-3 py-1 rounded-full text-xs font-bold bg-rose-400 text-slate-950 transition';
-        nextNhiePrompt();
-      });
-    });
-    $('nhieNextBtn').addEventListener('click', nextNhiePrompt);
-    $('nhieResetFingersBtn').addEventListener('click', () => {
-      nhie.fingers = [true, true, true, true, true];
-      Sound.tick();
-      renderNhieFingers();
-    });
-    $('nhieDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
-
     // ---------- Shoot the Gate ----------
     const RANK_VAL = { A:1, '2':2, '3':3, '4':4, '5':5, '6':6, '7':7, '8':8, '9':9, '10':10, J:11, Q:12, K:13 };
     const gate = { deck: [], left: null, right: null, betLabel: '喝 1 口', betCups: 1, waitingShoot: false };
@@ -2727,8 +2494,6 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       resetDeck();
       updatePromptStyles();
       resetBomb(100);
-      renderDice();
-      renderNhieFingers();
       gate.deck = buildShuffledDeck();
       $('gateDeckCount').textContent = gate.deck.length;
       try {
@@ -2739,7 +2504,7 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="room7.js"></script></body>
+<script src="room8.js"></script></body>
 </html>
 
 

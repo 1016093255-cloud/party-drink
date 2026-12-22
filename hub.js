@@ -1,0 +1,359 @@
+(()=>{
+const $=id=>document.getElementById(id),online=!!table,me=table?.me??0,names=table?.names||[],n=names.length,range=k=>Array.from({length:k},(_,i)=>i),ids=range(n),esc=x=>escapeHtml(String(x)),safe=i=>names[i]||'弃权',nm=i=>esc(safe(i)),list=a=>a.map(safe).join('、'),rand=k=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*k),one=a=>a[rand(a.length)],shuffle=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+const groups=[['热门','人气开场','🎉','#ffca75'],['整蛊','整蛊互动','🎭','#bda4ff'],['竞技','竞技场','🏁','#75e1da'],['心动','心动深夜局','💗','#ff96c9'],['经典','经典桌游','🎡','#ffc879']];
+const games={};
+for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单独票出卧底则平民赢，平票卧底赢。
+0 bombpass 💣 定时炸弹 2 选一人传递炸弹。限时随机，爆炸时拿着的人输。
+0 speed ⚡ 手速之王 2 各自点准备，变绿后立刻按下。按手机本地反应时间排名，抢跑无效。
+0 likely 👉 谁最有可能 3 选出最符合描述的人。只公布票数，不能投自己。
+0 high 🃏 扑克比大小 2 偷看牌面，可换一次暗牌。A最大，同点并列。
+0 race 🏇 疯狂赛马 2 选一匹马，可以选同一匹。揭晓后一起看比赛。
+1 lies 🤥 两真一假 3 出题人写三句话，指定一句假话。其余玩家猜哪句是假的。
+1 choice ⚖️ 终极二选一 2 各选一边，少数派做鬼脸。平票或全选同边则大家赢。
+1 traitor 🎭 谁是内鬼 4 一人收到秘密任务，其余人观察。内鬼完成任务且没被单独票出就赢。
+1 king 👑 国王下令 3 国王选号码和挑战，再揭晓执行者。挑战可拒绝。
+1 secret 🫧 匿名爆料 3 各写一件自己的趣事，抽一条猜作者。只写愿意公开的内容。
+1 heart 💌 心动连线 2 秘密选择一人，只公布互相选择的组合。可以弃权。
+2 croc 🐊 鳄鱼拔牙 2 轮流拔牙，拔到坏牙的人中招。
+2 balloon 🎈 气球爆炸 2 每次充气一至三下，气球在谁手里爆掉谁输。
+2 wire 🧨 幸运拆弹 2 轮流剪线，剪到唯一的引爆线就输。
+2 rps ✊ 石头剪刀布 2 同时出拳，输家淘汰。三种拳同时出现或全同则重来。
+2 ten ⏱️ 极限十秒 2 按开始，凭感觉十秒后按停。误差最小获胜。
+2 escape 🚪 幸运大逃杀 3 选一间房，每轮封锁一间有人房。全员同房则重选。
+2 memory 🍓 记忆翻牌 2 轮流翻两张。同图得分继续翻，翻错换人，配完比总分。
+3 vote 🫶 匿名投票局 3 轻松、暧昧、深夜三档话题。只公布票数，不能投自己。
+3 duo 👫 默契大考验 2 随机两人回答五题，其他人竞猜每题答案是否一致。
+3 task 🤫 秘密任务 2 偷看后收起，玩其他游戏时暗中完成。回来报完成、指认和揭晓。
+3 match 💘 灵魂匹配 2 各自回答十题，比较两两答案相似度。仅供娱乐。
+3 mail 📬 匿名信箱 2 各寄一封预设短笺。收件人可拒收、私读、公开或猜作者。
+3 pick 🌙 今晚你选谁 2 情境选人，可选择只看票数、双向匹配或自愿公开。
+4 wheel 🎡 喝酒大转盘 1 自定义转盘
+4 kings 🃏 国王扑克牌 1 抽牌看规则
+4 cards 💬 真心话大冒险 1 153张题卡
+4 bomb 💣 数字炸弹 1 猜数字缩范围
+4 gate 🥅 射龙门 1 两张牌之间
+4 niuniu 🐮 斗牛 1 五张牌比大小
+4 scoreboard 🏆 记分榜 1 查看战绩`.split('\n')){
+ let [g,id,icon,title,m,rule]=line.split(' ');games[id]={group:+g,id,icon,title,min:+m,rule}
+}
+const arr=x=>x.split('|'),questions=arr('旅行去哪 海边 山里|约会 看电影 散步|晚餐 在家做 下馆子|养宠物 猫 狗|假日 睡懒觉 早起|沟通 电话 文字|生活 随性 计划|季节 夏天 冬天|感情 主动 等暗示|收到礼物 惊喜 事先商量|旅行 故地重游 探索新城|矛盾 立即沟通 冷静再聊|一起听歌 摇滚 民谣|聚会 大桌热闹 三五好友|合拍 爱好相同 性格互补|浪漫 鲜花 手写信|散心 独处 找好友|生活地点 繁华都市 安静小镇|遇到难题 想听安慰 想听建议|周末 出门玩 宅在家').map(x=>x.split(' ')),
+missions=arr('让人主动夸你|让人问时间|带动一次鼓掌|让人说你名字两次|引出家乡话|让大家倒数三秒|让人讲笑话|让人提到水果|让人哼歌|让人说真的假的|让人说一种颜色|引出明天的计划|引出一个地名|让大家讨论一道菜|让人说一部电影|让朋友模仿你|引出生日快乐|让人自报星座|引出童年故事|引出一声猫叫'),
+horses=arr('闪电|桃子|追风|阿福|小满|乌龙'),rooms=arr('🌲森林|🏖海滩|🏰城堡|🌋火山|🌙月球'),rps=arr('石头 ✊|剪刀 ✌️|布 🖐️'),letters=arr('你笑起来很好看。|今晚有你在，气氛真好。|谢谢你总是照顾大家。|很高兴今天认识你。|你真的很有趣！|下次还想和你一队。|希望你最近一切顺利。|你值得被认真喜欢。'),challenges=arr('夸夸自己|模仿刚睡醒的猫|给今晚起电影名|哼首歌让人猜|说绕口令|分享小确幸');
+let cat=0,view='',round=null,preview='',task=null,secret='',draft=[],privateMode=false,timer=0,startedAt=0,timeout,openLock=false,keys={},pair,mailbox=[],letterText='',remember=null;
+const button=(op,label,v='',cls='opt')=>'<button class="'+cls+'" data-do="'+op+'" data-v="'+esc(v)+'">'+esc(label)+'</button>',go=(op,label,v)=>button(op,label,v,'go'),line=s=>'<div class="line">'+s+'</div>',options=(op,a)=>line(a.map((x,i)=>button(op,x,i)).join('')),players=(op,a=ids)=>line(a.map(i=>button(op,safe(i),i)).join('')),txt=s=>'<div class="result">'+esc(s)+'</div>',help=s=>'<p>'+esc(s)+'</p>',warn='熟人娱乐 · 匿名仅指界面隐藏身份，结算者设备可处理答案。请勿填写隐私。';
+const hub=document.createElement('section');hub.id='hub';document.querySelector('main').before(hub);
+const back=document.createElement('button');back.id='hubBack';back.textContent='‹ 游戏大厅';$('online').before(back);
+function home(){
+ let g=groups[cat];hub.style.setProperty('--tint',g[3]);
+ let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
+ hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 31 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–20 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">今晚喝点啥 · V9</div>';
+ hub.querySelector('.chosen')?.scrollIntoView?.({block:'nearest',inline:'center'})
+}
+function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
+function classic(){requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
+back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
+function details(id){
+ preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–20 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
+}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
+async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
+async function read(x){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(algorithm,pair.privateKey,bytes(x))))}
+function send(t,x={},r=round){parent.playMove({group:'hub',idx:0,value:JSON.stringify({t,x,r:r?.uid})})}
+async function register(){
+ try{
+ parent.hubPair??=crypto.subtle.generateKey({...algorithm,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},false,['decrypt','encrypt']);
+ pair=await parent.hubPair;
+ const pub=b64(await crypto.subtle.exportKey('spki',pair.publicKey));
+ const announce=()=>{if(keys[me]!==pub){send('key',pub);setTimeout(announce,3000)}};announce()
+ }catch{showToast('请用新版 Safari 或 Chrome 打开')}
+}
+async function begin(id,mode=0,old=null){
+ if(!online||n<games[id].min||openLock)return;
+ if(!old&&!parent.canStartHub()&&round?.dealer!==me)return showToast('由房主选择游戏，房主暂离时可代选');
+ if(Object.keys(keys).length<n)return showToast('正在等待其他设备准备好，请稍后再试');
+ if(round&&!round.done&&round.id!=='task'&&round.id!==id&&!confirm('开始新游戏将结束当前一轮，继续吗？'))return;if(id==='task'&&task&&!task.done)return send('restore',{},task);
+ openLock=true;
+ try{
+ let r={id,mode,uid:crypto.randomUUID(),dealer:me,alive:old?.alive||ids,turn:one(ids),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
+ if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
+ if(id==='vote')r.q=one(arr(['谁最会偷偷攒钱？|谁最会选餐厅？|谁最能和陌生人聊起来？|谁最会拍照？|谁最擅长救场？','谁笑起来最让人心动？|谁最擅长制造惊喜？|谁最容易被表白？|谁最懂浪漫？','谁最能藏住心事？|谁最容易旧情复燃？|谁最可能写过没寄出的信？|谁最会假装不在乎？'][mode]));
+ if(id==='pick')r.q=one(arr('一起去海边看日出，你选谁？|谁是最好的双人旅行搭子？|谁适合陪你听一场演唱会？|如果要搭档出演爱情电影，你选谁？|你想和谁交换一天生活？|一起开咖啡馆，你选谁？'));
+ if(id==='heart')r.q='今晚，你想把心动票投给谁？';
+ if(id==='choice')r.opts=one(questions);
+ if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
+ if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(ids).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
+ if(id==='bombpass')r.until=Date.now()+12000+rand(19000);
+ if(id==='balloon'){r.size=0;r.limit=7+rand(18)}
+ if(id==='croc'||id==='wire')r.trap=rand(12);
+ if(id==='memory'){r.faces=shuffle([...range(8),...range(8)]);r.up=[]}
+ if(id==='rps'||id==='escape')r.phase=old?old.phase+1:0;
+ if(id==='lies')r.writer=old?(old.writer+1)%n:r.turn;
+ if(['spy','traitor','king','task','high'].includes(id)){
+ let who=one(ids),cards,rev;
+ if(id==='spy'){let w=shuffle(one(arr('豆浆 牛奶|海豚 鲨鱼|高铁 地铁|口红 唇膏|外卖 快递|咖啡 奶茶|露营 野餐|橘子 柚子|电影 电视剧|枕头 抱枕|火锅 麻辣烫|西瓜 哈密瓜|吉他 尤克里里|相机 手机|蛋糕 面包|沙漠 海滩|饺子 馄饨|春晚 演唱会|台灯 手电筒|雪糕 刨冰')).split(' '));cards=ids.map(i=>w[+(i===who)]);rev=[who,...w]}
+ if(id==='traitor'){cards=ids.map(i=>i===who?'内鬼 · '+one(missions):'观察员 · 找出正在做任务的人');rev=[who,cards[who]]}
+ if(id==='king'){let nums=shuffle(range(n-1).map(i=>i+1));cards=ids.map(i=>i===who?'你是国王':'你的号码 '+nums.pop());r.king=who;rev=cards.map(x=>+x.split(' ')[1]||0)}
+ if(id==='task'){let a=shuffle(range(20)).slice(0,n);cards=a.map(i=>missions[i]);r.claim={};r.accuse={};rev=a}
+ if(id==='high'){let deck=shuffle(range(52));cards=ids.map(()=>[deck.pop(),deck.pop()])}
+ r.cards=await Promise.all(cards.map((x,i)=>seal(i,x)));
+ if(rev)r.reveal=await seal(me,rev)
+ }
+ send('new',r)
+ }finally{openLock=false}
+}
+const card=v=>'♠♥♦♣'[Math.floor(v/13)]+'23456789TJQKA'[v%13].replace('T','10'),eligible=r=>r.id==='lies'?ids.filter(i=>i!==r.writer):r.alive,submitted=r=>eligible(r).filter(i=>r.answers[i]);
+async function submit(x){
+ let r=round;if(r.answers[me]||openLock)return;
+ openLock=true;try{let a=await seal(r.dealer,x);if(r===round)send('answer',a,r)}finally{openLock=false}
+}
+async function settle(){
+ let r=round;if(me!==r.dealer||r.done||openLock)return;
+ let a=submitted(r),id=r.id;if(!a.length&&id!=='task')return showToast('还没人提交');
+ if(a.length<eligible(r).length&&id!=='task'&&!confirm('有人未提交，按现有结果揭晓？'))return;
+ openLock=true;
+ try{
+ let v={},out='',extra={};for(let i of a)v[i]=await read(r.answers[i]);
+ let ok=a.filter(i=>v[i]!==null),vals=ok.map(i=>v[i]);
+ const rev=r.reveal?await read(r.reveal):null;
+ if(['likely','vote','spy','traitor','pick','secret'].includes(id)){
+ let count=i=>vals.filter(x=>x===i).length,rank=ids.filter(count).sort((i,j)=>count(j)-count(i));
+ out=rank.map(i=>safe(i)+'　'+count(i)+' 票').join('\n')||'无人投票';
+ if(rev)out+='\n'+(rank[0]===rev[0]&&count(rank[0])>count(rank[1])?'抓到了！':'未能锁定目标。')+'\n'+safe(rev[0])+' · '+(id==='spy'?'卧底词「'+rev[2]+'」\n平民词「'+rev[1]+'」':rev[1]+'\n请大家确认任务是否完成')
+ }
+ if(id==='heart'||id==='pick'&&r.mode===1)out=ok.filter(i=>v[i]>i&&v[v[i]]===i).map(i=>safe(i)+' ♥ '+safe(v[i])).join('\n')||'这轮没有双向选择，单向票已隐藏';
+ if(id==='pick'&&r.mode===2)out=ok.map(i=>safe(i)+' → '+safe(v[i])).join('\n')||'无人公开';
+ if(id==='choice'){let a=vals.filter(x=>x===0).length,b=ok.length-a;out=r.opts[1]+' '+a+' 票\n'+r.opts[2]+' '+b+' 票\n'+(a===b?'平票！':!a||!b?'心有灵犀！':'少数派：'+r.opts[a<b?1:2])}
+ if(id==='high'){let rank=ok.sort((a,b)=>v[b]%13-v[a]%13);out=rank.map(i=>(v[i]%13===v[rank[0]]%13?'👑 ':'')+safe(i)+'　'+card(v[i])).join('\n')}
+ if(id==='speed'||id==='ten'){
+ let order=ok.filter(i=>v[i]>=0).sort((i,j)=>Math.abs(v[i]-(id==='ten'?10000:0))-Math.abs(v[j]-(id==='ten'?10000:0)));
+ out=order.map((i,j)=>(j+1)+'. '+safe(i)+'　'+(id==='speed'?v[i]+' ms':(v[i]/1000).toFixed(3)+' 秒')).concat(ok.filter(i=>v[i]<0).map(i=>safe(i)+' 抢跑')).join('\n')
+ }
+ if(id==='race')out=r.order.map((x,j)=>(j+1)+'. '+horses[x]+'　'+list(ok.filter(i=>v[i]===x))).join('\n');
+ if(id==='lies'){let correct=await read(r.correct);out='假话是「'+r.lines[correct]+'」\n猜对：'+(list(ok.filter(i=>v[i]===correct))||'无人')}
+ if(id==='secret'&&!r.story){
+   if(!ok.length)return send('end',{out:'本轮全员跳过'});
+   let author=one(ok);return send('story',{story:String(v[author]).slice(0,42),author:await seal(me,author)},r)
+ }
+ if(id==='secret')out+='\n故事主人：'+safe(await read(r.author));
+ if(id==='task')out=rev.map((x,i)=>safe(i)+' · '+missions[x]+(r.claim[i]?' ✓ 自报完成':'')+'\n被指认 '+Object.values(r.accuse).filter(j=>j===i).length+' 次').join('\n');
+ if(id==='rps'||id==='escape'){
+ let choices=[...new Set(vals)],lost=id==='escape'?one(choices):choices.find(x=>choices.includes((x+2)%3));
+ let alive=ok.filter(i=>v[i]!==lost);
+ if(id==='rps'&&choices.length!==2||!alive.length)alive=ok;
+ out=ok.map(i=>safe(i)+' '+(id==='rps'?rps:rooms)[v[i]]).join('\n')+'\n'+(alive.length===1?'冠军：'+list(alive):alive.length===ok.length?'平局，重新选择':(id==='escape'?rooms[lost]+' 被封锁':'本轮晋级')+' · '+list(alive));
+ extra={alive}
+ }
+ if(id==='duo'){
+ let [i,j]=r.duo,qs=r.questions[r.phase],same=v[i]===v[j];
+ if(!ok.includes(i)||!ok.includes(j))return showToast('请等两位搭档回答');
+ let points=r.points+Number(same),score=r.score.map((x,k)=>x+Number(!r.duo.includes(k)&&v[k]===(same?0:1)));
+ out=r.duo.map(k=>safe(k)+'：'+qs[1+v[k]]).join('\n')+'\n'+(same?'默契成功！':'各有所爱')+' · '+points+'/'+(r.phase+1);
+ if(r.phase===4)out+='\n默契度 '+points*20+'%\n'+ids.filter(k=>!r.duo.includes(k)).map(k=>safe(k)+' 猜中 '+score[k]+' 题').join('\n');
+ extra={points,score}
+ }
+ if(id==='match'){
+ const rows=[];for(let i of ok)for(let j of ok)if(i<j)rows.push([v[i].filter((x,k)=>x===v[j][k]).length*10,i,j]);
+ out=rows.sort((a,b)=>b[0]-a[0]).map(([p,i,j])=>safe(i)+' × '+safe(j)+'　'+p+'%').join('\n')||'有效回答不足两人'
+ }
+ if(r===round)send('end',{out:out||'本轮没有有效回答',...extra},r)
+ }finally{openLock=false}
+}
+function act(r,x,i){
+ const next=()=>r.turn=(r.turn+1)%n;
+ if(r.done||i!==r.turn)return;
+ const end=msg=>{r.done=true;r.out=msg};
+ if(r.id==='bombpass'){
+ if(x===-1)end('💥 炸弹在 '+safe(i)+' 手里爆炸了！');
+ else if(ids.includes(x)&&x!==i)r.turn=x
+ }
+ if(r.id==='balloon'&&[1,2,3].includes(x)){
+ r.size+=x;r.log=safe(i)+' 充了 '+x+' 下';if(r.size>=r.limit)end('🎈 第 '+r.limit+' 下爆了，'+safe(i)+' 中招！');else next()
+ }
+ if(['croc','wire'].includes(r.id)&&range(12).includes(x)&&!r.used.includes(x)){
+ r.used.push(x);if(x===r.trap)end('第 '+(x+1)+' 号！'+safe(i)+' 中招了');else next()
+ }
+ if(r.id==='memory'){
+ if(x===-1&&r.up.length===2){r.up=[];next();return}
+ if(!range(16).includes(x)||r.up.length===2||r.used.includes(x)||r.up.includes(x))return;
+ r.up.push(x);
+ if(r.up.length===2&&r.faces[r.up[0]]===r.faces[r.up[1]]){
+ r.score[i]++;r.used.push(...r.up);r.up=[];
+ if(r.used.length===16)end([...ids].sort((a,b)=>r.score[b]-r.score[a]).map(k=>safe(k)+' '+r.score[k]+' 分').join('\n'))
+ }
+ }
+}
+function receive({value,seat:i}){
+ let {t,x,r:uid}=JSON.parse(value),r=round;
+ if(t==='key'){keys[i]=x;return}
+ if(t==='new'&&games[x.id]&&x.dealer===i){
+   r=round=x;if(x.id==='task')task=r
+ }else if(t==='restore'&&task?.uid===uid){round=r=task}
+ else{
+ if(!r||r.uid!==uid||r.done)return;
+ if(t==='answer'&&!r.answers[i]&&!r.done){r.answers[i]=x;if(i===me){privateMode=false;if(view===r.uid)render()}progress();return}
+ if(t==='end'&&i===r.dealer){Object.assign(r,x,{done:true});if(r.id==='task')task=null}
+ if(t==='story'&&i===r.dealer&&!r.story){Object.assign(r,x,{answers:{}})}
+ if(t==='lines'&&r.writer===i&&!r.lines)Object.assign(r,x);
+ if(t==='order'&&i===r.king)r.order=x;
+ if(t==='act')act(r,x,i);
+ if(t==='claim')r.claim[i]=true;
+ if(t==='accuse')r.accuse[i]=x;
+ if(t==='mail'&&!r.answers[i]){r.answers[i]=true;if(x.to===me&&!r.refuse?.[me])mailbox.push({from:i,box:x.box});if(i!==me&&x.to!==me){progress();return}}
+ if(t==='refuse'){r.refuse??={};r.refuse[i]=true;r.answers[i]=true}
+ if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
+ if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x}
+ }
+ if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
+ if(t==='new'||t==='restore'||view===r.uid){
+  view=r.uid;preview='';document.body.classList.add('hubMode');render()
+ }
+}
+
+function progress(){
+ if(!round||!$('count9'))return;
+ $('count9').textContent=submitted(round).length+' / '+eligible(round).length+' 已提交';
+ if(round.answers[me]&&$('answer9')&&round.id!=='task'&&round.id!=='mail')$('answer9').innerHTML=help('已提交，等待本轮发起人揭晓。')
+}
+function render(){
+ const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
+ clearInterval(timer);
+ hub.style.setProperty('--tint',groups[g.group][4]);
+ let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong></div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule);
+ if(r.done){
+ let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
+ if(id==='race')h+=horses.map((x,k)=>'<div class="track"><small>'+x+'</small><span style="--time:'+(2+r.order.indexOf(k)*.33)+'s;--mid:'+r.mid[k]+'%">🏇</span></div>').join('');
+ hub.innerHTML=h+'<div class="box" '+(id==='race'?'style="animation:hubResult .4s 3.9s both"':'')+'><strong>本轮结果</strong>'+txt(r.out)+'</div>'+(lead?go(more?'next':'again',more?'下一轮':'再玩一局'):'')+button('home','回到大厅');return
+ }
+ if(['balloon','memory','croc','wire','bombpass'].includes(id)){
+ let mine=r.turn===me;
+ h+='<div class="box"><strong>'+(mine?'轮到你了':'轮到 '+nm(r.turn))+'</strong>'+help(r.log);
+ if(id==='bombpass'){
+ h+='<div class="orb">💣</div>'+(mine?players('act',ids.filter(i=>i!==me)):help('等对方传递炸弹'));
+ timer=setInterval(()=>{if(Date.now()>=r.until){clearInterval(timer);if(mine)send('act',-1,r)}},150)
+ }else if(id==='balloon')h+='<div class="orb" style="font-size:'+(38+r.size*3)+'px">🎈</div>'+txt('已充 '+r.size+' 下')+(mine?options('air',['充 1 下','充 2 下','充 3 下']):'');
+ else{
+ let mem=id==='memory';
+ h+='<div class="board">'+range(mem?16:12).map(k=>{
+ let used=r.used.includes(k),face=mem&&r.up.includes(k);
+ let val=used?'✓':face?Array.from('🍓🍋🍏🍉🍇🍒🥝🥭')[r.faces[k]]:mem?'？':id==='wire'?['🔴','🟢','🟡','🔵'][k%4]+(k+1):'🦷'+(k+1);
+ return button('act',val,k).replace('<button','<button '+(used||face||!mine?'disabled':''))}).join('')+'</div>';
+ if(mem)h+=(r.up.length===2?go('act','翻回并换人',-1):'')+help(ids.map(i=>nm(i)+' '+r.score[i]+' 分').join(' · '))
+ }
+ hub.innerHTML=h+'</div>';return
+ }
+ let a='',skip=true,manual=true;
+ if(r.q)h+=txt(r.q);
+ if(r.cards&&!(id==='high'&&r.answers[me]))h+=button('peek',privateMode?'收起我的牌':'查看我的私密牌')+(privateMode?txt(secret):'');
+ if(['spy','traitor','likely','vote','pick','heart'].includes(id)){
+ if(id==='pick')a+=help(['只看票数','仅双向公布','提交即自愿公开选择'][r.mode]);
+ a+=players('answer',ids.filter(i=>i!==me))
+ }
+ if(id==='choice')a=txt(r.opts[0])+options('answer',r.opts.slice(1));
+ if(id==='high')a=options('card',['保留原牌','换一张']);
+ if(id==='race')a=options('answer',horses.map(x=>'🏇 '+x));
+ if(id==='speed'||id==='ten')a=go('clock','准备开始');
+ if(id==='rps'||id==='escape'){h+=help('第 '+(r.phase+1)+' 轮 · '+esc(list(r.alive)));a=options('answer',id==='rps'?rps:rooms)}
+ if(id==='lies'){
+ if(!r.lines){
+ manual=skip=false;
+ a=me!==r.writer?help('请 '+nm(r.writer)+' 写下三句话'):range(3).map(i=>'<input maxlength="36" id="lie'+i+'" placeholder="第 '+(i+1)+' 句">').join('')+help('点选哪句是假话并提交')+options('lies',['第一句','第二句','第三句'])
+ }else{h+=help(nm(r.writer)+' 的三句话');a=me===r.writer?help('等待其他人猜答案'):r.lines.map((l,i)=>button('answer',l,i)).join('');skip=me!==r.writer}
+ }
+ if(id==='secret')a=r.story?txt('“'+r.story+'”')+players('answer'):'<input id="story9" maxlength="36" placeholder="一句匿名小趣事">'+go('story','提交故事');
+ if(id==='king'){
+ manual=skip=false;
+ if(r.order)a=txt(r.order.num+' 号 · '+challenges[r.order.c])+(lead?go('kingEnd','揭晓号码'):'');
+ else a=me===r.king?'<select id="num9">'+range(n-1).map(i=>'<option value="'+(i+1)+'">'+(i+1)+' 号</option>').join('')+'</select>'+options('order',challenges):help('等待国王 '+nm(r.king)+' 下令')
+ }
+ if(id==='task'){
+ skip=false;a=button('claim',r.claim[me]?'已报完成 ✓':'我完成了')+help('自报完成：'+(esc(list(ids.filter(i=>r.claim[i])))||'暂无'))+help('你觉得谁正在执行任务？')+players('accuse',ids.filter(i=>i!==me))+(r.accuse[me]!=null?help('你指认了 '+nm(r.accuse[me])):'')+button('home','收起任务，继续玩别的游戏')
+ }
+ if(id==='duo'){
+ let q=r.questions[r.phase];h+=help('搭档：'+esc(list(r.duo))+' · 第 '+(r.phase+1)+' / 5 题')+txt(q[0]);
+ a=r.duo.includes(me)?options('answer',q.slice(1)):help('猜猜他们的答案')+options('answer',['一致','不同']);skip=!r.duo.includes(me)
+ }
+ if(id==='match'){
+ const q=r.questions[draft.length];a=q?help('第 '+(draft.length+1)+' / 10 题')+txt(q[0])+options('quiz',q.slice(1)):go('quizSend','提交十题')
+ }
+ if(id==='mail'){
+ manual=skip=false;
+ if(!r.answers[me])a='<select id="recipient">'+ids.filter(i=>i!==me&&!r.refuse?.[i]).map(i=>'<option value="'+i+'">'+nm(i)+'</option>').join('')+'</select>'+options('letter',letters)+button('refuse','本轮不收也不发');
+ else a=help(r.refuse?.[me]?'本轮拒收':'已寄出');
+ if(!r.refuse?.[me])a+=txt('收件箱 · '+mailbox.length)+mailbox.map((m,i)=>button('read','打开第 '+(i+1)+' 封信',i)).join('')+(letterText?txt(letterText)+button('publish','公开这条短笺')+help('猜猜是谁？只有自己能看见猜测结果')+players('guess',ids.filter(i=>i!==me)):'');
+ a+=txt(r.log)+(lead?button('finish','结束收信'):'')
+ }
+ if(skip)a+=button('skip','跳过 / 弃权');
+ if(!eligible(r).includes(me)&&id!=='lies')a=help('本轮观战中');
+ h+='<div class="box"><div id="answer9">'+a+'</div></div>';
+ if(!['king','task'].includes(id)&&!(id==='lies'&&!r.lines))h+='<strong id="count9"></strong>';
+ if(manual&&lead)h+=go('settle',id==='secret'&&!r.story?'随机抽一条故事':'揭晓结果');
+ if(!lead&&manual)h+=help('由 '+nm(r.dealer)+' 揭晓');
+ hub.innerHTML=h+help(warn);progress()
+}
+hub.onclick=async e=>{
+ let b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
+ let op=b.dataset.do,v=b.dataset.v,k=Number(v),r=round;
+ try{
+ if(op==='cat'){cat=k;return home()}
+ if(op==='return'){privateMode=false;view=r.uid;return render()}if(op==='home'){privateMode=false;letterText='';return lobby()}
+ if(op==='online')return window.openLobby();
+ if(op==='task'){if(round!==task&&round&&!round.done&&!confirm('返回秘密任务会结束当前游戏，继续吗？'))return;return send('restore',{},task)}
+ if(op==='pick'){document.documentElement.scrollTop=0;
+  let g=games[v];cat=g.group;
+  if(g.group===4){
+   if(!online)classic();
+   document.querySelector('[data-tab="'+v+'"]').click();return
+  }
+  if(round?.id===v&&!round.done){view=round.uid;return render()}
+  return details(v)
+ }
+ if(op==='start')return await begin(preview,Number($('mode')?.value||0));
+ if(op==='answer')return await submit(k);
+ if(op==='skip')return await submit(null);
+ if(op==='peek'){
+  if(!privateMode){let a=await read(r.cards[me]);if(r!==round)return;secret=r.id==='high'?card(a[0]):a}
+  privateMode=!privateMode;return render()
+ }
+ if(op==='card'){let a=await read(r.cards[me]);return await submit(a[k])}
+ if(op==='act'){if(r.id!=='bombpass'||Date.now()<r.until)send('act',k);return}
+ if(op==='air')return send('act',k+1);
+ if(op==='settle')return await settle();
+ if(op==='next'||op==='again')return await begin(r.id,r.mode,op==='next'||r.id==='lies'?r:null);
+ if(op==='claim'||op==='refuse')return send(op);
+ if(op==='accuse')return send(op,k);
+ if(op==='order')return send(op,{num:Number($('num9').value),c:k});
+ if(op==='kingEnd'){
+ const a=await read(r.reveal);let who=a.indexOf(r.order.num);
+ return send('syncEnd',safe(who)+' · '+challenges[r.order.c],r)
+ }
+ if(op==='story'){let s=$('story9').value.trim();if(s)await submit(s);return}
+ if(op==='lies'){
+ let lines=range(3).map(i=>$('lie'+i).value.trim());
+ if(lines.every(Boolean)&&new Set(lines).size===3)send('lines',{lines,correct:await seal(r.dealer,k)},r);else showToast('请写三句不同的话');return
+ }
+ if(op==='quiz'){draft.push(k);return render()}
+ if(op==='quizSend')return await submit(draft);
+ if(op==='letter'){if(!$('recipient').value)return showToast('暂无收件人');let to=Number($('recipient').value);return send('mail',{to,box:await seal(to,k)},r)}
+ if(op==='read'){remember=mailbox[k].from;letterText=letters[await read(mailbox[k].box)];return render()}
+ if(op==='guess')return showToast(k===remember?'猜对了！':'再猜一次');
+ if(op==='publish')return send('public',letterText);
+ if(op==='finish')return send('syncEnd','本轮信箱已关闭');
+ if(op==='clock'){clearTimeout(timeout);
+  let fast=r.id==='speed';startedAt=fast?0:performance.now();
+  $('answer9').innerHTML=button('stop',fast?'等变绿再点':'计时中 · 到十秒按停','','opt pad');
+  if(fast)timeout=setTimeout(()=>{if(r!==round||!$('answer9'))return;startedAt=performance.now();$('answer9').innerHTML=button('stop','现在点！','','opt pad hot')},1400+rand(3500));return
+ }
+ if(op==='stop'){clearTimeout(timeout);await submit(startedAt?Math.round(performance.now()-startedAt):-1)}
+ }catch(err){showToast('操作没有完成，请重试或重新开局');console.error(err)}
+};
+if(online){
+ const old=window.applyMove;
+ window.applyMove=a=>{if(a.group==='hub'){try{receive(a)}catch(e){console.error(e)}}else old(a)};
+ window.addEventListener('load',()=>setTimeout(register,200))
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&round&&view===round.uid&&(privateMode||letterText)){privateMode=false;letterText='';render()}
+});
+lobby();
+})();

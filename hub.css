@@ -1,0 +1,51 @@
+body.hubMode main,body.hubMode header nav,body:not(.hubMode) #hub,body:not(.hubMode) #hubOnline,body.hubMode #hubBack{display:none}
+body.hubMode header{position:relative;background:transparent;border:0}
+#hubOnline,#hubBack{display:block;margin:0 auto 10px;padding:9px 22px;border-radius:24px;background:#ffcd78;color:#251627;font-size:14px;font-weight:800}
+#hub{max-width:870px;width:100%;margin:auto;padding:0 16px 36px;flex:1;color:#faf8ff;--tint:#ffca75;overflow-wrap:anywhere}
+#hub *{box-sizing:border-box}
+#hub button{touch-action:manipulation;cursor:pointer;transition:transform .12s,background .2s;color:inherit}
+#hub button:active{transform:scale(.965)}
+#hub button:disabled{opacity:.48;cursor:default}
+#hub .rail{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding:6px 0 14px}
+#hub .rail button{white-space:nowrap;border-radius:20px;font-size:13px;padding:8px 12px;background:#ffffff0d}
+#hub .rail .chosen,#hub .go{background:var(--tint);color:#1b1427;font-weight:800}
+#hub .banner{padding:20px;border-radius:24px;background:radial-gradient(circle at 105% 2%,color-mix(in srgb,var(--tint) 38%,transparent),transparent 60%),linear-gradient(110deg,#302242,#1b1932);border:1px solid #ffffff20;margin-bottom:14px;position:relative;overflow:hidden}
+#hub .banner:after{content:attr(data-icon);position:absolute;font-size:68px;right:20px;top:50%;transform:translateY(-50%) rotate(12deg);filter:drop-shadow(0 8px 8px #0004)}
+#hub .banner p{max-width:70%}
+#hub h2{font-weight:900;font-size:23px;line-height:1.45;margin:5px 0}
+#hub p,#hub small{color:#c8bfd9;font-size:13px;line-height:1.65}
+#hub strong{color:var(--tint);font-size:13px;font-weight:700}
+#hub .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,44%),1fr));gap:10px}
+#hub .tile,#hub .box,#hub .opt{background:#ffffff0b;border:1px solid #ffffff17;border-radius:18px;padding:14px;text-align:left}
+#hub .tile{background:linear-gradient(135deg,#ffffff0e,transparent),#19172bdd}
+#hub .tile span{font-size:30px}
+#hub .tile b{display:block;font-size:16px;margin:8px 0 2px}
+#hub .tile small{float:right;font-size:11px;color:var(--tint);margin-top:8px}
+#hub .tile p{font-size:12px}
+#hub .go,#hub .opt{padding:12px 14px;border-radius:15px;margin:4px 0;font-size:15px;width:100%;text-align:center}
+#hub .line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 9px}
+#hub .box{margin:12px 0;padding:18px}
+#hub .result{font-size:18px;white-space:pre-line;line-height:1.75;margin:12px 0}
+#hub input,#hub select{display:block;width:100%;font-size:16px;color:white;background:#241c38;padding:12px;border:1px solid #ffffff27;border-radius:12px;margin:7px 0}
+#hub .tiny{font-size:13px;color:var(--tint);padding:10px 0}
+#hub .track{height:40px;background:#ffffff0a;border-bottom:1px dashed #ffffff38;position:relative;margin:4px;border-right:3px solid #fff}
+#hub .track span{position:absolute;font-size:24px;animation:ride var(--time) ease-in-out both}
+@keyframes ride{from{left:0}45%{left:var(--mid)}to{left:calc(100% - 36px)}}
+#hub .board{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#hub .board button{padding:10px 0;font-size:21px}
+#hub .pad{height:150px;font-size:24px;font-weight:900}
+#hub .hot{background:#62f0b3;color:#191726}
+#hub .orb{font-size:56px;text-align:center;padding:16px}
+#hub .sub{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#hub .foot{margin-top:16px;text-align:center;font-size:12px;color:#b4a6c9}
+@media(max-width:360px){#hub .tile{padding:10px}#hub .banner:after{font-size:48px;right:10px}}
+@keyframes hubResult{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+#hub .track span{transform:scaleX(-1)}
+#hub .track small{position:absolute;left:8px;top:10px;opacity:.8}
+#hub .rail{scrollbar-width:none}
+#hub .tile{min-height:126px}
+#hub .tile:hover,#hub .opt:hover{border-color:var(--tint)}
+#hub .tile:active{background:#332744}
+#hub .box .result{font-size:17px}
+#hub button:focus-visible{outline:2px solid var(--tint)}
+@media(prefers-reduced-motion:reduce){#hub *{animation-duration:.01s!important;animation-delay:0s!important}}

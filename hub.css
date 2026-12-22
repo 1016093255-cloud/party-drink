@@ -108,3 +108,107 @@ body.hubMode header{position:relative;background:transparent;border:0}
 @media(prefers-reduced-motion:reduce){#hub .burst i{display:none}#hub .running *,#hub .fuse{animation:none!important}}
 
 
+
+/* The mascot stays clear of navigation and never intercepts a tap. */
+#anchor95{height:0;position:relative;z-index:3;margin:auto;max-width:870px;pointer-events:none}
+#bear95{position:absolute;right:18px;top:0;width:36px;height:46px;pointer-events:none;isolation:isolate;filter:drop-shadow(0 4px 5px #10071642)}
+#bear95 svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 88%}
+#bear95 .head{transform-origin:600px 540px}
+#bear95 .leftArm{transform-origin:389px 585px}
+#bear95 .rightArm{transform-origin:810px 585px}
+#bear95 .leftFoot{transform-origin:546px 824px}
+#bear95 .rightFoot{transform-origin:660px 824px}
+#bear95 i{position:absolute;top:2%;left:38%;font:900 18px/1 sans-serif;color:#ff568c;opacity:0;text-shadow:0 0 8px #ff547cad;--dx:0px;--dy:-32px}
+#bear95 i:nth-of-type(2){--dx:24px;--dy:-23px;color:#ffafcf;font-size:14px}
+#bear95 i:last-child{--dx:-24px;--dy:-26px;color:#ff8582;font-size:14px}
+.dance95 svg{animation:dance95 .86s ease-in-out}
+.dance95 .head{animation:sway95 .42s ease-in-out 2}
+.dance95 .leftArm,.dance95 .rightFoot{animation:wave95 .36s ease-in-out 2}
+.dance95 .rightArm,.dance95 .leftFoot{animation:kick95 .36s .15s ease-in-out 2}
+#bear95.dance95 i{animation:kisses95 .88s ease-out}
+@keyframes dance95{20%,65%{transform:translate(-4px,-6px) rotate(-9deg)}42%,82%{transform:translate(4px,-2px) rotate(9deg)}}
+@keyframes sway95{30%{transform:rotate(8deg)}75%{transform:rotate(-7deg)}}
+@keyframes wave95{50%{transform:rotate(46deg)}}
+@keyframes kick95{50%{transform:rotate(-46deg)}}
+@keyframes kisses95{0%{opacity:0;transform:scale(.2)}25%,62%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.2)}}
+body.home95 #bear95{width:62px;height:80px;top:-1px}
+body.home95 #hub .rail{margin-right:72px}
+body.home95.inRoom95 #hub .rail{padding-top:24px;padding-bottom:23px}
+body.inRoom95:not(.home95) #bear95{top:-54px;right:calc(50% - 19px)}
+body:not(.hubMode) #bear95{width:30px;height:38px}
+@media(max-width:480px){
+ body.home95 #hub .rail{gap:3px;margin-right:55px;justify-content:space-between}
+ body.home95 #hub .rail button{font-size:12px;padding:8px clamp(5px,1.7vw,9px)}
+ body.home95 #bear95{width:48px;height:62px;right:12px;top:10px}
+ body.inRoom95:not(.home95) #bear95{top:-40px;width:28px;height:35px;right:40%}
+}
+@media(max-width:370px){
+ body.inRoom95:not(.home95) #bear95{top:1px;right:50%;width:23px;height:30px}
+ body.home95 #hub .rail button{padding:8px 4px}
+}
+.classicTour95{text-align:right}
+#hub button.tourBtn95,.tourBtn95{padding:9px 13px;border:1px solid #ffda8566;background:#ffcd7615;color:#ffdc95;border-radius:24px;font-size:14px;font-weight:800;white-space:nowrap}
+#tour95{width:min(390px,92vw);max-height:85dvh;overflow:auto;box-sizing:border-box;margin:auto;padding:20px;border-radius:26px;background:linear-gradient(145deg,#30213d,#17152b);color:#fff;border:1px solid #ffedce36;box-shadow:0 30px 80px #09031180}
+#tour95::backdrop{background:#080515cc}
+#tour95 .tourHead,#tour95 .tourNav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#tour95 .tourHead{font-size:19px}
+#tour95 button{background:#ffffff10;border-radius:16px;font-size:15px;padding:10px 14px}
+#tour95 button:disabled{opacity:.35}
+#tour95 .tourNav button{flex:1}
+#tour95 .tourNav button:last-child{color:#2b1730;background:linear-gradient(115deg,#ffdc8a,#ff9b7c);font-weight:800}
+#tour95 p{font-size:16px;line-height:1.7;margin:14px 0;min-height:54px}
+#tour95 .demo95{display:grid;place-items:center;text-align:center;position:relative;margin:15px 0;padding:18px 8px;background:radial-gradient(ellipse at 50% 60%,#624379,transparent 68%),#19172e;border-radius:20px;overflow:hidden}
+#tour95 .pink95{background:radial-gradient(ellipse at 50% 60%,#a8376a,transparent 68%),#331d41}
+#tour95 small{color:#f6dcb2;font-size:13px}
+#tour95 .demoIcon{font-size:52px;line-height:1.5;animation:pop94 .35s both}
+#tour95 .demoHorse{width:104px;display:block;animation:dash95 2.6s ease-in-out infinite alternate}
+#tour95 .demo95 b{font-size:21px;animation:hubResult .32s both}
+#tour95 #bear95{top:12px;right:80px;width:29px;height:39px}
+@keyframes dash95{from{transform:translateX(-65%)}to{transform:translateX(65%)}}
+#hub .love95{isolation:isolate;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:21px;min-height:102px;margin:12px 0;padding:10px;background:radial-gradient(ellipse at 50% 95%,#d4548370,transparent 66%),linear-gradient(135deg,#46214d,#211939);border:1px solid #ffadd333}
+#hub .love95:before,#hub .love95:after{content:"";position:absolute;z-index:-1;width:180px;height:88px;border-radius:50%;border:1px solid #ffbdde33;transform:rotate(-18deg)}
+#hub .love95:after{transform:rotate(18deg)}
+#hub .love95 strong{font-size:14px;color:#ffe0ef;text-shadow:0 1px 3px #241521}
+#hub .loveArt95{display:flex;align-items:center;gap:24px;font-size:37px;height:56px}
+#hub .loveArt95 span{animation:beat95 1.85s infinite ease-in-out}
+#hub .loveArt95 b{color:#ff90b3;font-size:21px;animation:pair95 2.6s ease-in-out infinite}
+#hub .loveArt95 b:last-child{--drift:-15px}
+#hub .love-mail span,#hub .love-task span{animation:letter95 2.6s ease-in-out infinite}
+#hub .love-date,#hub .love-pick,#hub .love-mind{background:radial-gradient(ellipse at 50% 100%,#7e5bc4,transparent 67%),linear-gradient(125deg,#17265a,#341939)}
+#hub .love-pulse span{animation-duration:1.1s}
+#hub .love-line span{animation:swaySign95 2s ease-in-out infinite}
+#hub .stars95{position:absolute;inset:0;pointer-events:none;z-index:-1}
+#hub .stars95 i{position:absolute;bottom:-18px;color:#ff9abe;font-size:13px;animation:float95 4s linear infinite}
+#hub .stars95 i:nth-child(even){color:#ffdc9d;font-size:15px}
+#hub .revealed95 .loveArt95{animation:pop94 .6s both}
+#hub .revealed95 .stars95 i{animation-duration:2.2s}
+#hub .meter95{width:72%;height:5px;border-radius:6px;background:#ffffff20;margin:8px 0}
+#hub .meter95 i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f78abe,#ffe1a4)}
+#hub .love95 ~ .box #answer9 .opt:not([data-do=skip]){background:linear-gradient(135deg,#f675ad24,#9b77ff15);border-color:#f488bd4a}
+#hub .medal95{text-align:center;font-size:43px;animation:pop94 .46s both}
+#hub .toast90,#hub .tiles .tile{animation:hubResult .27s both}
+#hub .love95 ~ .box .result{animation:hubResult .27s both}
+#hub .love95 ~ .box #answer9 .opt:active{background:#be477c85}
+@keyframes beat95{0%,45%,100%{transform:scale(1)}15%,33%{transform:scale(1.16)}24%{transform:scale(1.04)}}
+@keyframes pair95{50%{transform:translateX(var(--drift,15px)) scale(1.2)}}
+@keyframes float95{0%{opacity:0}20%,60%{opacity:.9}100%{opacity:0;transform:translate(12px,-152px) rotate(20deg)}}
+@keyframes letter95{50%{transform:translateY(-5px) rotate(-10deg)}}
+@keyframes swaySign95{50%{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){#bear95 *,#tour95 *,#hub .love95 *{animation:none!important}#bear95.dance95 i:first-of-type{opacity:1;top:-14px}}
+
+
+#tour95 #bear95{top:23px;right:76px}
+#anchor95 #bear95.floating95{position:fixed;top:40px;right:16px;width:39px;height:50px}
+.beatLine95,.skyline95{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.beatLine95 path{stroke:#ff91b9;stroke-width:1.6;stroke-linejoin:round;fill:none;stroke-dasharray:32 68;animation:trace95 2.4s linear infinite}
+.skyline95{display:flex;gap:2px;align-items:end;opacity:.65;mask-image:linear-gradient(90deg,black 12%,transparent 38% 62%,black 90%)}
+.skyline95 i{flex:1;background:repeating-linear-gradient(90deg,transparent 0 3px,#1b1235 3px 7px),repeating-linear-gradient(#1b1235 0 6px,#ffce8a 6px 8px);border:2px solid #1b1235}
+.skyline95:before{content:"";position:absolute;top:8%;left:20%;width:44px;height:2px;background:linear-gradient(90deg,#fff,transparent);animation:shoot95 3.5s infinite}
+.orbit95{position:absolute;width:146px;height:70px;color:#ffd480;animation:orbit95 7s linear infinite}
+.thread95{width:138px;height:1px;background:linear-gradient(90deg,transparent,#ffb6db,transparent);position:absolute;top:38%;animation:bond95 2.6s ease-in-out infinite;z-index:-1}
+@keyframes trace95{from{stroke-dashoffset:32}to{stroke-dashoffset:-68}}
+@keyframes shoot95{0%{transform:translate(100px,-10px) rotate(-27deg);opacity:0}15%{opacity:1}38%,100%{transform:translate(-64px,70px) rotate(-27deg);opacity:0}}
+@keyframes orbit95{to{transform:rotate(360deg)}}
+@keyframes bond95{0%,100%{transform:scaleX(.15);opacity:0}50%{transform:scaleX(1);opacity:1}}
+@media(max-width:370px){body.inRoom95:not(.home95) #bear95{top:-46px;right:45%;width:24px;height:32px}}
+

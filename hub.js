@@ -58,7 +58,127 @@ let cat=0,view='',round=null,preview='',task=null,secret='',draft=[],privateMode
 const button=(op,label,v='',cls='opt')=>'<button class="'+cls+'" data-do="'+op+'" data-v="'+esc(v)+'">'+esc(label)+'</button>',go=(op,label,v)=>button(op,label,v,'go'),line=s=>'<div class="line">'+s+'</div>',options=(op,a)=>line(a.map((x,i)=>button(op,x,i)).join('')),players=(op,a=ids)=>line(a.map(i=>button(op,safe(i),i)).join('')),txt=s=>'<div class="result">'+esc(s)+'</div>',help=s=>'<p>'+esc(s)+'</p>',warn='熟人娱乐 · 匿名仅指界面隐藏身份，结算者设备可处理答案。请勿填写隐私。';
 const hub=document.createElement('section');hub.id='hub';document.querySelector('main').before(hub);
 const back=document.createElement('button');back.id='hubBack';back.textContent='‹ 游戏大厅';$('online').before(back);
+// Each guide is local: opening one never creates a room or sends a game move.
+const tours=Object.fromEntries(`spy|🍊 橙子 / 橘子|轮流描述|🗳 找出卧底|先查看自己的词，再收起卡片。|例如说「剥开会有香味」，不要直接念词。|讨论后投票，卧底独获最高票就被揪出。
+bombpass|💣 接住|小林 → 小雨|💥 时间到|炸弹随机落到一人手里。|轮到你就点别人的名字传出去。|倒计时不公开，爆炸时拿着的人中招。
+speed|🟠 准备|🟢 现在点|⚡ 268 ms|每个人在自己屏幕点准备开始。|等按钮变绿再点，提前点算抢跑。|按有效反应时间排名，用时越短越好。
+likely|谁最爱熬夜？|👉 小雨|小雨 2 票|大家看到同一道题。|选择最符合描述的朋友，不能投自己。|公布统计票数，不显示投票人。
+high|♠ 7|保留 / 换牌|♥ A 胜出|点查看私密牌，记住手里的点数。|可以保留，也可以盲换一次。|比较最终点数，A 最大，同点并列。
+race|③ 追风|🏇 最后冲刺|🏆 冲线排名|从六匹马中选一匹，可以和朋友选同一匹。|全员交齐后倒数三秒，一起看比赛。|最先冲线的马夺冠，名次旁列出选它的人。
+lies|两真一假|🤔 猜第 2 句|✓ 揭晓假话|出题人写三句话，点选其中的假话提交。|其他人分别猜哪句是假的。|揭晓假话和猜对的人，下一局换人出题。
+choice|海边 / 山里|🌊 选海边|3 票 vs 1 票|根据同一道题二选一。|每人独立决定，不用跟随别人。|少数派做鬼脸，平票或全员一致都过关。
+traitor|🎭 偷看身份|秘密行动|🔎 投票|只有一人收到秘密任务。|内鬼暗中完成任务，其他人观察。|投票后核实完成情况，内鬼完成且未被单独票出就赢。
+king|👑 国王|3 号哼首歌|🎤 揭晓 3 号|查看自己是国王还是持有号码。|国王选号并点一项挑战。|发起人揭晓号码对应的人，挑战可以拒绝。
+secret|🫧 一件趣事|随机抽出一条|🕵 猜作者|每人写一件愿意公开的小故事。|抽中一条后，全桌阅读。|选出你认为的作者，再看正确答案。
+heart|💌 秘密选择|小林 ⇄ 小雨|💕 双向心动|各自点选一人，也可以跳过。|例如小林选小雨，小雨也选小林。|只展示双向组合，单向选择不会出现在名单中。
+croc|🐊 12 颗牙|🦷 选 5 号|咔嚓！|轮到你时，从没被拔掉的牙齿里选一颗。|安全就交给下一人，拔过的不能再选。|拔到隐藏的坏牙就中招，立即结算。
+balloon|🎈 开始充气|＋ 2 下|🎉 砰！|每人轮流选择充气一到三下。|每次充气都会累加，气球会越来越大。|达到隐藏上限时气球爆开，最后操作的人中招。
+wire|🧨 12 根线|✂ 剪 7 号|💥 引爆|只有一根是引爆线。|按顺序点一根还没剪断的线。|剪到安全线就换人，剪中引爆线就结束。
+rps|✊ ✌️ 🖐|石头胜剪刀|🏆 最后赢家|各自选一个手势，提交后一起揭晓。|只有两种手势时淘汰输家，否则重来。|晋级的人继续出拳，直到剩一人。
+ten|⏱ 开始|心里数十秒|9.84 秒|点准备开始后计时，屏幕不显示秒数。|觉得十秒到了就按停。|比较绝对误差，早停晚停都算，最接近者胜。
+escape|🚪 选一间房|🌋 火山封锁|🏃 继续逃生|秘密选择一个地点躲藏。|每轮随机封锁一间有人选择的房间。|没被封锁的人继续，所有人同房则重选。
+memory|🂠 选两张|🍓 🍓|＋ 1 分|轮到你时连续翻两张牌。|图案相同得分并继续，不同则翻回换人。|全部配对后比较总分。
+vote|🫶 选择话题|谁最懂浪漫？|小雨 3 票|发起人从轻松、暧昧、深夜三档中选一档。|读题后选一位朋友，不投自己。|只展示票数，最高票并列也算。
+duo|👫 随机搭档|电影 / 散步|默契度 80%|随机两人做搭档，其余人负责预测。|搭档各自答题，其余人竞猜两人是否一致。|共五题，例如一致四题就是 80%。
+task|🤫 偷看任务|让人说出颜色|✓ 我完成了|看完自己的任务后收起，可以去玩其他游戏。|暗中完成，再回到秘密任务报完成或指认别人。|由发起人揭晓所有任务和完成情况。
+match|💘 十道题|🐈 猫 / 狗|相似度 90%|每人分别回答十个偏好问题。|全部答完要点提交十题。|按两两答案比较，九题相同就是 90%。
+mail|📬 选收件人|寄出一封短笺|💌 打开来信|先选收件人，再点一句预设短笺寄出。|也可以选择本轮不收不发。|收件人可私读、猜作者或主动公开，发起人结束收信。
+pick|🌙 情境选人|一起看日出？|查看本轮模式|发起人决定只看票数、双向匹配或自愿公开。|读题后选人，不想回答可以跳过。|公开模式会展示你选了谁，提交前先看模式。
+pulse|💓 心动几分？|25 · 50 · 75|平均 50 分|读同一个情境，选择零到一百分。|例如三人给出 25、50、75 分。|均分 50，两个偏离最远的人并列。
+line|🚦 恋爱界限|接受 / 踩线|2 票 vs 2 票|阅读恋爱场景。|选可以接受或踩到红线，也可以跳过。|展示两边票数，看看大家是否一致。
+mind|🔮 随机主角|深夜告白怎么办？|公开主角答案|看提示确认谁是主角。|主角按真实想法选，其他人猜主角会选什么。|公布答案和猜错的人，主角跳过则免杯。
+date|🌃 午夜赴约|天台 / 海边|🌊 海边 1 人|各自秘密选择一个地点。|选到同一处的人成功碰头。|公布每处人数和落单的人。
+wheel|🎡 选转盘|点击开始|🎉 指针停下|选预设，或编辑转盘选项，至少保留两项。|点转盘中央开始，等待转盘减速。|看指针指向的结果，可以再转一次。
+kings|🃏 抽一张|阅读牌面规则|换下一位|按顺序轮流抽牌。|翻开后按画面里的牌面说明互动。|完成后交给下一人，牌用完再洗牌。
+cards|💬 选题型|抽一张题卡|回答或换题|选择真心话或大冒险。|抽题后朗读内容，轮到的人自愿回答或挑战。|不舒服就跳过，换下一位继续。
+bomb|1 ～ 100|猜 48|💣 缩小范围|先看本轮数字范围，系统藏好炸弹。|轮流输入范围内的数字，按提示缩小范围。|谁猜中隐藏数字谁中招。
+gate|♣ 3　♥ 9|射门翻出 6|⚽ 进球！|发两张牌作为左右门柱。|点击射门翻牌，第三张严格在两张之间才进球。|例如 6 在 3 和 9 中间，等于门柱则撞柱。
+niuniu|🐮 每人五张|2 ＋ 3 ＋ 5|7 ＋ 9 ＝ 牛六|发牌后看五张牌，A 算 1，J、Q、K 算 10。|任意三张凑出十的倍数，另外两张看个位。|例如另两张合计 16 就是牛六，个位为零就是牛牛。
+scoreboard|🏆 查看玩家|＋ 1 / − 1|核对记录|在记分榜找到玩家。|按实际情况调整每个人的记录。|核对后继续游戏，重置前先确认。`.split('\n').map(row=>{const [id,...parts]=row.split('|');return [id,parts]}));
+
+// Original plush photo used as a texture, with independent articulated parts.
+const bearParts={
+ leftFoot:'M486 808L603 807L588 892Q556 920 516 892Z',
+ rightFoot:'M606 811L737 800L699 884Q674 912 624 896Z',
+ leftArm:'M352 550Q278 684 337 720Q389 742 418 657L434 562Z',
+ rightArm:'M836 546Q923 666 862 720Q816 739 792 656L766 561Z',
+ belly:'M363 526Q348 723 478 826Q594 886 749 820Q842 713 825 535Z',
+ head:'M406 145C354 64 467 4 505 103Q596 89 688 104C707 7 844 66 797 148C940 254 984 445 856 582Q610 646 347 582C224 444 254 263 406 145Z'
+};
+const mascot=document.createElement('div');
+mascot.id='bear95';mascot.setAttribute('aria-hidden','true');
+mascot.innerHTML='<svg viewBox="244 20 710 920"><defs><image id="plush95" href="./bear95.jpg" width="1290" height="1025"/>'+
+ Object.entries(bearParts).map(([id,d])=>'<clipPath id="clip95'+id+'"><path d="'+d+'"/></clipPath>').join('')+'</defs>'+
+ Object.keys(bearParts).map(id=>'<g class="'+id+'"><use href="#plush95" clip-path="url(#clip95'+id+')"/></g>').join('')+'</svg><i>♥</i><i>♥</i><i>♥</i>';
+const anchor=document.createElement('div');anchor.id='anchor95';$('online').before(anchor);anchor.append(mascot);
+let danceTimer;
+function dance(){
+ const offscreen=anchor.getBoundingClientRect().top < -38;
+ mascot.classList.toggle("floating95",offscreen&&!guide.open);
+ if(!mascot.animate&&typeof window.requestAnimationFrame!=='function')return;
+ mascot.classList.remove('dance95');void mascot.offsetWidth;
+ mascot.classList.add('dance95');clearTimeout(danceTimer);
+ danceTimer=setTimeout(()=>mascot.classList.remove('dance95','floating95'),980)
+}
+window.addEventListener('click',e=>{
+ if(e.isTrusted&&e.target.closest('button,[role="button"],#playingCardTrigger'))dance()
+},true);
+const guide=document.createElement('dialog');guide.id='tour95';guide.setAttribute('aria-labelledby','tourTitle95');document.body.append(guide);
+const tourButton=id=>'<button type="button" class="tourBtn95" data-tour="'+id+'">▷ 玩法预览</button>';
+let tourId,step;
+function showStep(){
+ const g=games[tourId],p=tours[tourId];
+ const pic=tourId==='race'?'<span class="demoHorse">'+pony(2)+'</span>':g.icon;
+ guide.innerHTML='<div class="tourHead"><b id="tourTitle95">'+g.title+'</b><button data-change="close" aria-label="关闭预览">✕</button></div>'+
+ '<div class="demo95 '+(rules[tourId]?'pink95':'')+'"><small>玩法示例　'+(step+1)+' / 3</small><div class="demoIcon">'+pic+'</div><b>'+p[step]+'</b></div>'+
+ '<p aria-live="polite">'+p[step+3]+'</p>'+(step===2?drinkRule(tourId):'')+
+ '<div class="tourNav"><button data-change="back" '+(!step?'disabled':'')+'>上一步</button><button data-change="next">'+(step===2?'知道了':'下一步 →')+'</button></div>';
+ mascot.classList.remove('floating95');guide.append(mascot);if(!guide.open)guide.showModal();
+ guide.querySelector('[data-change="next"]').focus({preventScroll:true})
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-tour]');if(!b)return;
+ tourId=b.dataset.tour;step=0;showStep()
+});
+guide.onclick=e=>{
+ const op=e.target.closest('button')?.dataset.change;
+ if(!op)return;
+ if(op==='close'||op==='next'&&step===2)return guide.close();
+ step+=op==='back'?-1:1;showStep()
+};
+for(const tab of document.querySelectorAll('.tab-panel')){
+ const id=tab.id.slice(4);
+ if(games[id])tab.insertAdjacentHTML('afterbegin','<div class="classicTour95">'+tourButton(id)+'</div>')
+}
+const loveIcons={heart:'💞',pick:'🌙',vote:'🫶',duo:'💕',task:'🗝️',match:'💘',mail:'💌',pulse:'💓',line:'🚦',mind:'🔮',date:'🌃'};
+function accents95(id){
+ if(id==='pulse')return '<svg class="beatLine95" viewBox="0 0 340 76" preserveAspectRatio="none" aria-hidden="true"><path pathLength="100" d="M0 40H43L51 34 60 46 71 10 82 62 91 40H246L255 31 263 48 273 12 284 61 291 40H340"/></svg>';
+ if(id==='date'||id==='pick')return '<div class="skyline95" aria-hidden="true">'+range(22).map(i=>'<i style="height:'+(14+(i*31)%36)+'px"></i>').join('')+'</div>';
+ if(id==='mind'||id==='match')return '<div class="orbit95" aria-hidden="true">✦</div>';
+ if(id==='heart'||id==='duo')return '<div class="thread95" aria-hidden="true"></div>';
+ return ''
+}
+function loveStage(id,r){
+ const done=r?.done;
+ const paired=['heart','duo','match','date'].includes(id);
+ const icon=loveIcons[id];
+ const label=done?'本轮揭晓':id==='match'&&r?'默契问答 · '+Math.min(10,draft.length+1)+' / 10':id==='duo'&&r?'搭档挑战 · '+(r.phase+1)+' / 5':games[id].title;
+ const progress=id==='match'&&r&&!done?draft.length*10:id==='duo'&&r?(r.phase+Number(done))*20:null;
+ return '<div class="love95 '+(done?'revealed95 ':'')+'love-'+id+'">'+accents95(id)+'<div class="stars95" aria-hidden="true">'+range(8).map(i=>'<i style="left:'+(6+i*12)+'%;animation-delay:-'+(i*.73)+'s">'+(i%2?'✦':'♥')+'</i>').join('')+'</div>'+
+ '<div class="loveArt95" aria-hidden="true">'+(paired?'<b>♥</b>':'')+'<span>'+icon+'</span>'+(paired?'<b>♥</b>':'')+'</div><strong>'+label+'</strong>'+
+ (progress!==null?'<div class="meter95"><i style="width:'+progress+'%"></i></div>':'')+'</div>'
+}
+function reveal95(id){
+ if(rules[id])return loveStage(id,round);
+ if(['wire','bombpass','balloon','croc','memory'].includes(id))return burst(id);
+ return '<div class="medal95" aria-hidden="true">'+games[id].icon+'</div>'
+}
+
+
+document.body.classList.toggle('inRoom95',online);
+guide.addEventListener('close',()=>{if(!guide.open)anchor.append(mascot)});
 function home(){
+ document.body.classList.add('home95');
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
  hub.innerHTML='<div class="rail">'+groups.map((x,i)=>button('cat',x[0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 35 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
@@ -69,11 +189,12 @@ function home(){
  hub.querySelector('.chosen')?.scrollIntoView?.({block:'nearest',inline:'center'})
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
-function classic(){requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
+function classic(){document.body.classList.remove('home95');requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
 back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
 function details(id){
+ document.body.classList.remove('home95');
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><strong>'+g.min+'–10 人</strong><h2>'+g.icon+' '+g.title+'</h2>'+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+g.min+'–10 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -251,6 +372,7 @@ function receive({value,seat:i}){
  if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x}
  }
+ if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
  if(t==='new'||t==='restore'||view===r.uid){
   view=r.uid;preview='';document.body.classList.add('hubMode');render()
@@ -359,16 +481,18 @@ function burst(id){
 
 
 function render(){
+ document.body.classList.remove('home95');
  const r=round,g=games[r.id],id=r.id,lead=me===r.dealer;
  clearInterval(timer);
  hub.style.setProperty('--tint',groups[g.group][3]);
- let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong></div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+drinkRule(id);
+ let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+drinkRule(id);
+ if(rules[id]&&!r.done)h+=loveStage(id,r);
  if(r.done){
  document.documentElement.scrollTop=0;
  let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
  const racing=id==='race';
  const result='<div class="box"><strong>本轮结果</strong>'+drinkResult(r)+txt(r.out)+'</div>'+dock((lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
- hub.innerHTML=h+(racing?derby()+'<div id="podium94" hidden>'+result+'</div>':burst(id)+result);
+ hub.innerHTML=h+(racing?derby()+'<div id="podium94" hidden>'+result+'</div>':reveal95(id)+result);
  if(racing)runDerby(r);
  return
  }
@@ -455,7 +579,7 @@ hub.onclick=async e=>{
  if(op==='online')return window.openLobby();
  if(op==='task'){if(round!==task&&round&&!round.done&&!confirm('返回秘密任务会结束当前游戏，继续吗？'))return;return send('restore',{},task)}
  if(op==='pick'){document.documentElement.scrollTop=0;
-  let g=games[v];cat=g.group;
+  let g=games[v];
   if(g.group===4){
    if(!online)classic();
    document.querySelector('[data-tab="'+v+'"]').click();return

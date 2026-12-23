@@ -341,3 +341,12 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 #hub .lmCard.selected{border-color:#ff78b8;transform:translateY(-5px);box-shadow:0 4px 10px #ea509768}
 .lmTable .result>div{display:flex;justify-content:space-between;padding:6px 0}
 .lmActions button{flex:1}
+.bankChoices,.bankCards,.bankDice{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bankChoices .opt{flex:1 0 27%}
+.bank105 .result>div{display:flex;justify-content:space-between;padding:5px 0}
+.bankCard,.bankDice>span{padding:10px 8px;background:#fff5e4;color:#36234a;border-radius:11px;font-weight:800}
+.bankCard small{padding-left:4px}
+.bankDice>span{animation:bankReveal105 .45s cubic-bezier(.2,.8,.3,1) both}
+.bankDice>span:nth-child(2){animation-delay:90ms}.bankDice>span:nth-child(3){animation-delay:180ms}
+@keyframes bankReveal105{from{opacity:0;transform:translateY(-12px) rotate(-12deg) scale(.85)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.bankDice>span{animation:none}}

@@ -31,6 +31,7 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 3 line 🚦 恋爱红线 2 匿名表态，看看全桌能否达成共识。只公布总票数。
 3 mind 🔮 猜透你的心 2 随机一位主角公开答案，其他人猜主角会怎么选。
 3 date 🌃 午夜碰头 2 选个地点秘密赴约，揭晓各地点的人数，看看谁落单。
+5 longmen ♠️ 龙门锄大地 3 方块2首出，变子组炸，按龙门规则接牌。
 5 shuiyu 🐢 广西水鱼 2 每人四张，摆好头尾两墩。闲家选开牌、盖牌或强攻，庄家逐家比牌。
 5 cardbomb 💣 扑克炸弹 2 每局设一个炸弹点数，按顺序轮流抽牌，翻到这个点数的人中招。
 5 twentyone 🂡 21点 2 轮流要牌或停牌，每个人与系统庄家比。超过21点就输，庄家按游戏规则补牌。
@@ -286,7 +287,8 @@ const button=(op,label,v='',cls='opt')=>'<button class="'+cls+'" data-do="'+op+'
 const hub=document.createElement('section');hub.id='hub';document.querySelector('main').before(hub);
 const back=document.createElement('button');back.id='hubBack';back.textContent='‹ 游戏大厅';$('online').before(back);
 // Each guide is local: opening one never creates a room or sends a game move.
-const tours=Object.fromEntries(`shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
+const tours=Object.fromEntries(`longmen|♦ 出牌方块|💣 变子组炸|🚨 报单|持有方块2的人首出，第一手必须带它。|所有10和启用的变子都能组炸，按炸数再按点数比较。|有普通牌能接就要接，保炸和接一炸有例外。剩牌最多者结算。
+shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
 cardbomb|本局炸弹 8|♠ 5 安全|💥 ♥ 8|从 A 至 K 随机指定一个危险点数。|轮到你时点翻一张，没踩雷就传给下一位。|四种花色都算，第一张撞中该点数的牌结束本局。
 twentyone|♠ A ＋ ♥ 6|再要一张 4|21 点|两副牌，每人两张，J、Q、K 算 10，A 自动算 1 或 11。|点要牌继续，或停牌。到 21 自动停，超过 21 爆点。|庄家补到至少 17 点，未爆者与庄家比点数，同点为平。
 golden|♠ 9 ♠ 10 ♠ J|跟分 / 弃牌 / 比牌|同花顺|可先看自己的手牌。豹子大于同花顺、同花、顺子、对子、散牌。|每次跟或比加 1 分，比牌输者出局，同牌型比点数，完全相同发起者出局。|A23 为最小顺子，QKA 最大。最后赢家分桌面积分，分数仅本局有效。
@@ -416,7 +418,7 @@ function home(){
  document.body.classList.add('home95');
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
- hub.innerHTML='<div class="rail">'+[0,5,1,2,3,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 43 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
+ hub.innerHTML='<div class="rail">'+[0,5,1,2,3,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 44 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.id==='longmen'?'3 或 4 人':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div>';
  if(cat===0){
  const classics=Object.values(games).filter(g=>g.group===4&&g.id!=='scoreboard');
  hub.querySelector('.rail').insertAdjacentHTML('afterend','<div class="sub"><b>经典游戏</b>'+button('pick','🏆 记分榜','scoreboard','tiny')+'</div><div class="quick91">'+classics.map(g=>button('pick',g.icon+' '+g.title,g.id,'quickGame')).join('')+'</div>')
@@ -431,7 +433,7 @@ function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,s
 function details(id){
  document.body.classList.remove('home95');
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+g.min+'–10 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -453,6 +455,7 @@ async function begin(id,mode=0,old=null,restart=false){
  if(!online||n<games[id].min||openLock)return;
  if(!old&&!parent.canStartHub()&&round?.dealer!==me)return showToast('由房主选择游戏，房主暂离时可代选');
  const seats=ids.filter(present);
+ if(id==='longmen'&&![3,4].includes(seats.length))return showToast('龙门锄大地需要 3 或 4 位在线玩家');
  if(!seats.includes(me)||seats.length<games[id].min)return showToast('当前在线人数不足，需要 '+games[id].min+' 人');
  if(old&&old.id!=='lies'&&old.seats?.join()!==seats.join()){
    if(!confirm('在线人数已变化，重新开始这一局？'))return;

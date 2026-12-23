@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v103';
-const ASSETS = ['./fish98.js?v=103','./poker97.js?v=103','./bear95.jpg','./room9.js?v=103','./hub.js?v=103','./hub.css?v=103','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=103', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v104';
+const ASSETS = ['./longmen104.js?v=104','./fish98.js?v=104','./poker97.js?v=104','./bear95.jpg','./room9.js?v=104','./hub.js?v=104','./hub.css?v=104','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=104', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

@@ -333,3 +333,11 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .link101,.check101{margin:10px 0 2px;width:100%}
 .link101{color:#ffda85}
 .check101 button{flex:1;padding:10px 4px}
+.lmOption{display:inline-flex;align-items:center;gap:7px;margin:8px 12px 8px 0}
+#hub .lmOption input{width:20px;height:20px;margin:0}
+.lmCards,.lmActions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+#hub .lmCard{height:58px;min-width:40px;background:#fff3e3;color:#231931;border:2px solid transparent;border-radius:9px;font-weight:800;padding:0 5px}
+#hub .lmCard.wild{background:#ffe089;color:#472861}
+#hub .lmCard.selected{border-color:#ff78b8;transform:translateY(-5px);box-shadow:0 4px 10px #ea509768}
+.lmTable .result>div{display:flex;justify-content:space-between;padding:6px 0}
+.lmActions button{flex:1}

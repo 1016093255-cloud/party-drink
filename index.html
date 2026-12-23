@@ -131,7 +131,7 @@
         linear-gradient(135deg, #312e81 0%, #701a75 55%, #9f1239 100%);
     }
   </style>
-<link rel="stylesheet" href="hub.css?v=101"></head>
+<link rel="stylesheet" href="hub.css?v=102"></head>
 <body class="flex flex-col">
 
   <!-- Header -->
@@ -358,7 +358,7 @@
             点击下方按钮抽取一张聚会挑战卡，不敢做或答不出就罚喝！
           </p>
           <div class="flex items-center justify-center gap-2 text-xs text-white/60">
-            <span id="promptPenalty">按本局桌规结算</span>
+            <span id="promptPenalty">按游戏规则结算</span>
           </div>
         </div>
 
@@ -428,7 +428,7 @@
     <section id="tab-gate" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-xs text-white/60 mr-1">口数以房主桌规为准</span>
+          <span class="text-xs text-white/60 mr-1">射偏 1 口，撞柱 2 口</span>
           <button data-gate-bet="1" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">喝 1 口</button>
           <button data-gate-bet="2" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">喝 2 口</button>
           <button data-gate-bet="3" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">半杯</button>
@@ -509,7 +509,7 @@
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">🏆 累计口数榜</h2>
-            <p class="text-xs text-white/60">所有游戏按桌规自动累计，非实际饮酒量</p>
+            <p class="text-xs text-white/60">所有游戏按游戏规则自动累计，非实际饮酒量</p>
           </div>
           <div class="flex gap-2">
             <button id="scoreAddPlayerBtn" type="button" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs">+ 添加玩家</button>
@@ -1854,7 +1854,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         $('kingsDrawn').textContent = `${state.kingsDrawn}`;
         $('kingRuleTitle').textContent = `${card.suit}${card.rank} · ${rule.title}`;
         $('kingRuleDesc').textContent = card.rank === 'K' && state.kingsDrawn === 4
-          ? '🚨 第 4 张 K 出现！恭喜你成为今晚的终极国王，本轮按桌规结算！'
+          ? '🚨 第 4 张 K 出现！恭喜你成为今晚的终极国王，本轮按游戏规则结算！'
           : rule.desc;
         $('kingDrinkBtn').classList.remove('hidden');
 
@@ -2164,7 +2164,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
 
       window.end100('gate',vS===vL||vS===vR?2:vS>vL&&vS<vR?0:1);if (vS === vL || vS === vR) {
         $('gateResultTitle').textContent = `💥 撞柱了！（${shot.suit}${shot.rank}）`;
-        $('gateResultDesc').textContent = `撞柱，按本局桌规结算`;
+        $('gateResultDesc').textContent = `撞柱，按游戏规则结算`;
         $('gateDrinkBtn').classList.remove('hidden');
         Sound.tone(160, 0.3, 'sawtooth', 0.14);
       } else if (vS > vL && vS < vR) {
@@ -2175,7 +2175,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         Sound.cheer();
       } else {
         $('gateResultTitle').textContent = `😅 射偏了！（${shot.suit}${shot.rank}）`;
-        $('gateResultDesc').textContent = `没进门，按本局桌规结算`;
+        $('gateResultDesc').textContent = `没进门，按游戏规则结算`;
         $('gateDrinkBtn').classList.remove('hidden');
         Sound.flip();
       }
@@ -2456,7 +2456,7 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="room9.js?v=101"></script><script src="fish98.js?v=101"></script><script src="poker97.js?v=101"></script><script src="hub.js?v=101"></script></body>
+<script src="room9.js?v=102"></script><script src="fish98.js?v=102"></script><script src="poker97.js?v=102"></script><script src="hub.js?v=102"></script></body>
 </html>
 
 

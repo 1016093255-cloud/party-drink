@@ -117,7 +117,7 @@ function bill100(id,c,seats,who,label=safe,factor=1,note=''){
  const count=c.base*c.mult*factor,hit=seats.filter(i=>who?.includes(i)&&count);
  return '<section class="bill100" aria-live="polite"><b>🥂 '+(note?esc(note):'本轮结算')+'</b><small>'+summary100(id,c)+(factor!==1?' · 额外 × '+factor:'')+'</small>'+
  (hit.length?hit.map(i=>'<div><span>'+esc(label(i))+'</span><strong>'+count+' 口</strong></div>').join('')+(seats.length>hit.length?'<small>其余玩家免杯</small>':''):'<div>本轮免杯</div>')+
- '<small>自愿参与 · 可换水或跳过 · 不自动记账</small></section>'
+ '<small>自愿参与 · 可换水或跳过 · 按结算累计</small></section>'
 }
 function rank100(c,a,f){
  const scores=a.map(f),lo=Math.min(...scores),hi=Math.max(...scores);
@@ -164,13 +164,107 @@ for(const [id,anchor] of Object.entries(places100)){
  $('tab-'+id)?.insertAdjacentHTML('afterbegin',panel100(id));
  (id==='niuniu'?$(anchor)?.parentElement:$(anchor))?.insertAdjacentHTML('afterend','<div id="bill-'+id+'"></div>')
 }
+// A table replay starts with empty seats. Only the event ending a hand adds sips.
+const posted101=new Set();
+let serial101=0;
+function credit101(entries){
+ for(const [i,value] of entries){
+  const p=state.players[i];
+  if(p&&Number.isSafeInteger(value)&&value>0)p.sips=(p.sips||0)+value
+ }
+ saveState();renderPlayersUI()
+}
+function post101(r){
+ if(!r.done||posted101.has(r.uid))return;
+ posted101.add(r.uid);
+ if(r.id==='shuiyu'){
+  const p=r.p;
+  return credit101(p.rows.map(row=>[row.diff>0?p.bank:row.j,row.diff?row.mult*p.opts.base:0]))
+ }
+ if(r.p)return credit101((r.p.drinks||[]).map(d=>[d.i,d.sips]));
+ if(r.cfg100)credit101(r.seats.filter(i=>r.cups?.includes(i)).map(i=>[i,r.cfg100.base*r.cfg100.mult]))
+}
+function classicCredit101(id,h){
+ if(h.posted)return;
+ h.posted=true;
+ const used=new Set();
+ const entries=h.targets.map(i=>{
+  let seat=i;
+  if(!online){
+   const label=h.labels[i];
+   seat=state.players.findIndex((p,k)=>!used.has(k)&&p.name===label);
+   if(seat<0){
+    seat=state.players.length;
+    state.players.push({id:'p_'+crypto.randomUUID(),name:label,sips:0,drinks:0})
+   }
+   used.add(seat)
+  }
+  return [seat,h.amount]
+ });
+ credit101(entries)
+}
+function resolve101({id,serial,failed},i){
+ const h=hands100[id];
+ if(id==='wheel'&&h?.serial===serial&&state.spinning&&(i===0||i===h.seat))finishSpin?.();
+ if(!h?.pending||h.serial!==serial||(i!==0&&i!==h.seat))return;
+ h.pending=false;
+ if(failed)classicCredit101(id,h);
+ const el=$('bill-'+id);
+ el.querySelector('.check101')?.remove();
+ if(!failed)el.innerHTML='<div class="bill100">✓ 已完成 · 本轮免杯</div>';
+ else el.querySelector('b').textContent='已按未完成结算';
+ addLink101(el)
+}
+function addLink101(el){
+ if(el&&!el.querySelector('[data-board101]'))el.insertAdjacentHTML('beforeend','<button type="button" class="link101" data-board101>🏆 查看累计榜 ›</button>')
+}
+window.reset101=()=>{
+ for(const h of Object.values(hands100)){
+  h.posted=true;h.pending=false
+ }
+ document.querySelectorAll('.check101').forEach(el=>el.replaceWith('已清零'));
+ state.players.forEach(p=>p.sips=0);
+ saveState();renderPlayersUI();if(!window.replayingTable)showToast('累计口数已清零')
+};
+const board101=document.createElement('dialog');
+board101.id='board101';board101.setAttribute('aria-label','累计口数榜');
+document.body.append(board101);
+window.update101=()=>{
+ if(!board101.open)return;
+ const top=board101.scrollTop;
+ board101.innerHTML='<header><b>🏆 累计口数榜</b><button data-close101>关闭</button></header><p>按桌规累计，不代表实际饮酒量。'+(online?'本房间有效。':'保存在本机。')+'</p>'+$('scoreboardList').innerHTML+
+ (me===0?'<footer><span>可用 − / ＋ 修正口数</span><button data-clear101>一键清零</button></footer>':'<p>仅房主可调整或清零</p>');
+ board101.scrollTop=top
+};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.matches('[data-board101]')){
+  board101.showModal();window.update101()
+ }else if(t.matches('[data-close101]'))board101.close();
+ else if(t.matches('[data-clear101]')&&me===0)$('resetScoresBtn').click();
+ else if(t.matches('[data-adjust101]')&&me===0){
+  const x={seat:+t.dataset.seat,delta:+t.dataset.adjust101};
+  if(online)send('adjust101',x);else adjust101(x)
+ }else if(t.matches('[data-verdict101]')){
+  const x={id:t.dataset.game,serial:+t.dataset.serial,failed:t.dataset.verdict101==='fail'};
+  if(online)send('verdict101',x);else resolve101(x,0)
+ }
+});
+function adjust101({seat,delta}){
+ if(!Number.isInteger(seat)||!state.players[seat]||![1,-1].includes(delta))return;
+ if(state.spinning)finishSpin?.();
+ const p=state.players[seat];p.sips=Math.max(0,(p.sips||0)+delta);
+ saveState();renderPlayersUI()
+}
+
+
 window.start100=id=>{
- hands100[id]={c:saved100[id]||config100(id),seat:online?window.actor100:state.currentPlayerIdx};
+ hands100[id]={serial:++serial101,c:saved100[id]||config100(id),seat:online?window.actor100:state.currentPlayerIdx};
  $('bill-'+id).innerHTML=''
 };
 window.end100=(id,x)=>{
  const {c,seat}=hands100[id]||{c:saved100[id]||config100(id)},labels=id==='niuniu'?nn.hands.map(h=>h.name):state.players.map(p=>p.name);
- if(!labels.length)labels.push('当前玩家');
+ if(!labels.length)labels.push('玩家 1');
  const seats=range(labels.length),k=(id==='bomb'||id==='gate'?(online?window.actor100:state.currentPlayerIdx):seat)||0;
  const left=(k+labels.length-1)%labels.length,right=(k+1)%labels.length;
  let who=c.opt?[k,right]:[k],factor=1,note='';
@@ -190,7 +284,18 @@ window.end100=(id,x)=>{
  else if(/拒喝/.test(x))note='未完成时 · 完成则免杯'
  }
  }
- $('bill-'+id).innerHTML=bill100(id,c,seats,who,i=>labels[i],factor,note)
+ const h=hands100[id],el=$('bill-'+id);
+ if(!h||h.ended)return;
+ h.ended=true;
+ h.targets=seats.filter(i=>who.includes(i));h.labels=labels;h.amount=c.base*c.mult*factor;
+ el.innerHTML=bill100(id,c,seats,who,i=>labels[i],factor,note);
+ if(h.posted){el.innerHTML+='<small>本局已清零</small>'}
+ else if(note.startsWith('未完成')&&h.amount&&h.targets.length){
+  h.pending=true;
+  const btn=(value,text)=>'<button type="button" data-game="'+id+'" data-serial="'+h.serial+'" data-verdict101="'+value+'">'+text+'</button>';
+  el.innerHTML+='<div class="check101">'+(me===0||me===h.seat?btn('ok','已完成 · 免杯')+btn('fail','未完成 · 结算'):'等待本人或房主确认')+'</div>'
+ }else classicCredit101(id,h);
+ addLink101(el)
 };
 if($('wheelCanvas')){
  const disc=$('wheelCanvas').parentElement,wrap=document.createElement('div'),bar=document.createElement('div');
@@ -266,7 +371,7 @@ cards|💬 选题型|抽一张题卡|回答或换题|选择真心话或大冒险
 bomb|1 ～ 100|猜 48|💣 缩小范围|先看本轮数字范围，系统藏好炸弹。|轮流输入范围内的数字，按提示缩小范围。|谁猜中隐藏数字谁中招。
 gate|♣ 3　♥ 9|射门翻出 6|⚽ 进球！|发两张牌作为左右门柱。|点击射门翻牌，第三张严格在两张之间才进球。|例如 6 在 3 和 9 中间，等于门柱则撞柱。
 niuniu|🐮 每人五张|2 ＋ 3 ＋ 5|7 ＋ 9 ＝ 牛六|发牌后看五张牌，A 算 1，J、Q、K 算 10。|任意三张凑出十的倍数，另外两张看个位。|例如另两张合计 16 就是牛六，个位为零就是牛牛。
-scoreboard|🏆 查看玩家|＋ 1 / − 1|核对记录|在记分榜找到玩家。|按实际情况调整每个人的记录。|核对后继续游戏，重置前先确认。`.split('\n').map(row=>{const [id,...parts]=row.split('|');return [id,parts]}));
+scoreboard|🏆 查看玩家|＋ 1 / − 1|核对记录|每局按桌规自动累计，按口数排名。|房主可以用加减按钮修正记录。|房主点一键清零，即可重新累计。`.split('\n').map(row=>{const [id,...parts]=row.split('|');return [id,parts]}));
 
 // Original plush photo used as a texture, with independent articulated parts.
 const bearParts={
@@ -540,6 +645,8 @@ function act(r,x,i){
 }
 function receive({value,seat:i}){
  let {t,x,r:uid}=JSON.parse(value),r=round;
+ if(t==='adjust101'){if(i===0)adjust101(x);return}
+ if(t==='verdict101'){resolve101(x,i);return}
  if(t==='rules100'){if(i===0)set100(x.id,x.c);return}
  if(t==='key'){keys[i]=x;return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
@@ -571,6 +678,7 @@ function receive({value,seat:i}){
  if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x.out||x;r.cups=r.id==='king'?(r.cfg100.opt?[x.who,r.king]:[x.who]):r.cfg100.opt?r.seats:[]}
  }
+ if(r?.done)post101(r);
  if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
  if(t==='new'||t==='restore'||view===r.uid){
@@ -706,7 +814,7 @@ function render(){
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
    hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
-   return
+   if(r.done)addLink101(hub.querySelector('.totals98'));return
  }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
  if(r.done){
@@ -715,7 +823,7 @@ function render(){
  const racing=id==='race';
  const result='<div class="box"><strong>本轮结果</strong>'+drinkResult(r)+txt(r.out)+'</div>'+dock((me===0&&!more?button('fishRules','改桌规'):'')+(lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
  hub.innerHTML=h+(racing?derby()+'<div id="podium94" hidden>'+result+'</div>':reveal95(id)+result);
- if(racing)runDerby(r);
+ addLink101(hub.querySelector('.bill100'));if(racing)runDerby(r);
  return
  }
  if(['balloon','memory','croc','wire','bombpass'].includes(id)){
@@ -803,7 +911,7 @@ hub.onclick=async e=>{
  if(op==='online')return window.openLobby();
  if(op==='task'){if(round!==task&&round&&!round.done&&!confirm('返回秘密任务会结束当前游戏，继续吗？'))return;return send('restore',{},task)}
  if(op==='pick'){document.documentElement.scrollTop=0;
-  let g=games[v];
+  let g=games[v];if(v==='scoreboard'&&online){board101.showModal();window.update101();return}
   if(g.group===4){
    if(!online)classic();
    document.querySelector('[data-tab="'+v+'"]').click();return

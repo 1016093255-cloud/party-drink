@@ -131,7 +131,7 @@
         linear-gradient(135deg, #312e81 0%, #701a75 55%, #9f1239 100%);
     }
   </style>
-<link rel="stylesheet" href="hub.css?v=100"></head>
+<link rel="stylesheet" href="hub.css?v=101"></head>
 <body class="flex flex-col">
 
   <!-- Header -->
@@ -508,12 +508,12 @@
       <div class="glass rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">今晚酒神战绩榜</h2>
-            <p class="text-xs text-white/60">手动加减杯数，或在游戏中点击记账自动累计</p>
+            <h2 class="text-base sm:text-lg font-extrabold">🏆 累计口数榜</h2>
+            <p class="text-xs text-white/60">所有游戏按桌规自动累计，非实际饮酒量</p>
           </div>
           <div class="flex gap-2">
             <button id="scoreAddPlayerBtn" type="button" class="px-3 py-1.5 rounded-full bg-amber-400 text-slate-950 font-bold text-xs">+ 添加玩家</button>
-            <button id="resetScoresBtn" type="button" class="px-3 py-1.5 rounded-full glass hover:bg-white/10 text-xs text-white/75">清零杯数</button>
+            <button id="resetScoresBtn" type="button" class="px-3 py-1.5 rounded-full glass hover:bg-white/10 text-xs text-white/75">一键清零</button>
           </div>
         </div>
 
@@ -1416,20 +1416,6 @@ const STORAGE_KEY = 'party_drink_game_v1';
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2300);
     }
 
-    function addDrinkToCurrent(amount = 1) {
-      if (!state.players.length) {
-        showToast('先点右上角「玩家」添加昵称就能记账啦');
-        openPlayerModal();
-        return;
-      }
-      const p = state.players[state.currentPlayerIdx % state.players.length];
-      p.drinks += amount;
-      Sound.win();
-      saveState();
-      renderPlayersUI();
-      showToast(`已给 ${p.name} 记账 +${amount} 杯（当前 ${p.drinks} 杯）`);
-    }
-
     // ---------- Tabs ----------
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1477,7 +1463,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
               <span class="text-sm font-semibold truncate">${escapeHtml(p.name)}</span>
-              <span class="text-[11px] text-amber-300 shrink-0">${p.drinks} 杯</span>
+              <span class="text-[11px] text-amber-300 shrink-0">${p.sips||0} 口</span>
             </div>
             <button data-del-player="${p.id}" type="button" class="text-xs text-rose-300 hover:text-rose-200 px-2 py-1">删除</button>
           </div>
@@ -1500,49 +1486,21 @@ const STORAGE_KEY = 'party_drink_game_v1';
     }
 
     function renderScoreboard() {
-      const list = $('scoreboardList');
-      if (!state.players.length) {
-        list.innerHTML = '<div class="text-center py-8 text-white/55 text-sm">暂无玩家，点击右上角「+ 添加玩家」开始记账吧 🍻</div>';
-        return;
-      }
-      const sorted = [...state.players].sort((a, b) => b.drinks - a.drinks);
-      const maxDrinks = Math.max(1, sorted[0].drinks);
-      list.innerHTML = sorted.map((p, i) => {
-        const medal = i === 0 && p.drinks > 0 ? '👑' : i === 1 && p.drinks > 0 ? '🥈' : i === 2 && p.drinks > 0 ? '🥉' : `#${i + 1}`;
-        const pct = Math.min(100, Math.round((p.drinks / maxDrinks) * 100));
-        return `
-          <div class="rounded-2xl bg-black/30 border border-white/10 p-3 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="text-base w-6 text-center shrink-0">${medal}</span>
-                <span class="font-bold text-sm sm:text-base truncate">${escapeHtml(p.name)}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button data-score-delta="-1" data-pid="${p.id}" type="button" class="w-7 h-7 rounded-full glass hover:bg-white/15 font-bold text-sm">-</button>
-                <span class="w-12 text-center font-extrabold text-amber-300 text-sm">${p.drinks} 杯</span>
-                <button data-score-delta="1" data-pid="${p.id}" type="button" class="w-7 h-7 rounded-full bg-pink-500/80 hover:bg-pink-500 font-bold text-sm">+</button>
-              </div>
-            </div>
-            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-amber-400 to-pink-500 transition-all duration-300" style="width:${p.drinks > 0 ? Math.max(8, pct) : 0}%"></div>
-            </div>
-          </div>
-        `;
+      const sorted=state.players.map((p,seat)=>({...p,seat,sips:p.sips||0})).sort((a,b)=>b.sips-a.sips);
+      const peak=sorted[0]?.sips||0,total=sorted.reduce((a,p)=>a+p.sips,0);
+      let rank=0;
+      const rows=sorted.map(({name,seat,sips,drinks},i)=>{
+        if(!i||sorted[i-1].sips!==sips)rank=i+1;
+        const medal=sips&&rank<=3?['👑','🥈','🥉'][rank-1]:'#'+rank;
+        const control=d=>!table||table.me===0?'<button data-seat="'+seat+'" data-adjust101="'+d+'" aria-label="'+escapeHtml(name)+(d>0?'加':'减')+'一口">'+(d>0?'＋':'−')+'</button>':'';
+        return '<article><div><b>'+medal+' '+escapeHtml(name)+'</b>'+control(-1)+'<strong>'+sips+' 口</strong>'+control(1)+'</div><i style="width:'+(peak?100*sips/peak:0)+'%"></i>'+(drinks?'<small>旧记录 '+escapeHtml(String(drinks))+' 杯 · 未折算</small>':'')+'</article>'
       }).join('');
-
-      list.querySelectorAll('[data-score-delta]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.pid;
-          const delta = Number(btn.dataset.scoreDelta);
-          const target = state.players.find(x => x.id === id);
-          if (!target) return;
-          target.drinks = Math.max(0, target.drinks + delta);
-          Sound.tick();
-          saveState();
-          renderPlayersUI();
-        });
-      });
+      const leaders=sorted.filter(p=>p.sips===peak);
+      $('scoreboardList').innerHTML='<div class="rank101">'+(sorted.length?
+       '<section>全桌累计 '+total+' 口 · '+sorted.length+' 人<b>'+(peak?(leaders.length>1?'并列最高':'累计最高')+' · '+leaders.map(p=>escapeHtml(p.name)).join('、')+' · '+peak+' 口':'等待首局结算')+'</b></section>'+rows:'暂无玩家，请先添加昵称')+'</div>';
+      window.update101?.()
     }
+
 
     function openPlayerModal() {
       $('playerModal').classList.remove('hidden');
@@ -1585,11 +1543,8 @@ const STORAGE_KEY = 'party_drink_game_v1';
     });
 
     $('resetScoresBtn').addEventListener('click', () => {
-      state.players.forEach(p => { p.drinks = 0; });
-      Sound.tick();
-      saveState();
-      renderPlayersUI();
-      showToast('所有玩家杯数已清零');
+      if(table&&window.actor100!==0)return;
+      window.reset101()
     });
 
     $('nextPlayerBtn').addEventListener('click', () => {
@@ -1752,7 +1707,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
 
     $('spinBtn').addEventListener('click', spinWheel);
     $('wheelSpinAgainBtn').addEventListener('click', spinWheel);
-    $('wheelAddDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
+
 
     // Presets
     function updatePresetButtons() {
@@ -1931,7 +1886,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       resetDeck();
       showToast('已重新洗牌');
     });
-    $('kingDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
+
 
     // Rules modal
     $('showRulesBtn').addEventListener('click', () => {
@@ -2030,7 +1985,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       });
     });
     $('drawPromptBtn').addEventListener('click', drawPrompt);
-    $('penaltyDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
+
 
     // ---------- Modal backdrop close ----------
     ['playerModal', 'rulesModal'].forEach(id => {
@@ -2137,7 +2092,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
     $('bombGuessInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitBombGuess(); });
     $('bombResetBtn').addEventListener('click', () => { Sound.tick(); resetBomb(); });
     $('bombPlayAgainBtn').addEventListener('click', () => { Sound.tick(); resetBomb(); });
-    $('bombDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
+
 
     // ---------- Shoot the Gate ----------
     const RANK_VAL = { A:1, '2':2, '3':3, '4':4, '5':5, '6':6, '7':7, '8':8, '9':9, '10':10, J:11, Q:12, K:13 };
@@ -2239,7 +2194,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
     });
     $('gateDealBtn').addEventListener('click', dealGatePosts);
     $('gateShootBtn').addEventListener('click', shootGate);
-    $('gateDrinkBtn').addEventListener('click', () => addDrinkToCurrent(1));
+
 
     // ---------- Niu Niu (Bullfight) ----------
     const nn = { seats: 2, hands: [], revealed: [], dealt: false, customNames: [] };
@@ -2470,22 +2425,6 @@ const STORAGE_KEY = 'party_drink_game_v1';
       Sound.cheer();
       renderNiuNiu();
     });
-    $('nnDrinkLoserBtn').addEventListener('click', () => {
-      if (!nn.dealt || !nn.revealed.every(Boolean)) return;
-      const order = nn.hands.map((h, i) => ({ i, score: h.res.score })).sort((a, b) => b.score - a.score);
-      const loser = nn.hands[order[order.length - 1].i];
-      let target = state.players.find(p => p.name === loser.name) || state.players[loser.seat];
-      if (!target) {
-        target = { id: 'p_' + Date.now() + '_' + roll().toString(36).slice(2, 6), name: loser.name, drinks: 0 };
-        state.players.push(target);
-      }
-      target.drinks += 1;
-      saveState();
-      renderPlayersUI();
-      Sound.win();
-      showToast(`已给输家 ${target.name} 记账 +1 杯！`);
-    });
-
     // ---------- Init ----------
     window.addEventListener('resize', () => {
       if (!$('tab-wheel').classList.contains('hidden')) resizeAndDrawWheel();
@@ -2496,6 +2435,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
       if(table){
+if(table.me!==0)$('resetScoresBtn').style.display='none';
 state.players=table.names.map((name,i)=>({name,id:'seat'+i,drinks:0}));
 nn.seats=state.players.length;
 document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn').forEach(el=>el.style.display='none');
@@ -2516,7 +2456,7 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="room9.js?v=100"></script><script src="fish98.js?v=100"></script><script src="poker97.js?v=100"></script><script src="hub.js?v=100"></script></body>
+<script src="room9.js?v=101"></script><script src="fish98.js?v=101"></script><script src="poker97.js?v=101"></script><script src="hub.js?v=101"></script></body>
 </html>
 
 

@@ -318,3 +318,21 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .zoom100 button{padding:10px 12px;border:1px solid #ffffff29;background:#ffffff0f;color:white;border-radius:22px;font-size:14px;font-weight:700}
 .zoom100 button:nth-child(2){color:#ffd282}
 .zoom100 button:disabled{opacity:.4}
+#wheelAddDrinkBtn,#kingDrinkBtn,#penaltyDrinkBtn,#bombDrinkBtn,#gateDrinkBtn,#nnDrinkLoserBtn{display:none!important}
+#board101{width:min(92vw,460px);max-height:84dvh;margin:auto;background:#1b182e;color:#fff;padding:0 16px;border-radius:24px;border:1px solid #ffffff25;overflow:auto;text-align:left}
+#board101::backdrop{background:#080518bf;backdrop-filter:blur(5px)}
+#board101 header,#board101 footer,.rank101 article>div,.check101{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#board101 header,#board101 footer{position:sticky;top:0;background:#1b182e;padding:12px 0;font-size:19px}
+#board101 footer{top:auto;bottom:0;color:#d9d1ec;font-size:13px}
+#board101 p,.rank101 small{display:block;font-size:13px;color:#c4bdd7;padding:6px 0}
+#board101 button,.rank101 button,.link101,.check101 button{background:#ffffff14;border:1px solid #ffffff15;color:#fff;padding:9px 13px;border-radius:14px;font-size:15px;font-weight:700}
+#board101 [data-clear101]{color:#ffafaf;background:#ef69751c}
+.rank101 section{padding:16px;background:linear-gradient(120deg,#f2ab491f,#f96f9f21);color:#f3dade;font-size:14px;border-radius:16px;margin:8px 0}
+.rank101 section b{display:block;font-size:18px;color:#ffd281;margin-top:6px;overflow-wrap:anywhere}
+.rank101 article{padding:10px 2px;border-bottom:1px solid #ffffff12}
+.rank101 article b{flex:1;overflow-wrap:anywhere}
+.rank101 article strong{color:#ffda85;text-align:center;min-width:52px}
+.rank101 article i{display:block;height:4px;background:linear-gradient(90deg,#ffd273,#fe7894);border-radius:5px;margin-top:8px}
+.link101,.check101{margin:10px 0 2px;width:100%}
+.link101{color:#ffda85}
+.check101 button{flex:1;padding:10px 4px}

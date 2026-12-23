@@ -131,7 +131,7 @@
         linear-gradient(135deg, #312e81 0%, #701a75 55%, #9f1239 100%);
     }
   </style>
-<link rel="stylesheet" href="hub.css?v=99"></head>
+<link rel="stylesheet" href="hub.css?v=100"></head>
 <body class="flex flex-col">
 
   <!-- Header -->
@@ -358,7 +358,7 @@
             点击下方按钮抽取一张聚会挑战卡，不敢做或答不出就罚喝！
           </p>
           <div class="flex items-center justify-center gap-2 text-xs text-white/60">
-            <span id="promptPenalty">罚酒参考：喝 2 口</span>
+            <span id="promptPenalty">按本局桌规结算</span>
           </div>
         </div>
 
@@ -428,11 +428,11 @@
     <section id="tab-gate" class="tab-panel hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-xs text-white/60 mr-1">本轮注码：</span>
-          <button data-gate-bet="1" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">喝 1 口</button>
-          <button data-gate-bet="2" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">喝 2 口</button>
-          <button data-gate-bet="3" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">半杯</button>
-          <button data-gate-bet="4" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">1 满杯</button>
+          <span class="text-xs text-white/60 mr-1">口数以房主桌规为准</span>
+          <button data-gate-bet="1" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 transition">喝 1 口</button>
+          <button data-gate-bet="2" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">喝 2 口</button>
+          <button data-gate-bet="3" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">半杯</button>
+          <button data-gate-bet="4" hidden style="display:none" class="gate-bet-btn px-3 py-1 rounded-full text-xs font-semibold glass text-white/80 hover:bg-white/10 transition">1 满杯</button>
         </div>
         <span class="glass px-3 py-1 rounded-full text-xs text-white/75">剩余牌：<strong id="gateDeckCount" class="text-amber-300">52</strong></span>
       </div>
@@ -1621,7 +1621,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
 
     function resizeAndDrawWheel() {
       const rect = wheelCanvas.getBoundingClientRect();
-      const size = Math.max(220, Math.min(rect.width || 320, 360));
+      const size = (rect.width || 320);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       wheelCanvas.width = Math.round(size * dpr);
       wheelCanvas.height = Math.round(size * dpr);
@@ -1690,7 +1690,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
     }
     function spinWheel() {
       if (state.spinning || state.slices.length < 2) return;
-      state.spinning = true;
+      window.start100('wheel');state.spinning = true;
       Sound.ensure();
       $('wheelDrinkAction').classList.add('hidden');
       $('wheelResultText').textContent = '命运转动中...';
@@ -1718,7 +1718,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         state.wheelAngle = startAngle + (finalAngle - startAngle) * eased;
 
         const rect = wheelCanvas.getBoundingClientRect();
-        drawWheel(Math.max(220, Math.min(rect.width || 320, 360)));
+        drawWheel((rect.width || 320));
 
         const idx = getCurrentIndex(state.wheelAngle);
         if (idx !== lastIdx) {
@@ -1735,7 +1735,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         } else {
           finishSpin = null; spinRaf = null; state.spinning = false;
           const winner = state.slices[idx];
-          state.lastWheelSlice = winner;
+          state.lastWheelSlice = winner;window.end100('wheel',winner.text);
           $('wheelResultText').textContent = `🎉 ${winner.text}`;
           $('wheelDrinkAction').classList.remove('hidden');
           Sound.win();
@@ -1851,7 +1851,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       return d;
     }
 
-    function resetDeck() {
+    function resetDeck() { $('bill-kings').innerHTML='';
       state.deck = buildShuffledDeck();
       state.kingHistory = [];
       state.kingsDrawn = 0;
@@ -1871,7 +1871,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         return;
       }
       const inner = $('playingCardInner');
-      const card = state.deck.pop();
+      const card = state.deck.pop();window.start100('kings');window.end100('kings');
       const rule = KING_RULES[card.rank];
       if (card.rank === 'K') state.kingsDrawn += 1;
 
@@ -1899,7 +1899,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         $('kingsDrawn').textContent = `${state.kingsDrawn}`;
         $('kingRuleTitle').textContent = `${card.suit}${card.rank} · ${rule.title}`;
         $('kingRuleDesc').textContent = card.rank === 'K' && state.kingsDrawn === 4
-          ? '🚨 第 4 张 K 出现！恭喜你成为今晚的终极国王，把国王杯一口闷了吧！'
+          ? '🚨 第 4 张 K 出现！恭喜你成为今晚的终极国王，本轮按桌规结算！'
           : rule.desc;
         $('kingDrinkBtn').classList.remove('hidden');
 
@@ -1998,12 +1998,12 @@ const STORAGE_KEY = 'party_drink_game_v1';
       d.last=d.order[d.pos++];
       return {item:pool[d.last],idx:d.pos-1};
     }
-    function drawPrompt() {
+    function drawPrompt() {window.start100('cards');window.end100('cards');
       const pool = PROMPTS[state.promptCat][state.promptLevel];
       const {item,idx}=state.promptCat==='drink'?{item:pool[state.promptCursor%pool.length],idx:state.promptCursor++%pool.length}:nextCard(state.promptCat,state.promptLevel);
       Sound.flip();
       $('promptText').textContent = item.t;
-      $('promptPenalty').textContent = `${item.p.startsWith('可以跳过')?item.p:'惩罚参考：'+item.p}`;
+      $('promptPenalty').textContent = '可自愿跳过';
       $('promptIndex').textContent = `第 ${idx + 1} / ${pool.length} 张`;
       // Tiny pop
       const box = $('promptCardBox');
@@ -2052,7 +2052,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
 
     function resetBomb(maxVal) {
       if (typeof maxVal === 'number') bomb.absMax = maxVal;
-      bomb.low = bomb.absMin;
+      bomb.low = bomb.absMin; $('bill-bomb').innerHTML='';
       bomb.high = bomb.absMax;
       bomb.secret = Math.floor(roll() * (bomb.absMax - bomb.absMin + 1)) + bomb.absMin;
       bomb.history = [];
@@ -2084,18 +2084,18 @@ const STORAGE_KEY = 'party_drink_game_v1';
         return;
       }
       $('bombGuessInput').value = '';
-      bomb.history.push(val);
+      if(!bomb.history.length)window.start100('bomb');bomb.history.push(val);
       $('bombHistoryWrap').classList.remove('hidden');
 
       if (val === bomb.secret) {
-        bomb.over = true;
+        bomb.over = true;window.end100('bomb');
         $('bombIcon').textContent = '💥';
         $('bombCard').classList.remove('boom-anim');
         void $('bombCard').offsetWidth;
         $('bombCard').classList.add('boom-anim');
         $('bombRangeDisplay').textContent = `💥 炸弹是 ${bomb.secret}！`;
         $('bombRangeDisplay').className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-rose-400';
-        $('bombFeedback').textContent = 'BOOM！恭喜踩雷，老老实实罚喝一杯吧～';
+        $('bombFeedback').textContent = 'BOOM！踩雷了！';
         $('bombControls').classList.add('hidden');
         $('bombBoomActions').classList.remove('hidden');
         Sound.tone(140, 0.35, 'sawtooth', 0.16);
@@ -2167,7 +2167,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
       el.innerHTML = `<div class="text-3xl sm:text-4xl font-extrabold leading-none">${card.rank}</div><div class="text-2xl sm:text-3xl mt-1">${card.suit}</div>`;
     }
 
-    function dealGatePosts() {
+    function dealGatePosts() {window.start100('gate');
       ensureGateDeck();
       const c1 = gate.deck.pop();
       const c2 = gate.deck.pop();
@@ -2186,8 +2186,8 @@ const STORAGE_KEY = 'party_drink_game_v1';
       const diff = RANK_VAL[gate.right.rank] - RANK_VAL[gate.left.rank];
       $('gateResultTitle').textContent = diff === 0 ? '门柱同点！这把只能硬刚或重发' : `门柱已开：${gate.left.rank} — ${gate.right.rank}`;
       $('gateResultDesc').textContent = diff <= 1
-        ? '球门超窄，谨慎加注！点击「射门翻牌」揭晓结果。'
-        : `当前注码「${gate.betLabel}」，点击「射门翻牌」看能不能进门！`;
+        ? '球门超窄！点击「射门翻牌」揭晓结果。'
+        : `点击「射门翻牌」看能不能进门！`;
       $('gateShootBtn').disabled = false;
       $('gateShootBtn').classList.remove('opacity-40', 'cursor-not-allowed');
       $('gateDrinkBtn').classList.add('hidden');
@@ -2207,9 +2207,9 @@ const STORAGE_KEY = 'party_drink_game_v1';
       const vR = RANK_VAL[gate.right.rank];
       const vS = RANK_VAL[shot.rank];
 
-      if (vS === vL || vS === vR) {
+      window.end100('gate',vS===vL||vS===vR?2:vS>vL&&vS<vR?0:1);if (vS === vL || vS === vR) {
         $('gateResultTitle').textContent = `💥 撞柱了！（${shot.suit}${shot.rank}）`;
-        $('gateResultDesc').textContent = `痛失好局！翻倍惩罚：${gate.betLabel} × 2！`;
+        $('gateResultDesc').textContent = `撞柱，按本局桌规结算`;
         $('gateDrinkBtn').classList.remove('hidden');
         Sound.tone(160, 0.3, 'sawtooth', 0.14);
       } else if (vS > vL && vS < vR) {
@@ -2220,7 +2220,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
         Sound.cheer();
       } else {
         $('gateResultTitle').textContent = `😅 射偏了！（${shot.suit}${shot.rank}）`;
-        $('gateResultDesc').textContent = `没进门，请喝本轮注码：${gate.betLabel}！`;
+        $('gateResultDesc').textContent = `没进门，按本局桌规结算`;
         $('gateDrinkBtn').classList.remove('hidden');
         Sound.flip();
       }
@@ -2352,11 +2352,11 @@ const STORAGE_KEY = 'party_drink_game_v1';
       const order = nn.hands.map((h, i) => ({ i, score: h.res.score })).sort((a, b) => b.score - a.score);
       const winHand = nn.hands[order[0].i];
       const loseHand = nn.hands[order[order.length - 1].i];
-      const drinkLabel = winHand.res.mult >= 4 ? '1 杯' : winHand.res.mult === 3 ? '半杯' : `${winHand.res.mult} 口`;
-      $('nnStatusText').textContent = `🏆 ${winHand.name}（${winHand.res.name}）最大！最小 ${loseHand.name}（${loseHand.res.name}）罚喝 ${drinkLabel}！`;
+      window.end100('niuniu');
+      $('nnStatusText').textContent = `🏆 ${winHand.name}（${winHand.res.name}）最大！最小 ${loseHand.name}（${loseHand.res.name}）！`;
     }
 
-    function dealNiuNiu() {
+    function dealNiuNiu() {window.start100('niuniu');
       const deck = buildShuffledDeck();
       if(nn.seats>10)deck.push(...buildShuffledDeck());nn.hands = [];
       nn.revealed = [];
@@ -2388,8 +2388,8 @@ const STORAGE_KEY = 'party_drink_game_v1';
         loserIdx = order[order.length - 1].i;
         const winHand = nn.hands[winnerIdx];
         const loseHand = nn.hands[loserIdx];
-        const drinkLabel = winHand.res.mult >= 4 ? '1 杯' : winHand.res.mult === 3 ? '半杯' : `${winHand.res.mult} 口`;
-        $('nnStatusText').textContent = `🏆 ${winHand.name}（${winHand.res.name}）最大！最小 ${loseHand.name}（${loseHand.res.name}）罚喝 ${drinkLabel}！`;
+        window.end100('niuniu');
+        $('nnStatusText').textContent = `🏆 ${winHand.name}（${winHand.res.name}）最大！最小 ${loseHand.name}（${loseHand.res.name}）！`;
         $('nnDrinkLoserBtn').classList.remove('hidden');
       }
 
@@ -2516,7 +2516,7 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="room9.js?v=99"></script><script src="fish98.js?v=99"></script><script src="poker97.js?v=99"></script><script src="hub.js?v=99"></script></body>
+<script src="room9.js?v=100"></script><script src="fish98.js?v=100"></script><script src="poker97.js?v=100"></script><script src="hub.js?v=100"></script></body>
 </html>
 
 

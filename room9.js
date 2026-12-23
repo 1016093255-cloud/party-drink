@@ -35,7 +35,7 @@ if(table){
    if(x.id==='addSliceBtn')el('newSliceInput').value=value;
    applying=true;
    try{
-     applyWheelMove(x,window.replayingTable);
+     window.actor100=seat;applyWheelMove(x,window.replayingTable);
      if(x.dataset.tab)x.scrollIntoView({block:'nearest',inline:'nearest'});
    }finally{applying=false}
  };
@@ -88,7 +88,7 @@ let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],eng
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const url=()=>location.origin+location.pathname+'?v=99'+(relayKey?'#join='+relayKey:'#room='+code);
+const url=()=>location.origin+location.pathname+'?v=100'+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{if(!lobby.open)lobby.showModal()};
 el('online').onclick=el('backLobby').onclick=openLobby;
 el('dismiss').onclick=()=>lobby.close();
@@ -165,7 +165,7 @@ async function startRelay(owner){
      typeof a.group==='string'&&a.group.length<=30&&Number.isInteger(a.idx)&&a.idx>=0&&
      typeof a.value==='string'&&a.value.length<=(a.group==='hub'?16000:60)
  }
- function merge(list){
+ function merge(list,replay=false){
    let add=[];
    for(const a of list){
     if(!validMove(a))continue;
@@ -194,7 +194,8 @@ async function startRelay(owner){
     else if(ready)for(const m of add)engine.applyMove(m);
     return
    }
-   for(const a of add)apply(a)
+   if(replay&&ready)engine.replayingTable=true;
+   try{for(const a of add)apply(a)}finally{if(replay&&ready)engine.replayingTable=false}
  }
  function group(data){send('table',{...data,round:config.seed,seat:me})}
  let replyTimer,lastPulse=0;
@@ -218,7 +219,7 @@ async function startRelay(owner){
    // Background catch-up packets do not signal a foreground return.
    if(m.t!=='missing')mark(m.seat,m.t==='away');
    if(m.t==='turn'&&m.move?.seat===m.seat)merge([m.move]);
-   if(m.t==='missing'&&Array.isArray(m.moves)){merge(m.moves);el('health').textContent='已补齐 '+seq.length+' 次操作';replySoon()}
+   if(m.t==='missing'&&Array.isArray(m.moves)){merge(m.moves,true);el('health').textContent='已补齐 '+seq.length+' 次操作';replySoon()}
    if(m.t==='presence'&&Array.isArray(m.counts)){
      if(m.request)replySoon();if(!m.request&&active)el('health').textContent='中转已连接 · 已记录 '+seq.length+' 次操作';
      let batch=[],need=false;
@@ -296,7 +297,7 @@ async function startRelay(owner){
   if(m.t==='away'){active=false;health('房主暂离 · 等待返回');return}
   if(m.t==='batch'){
     if(m.start>seq.length||!Array.isArray(m.moves))return;
-    for(let i=0;i<m.moves.length;i++)if(m.start+i===seq.length){seq.push(m.moves[i]);if(ready)engine.applyMove(m.moves[i])}
+    for(let i=0;i<m.moves.length;i++)if(m.start+i===seq.length){seq.push(m.moves[i]);if(ready){engine.replayingTable=true;try{engine.applyMove(m.moves[i])}finally{engine.replayingTable=false}}}
     if(seq.length>=m.total){active=true;health('已恢复同步')}
     return
   }
@@ -392,7 +393,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=99#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=100#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{

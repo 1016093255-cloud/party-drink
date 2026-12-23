@@ -304,3 +304,17 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 #hub .ledger99 em{font-weight:800;min-width:44px;text-align:right}
 #hub .ledger99 b{min-width:52px}
 
+.rules100,.bill100{font:500 15px/1.55 system-ui;text-align:left;letter-spacing:normal;color:#fff4e3;background:linear-gradient(110deg,#ffb65715,#ff77951a);border:1px solid #ffcb7445;border-radius:16px;padding:12px 15px;margin:14px 0;width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.rules100 summary,.bill100 b,.bill100 strong{font-weight:800;color:#ffd282;cursor:pointer}
+.rules100[open] summary{margin-bottom:12px}
+.rules100>div,.bill100>div,.zoom100{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rules100 label{flex:1;display:block;min-width:0}
+.rules100 select{width:100%;max-width:100%;padding:10px 6px;margin:5px 0 10px;background:#252139;color:white;border:1px solid #ffffff33;border-radius:12px;font-size:16px;text-overflow:ellipsis}
+.rules100 small,.bill100 small{display:block;font-weight:400;font-size:13px;color:#ddd2dc;margin-top:5px}
+.bill100>div{padding:7px 0;border-top:1px solid #ffffff19;margin-top:5px}
+.bill100 strong{white-space:nowrap;font-size:19px}
+.pan100{width:100%;min-width:0;overflow:auto;padding:14px 0 5px}
+.zoom100{margin-bottom:9px;gap:6px}
+.zoom100 button{padding:10px 12px;border:1px solid #ffffff29;background:#ffffff0f;color:white;border-radius:22px;font-size:14px;font-weight:700}
+.zoom100 button:nth-child(2){color:#ffd282}
+.zoom100 button:disabled{opacity:.4}

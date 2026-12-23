@@ -362,3 +362,5 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .welcome106-actions button{min-height:48px;border-radius:13px;padding:8px 10px;font-weight:750;background:#382d45;color:#fff}
 #welcome106-yes{background:#ffc97a;color:#28192d}
 .welcome106-actions button:focus-visible{outline:2px solid white;outline-offset:3px}
+#siteOnline108{display:block;color:#a6f1ce;font-size:11px;font-weight:700;line-height:1.25;margin-top:2px;white-space:nowrap}
+#siteOnline108[hidden]{display:none}

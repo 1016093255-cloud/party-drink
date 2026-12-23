@@ -88,7 +88,7 @@ let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],eng
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const url=()=>location.origin+location.pathname+'?v=107'+(relayKey?'#join='+relayKey:'#room='+code);
+const url=()=>location.origin+location.pathname+'?v=108'+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{
  if(window.welcomePending){window.addEventListener('welcomeaccepted',openLobby,{once:true});return}
  if(!lobby.open)lobby.showModal()
@@ -396,7 +396,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=107#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=108#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{

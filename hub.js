@@ -31,7 +31,7 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 3 line 🚦 恋爱红线 2 匿名表态，看看全桌能否达成共识。只公布总票数。
 3 mind 🔮 猜透你的心 2 随机一位主角公开答案，其他人猜主角会怎么选。
 3 date 🌃 午夜碰头 2 选个地点秘密赴约，揭晓各地点的人数，看看谁落单。
-5 shuiyu 🐢 广西水鱼 2 四张分两墩，和庄家比头尾。双对为水鱼，四条最大。两墩各赢一次算走过。
+5 shuiyu 🐢 广西水鱼 2 每人四张，摆好头尾两墩。闲家选开牌、盖牌或强攻，庄家逐家比牌。
 5 cardbomb 💣 扑克炸弹 2 每局公布一个炸弹点数，按顺序轮流抽牌，翻到这个点数的人中招。
 5 twentyone 🂡 21点 2 轮流要牌或停牌，每个人与系统庄家比。超过21点就输，庄家不足17点补牌。
 5 golden 👑 炸金花 2 三张牌比牌型，轮到你可跟、弃或指定比牌。每人起始放1分，最多行动人数×3次，剩余玩家摊牌。
@@ -67,7 +67,7 @@ const button=(op,label,v='',cls='opt')=>'<button class="'+cls+'" data-do="'+op+'
 const hub=document.createElement('section');hub.id='hub';document.querySelector('main').before(hub);
 const back=document.createElement('button');back.id='hubBack';back.textContent='‹ 游戏大厅';$('online').before(back);
 // Each guide is local: opening one never creates a room or sends a game move.
-const tours=Object.fromEntries(`shuiyu|🐢 随机坐庄|4＋5 ／ 3＋4|头 9 · 尾 7|每人四张，点选一种分法。A 算 1，J、Q、K 算 10，取和的个位。|对子大于散点，对子按 A 至 K 递增。两对压普通牌，四条压两对。|大墩比大墩，小墩比小墩。同点平，一胜一平算赢，一胜一负走过。
+const tours=Object.fromEntries(`shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
 cardbomb|本局炸弹 8|♠ 5 安全|💥 ♥ 8|从 A 至 K 随机指定一个危险点数。|轮到你时点翻一张，没踩雷就传给下一位。|四种花色都算，第一张撞中该点数的牌结束本局。
 twentyone|♠ A ＋ ♥ 6|再要一张 4|21 点|两副牌，每人两张，J、Q、K 算 10，A 自动算 1 或 11。|点要牌继续，或停牌。到 21 自动停，超过 21 爆点。|庄家补到至少 17 点，未爆者与庄家比点数，同点为平。
 golden|♠ 9 ♠ 10 ♠ J|跟分 / 弃牌 / 比牌|同花顺|可先看自己的手牌。豹子大于同花顺、同花、顺子、对子、散牌。|每次跟或比加 1 分，比牌输者出局，同牌型比点数，完全相同发起者出局。|A23 为最小顺子，QKA 最大。最后赢家分桌面积分，分数仅本局有效。
@@ -212,7 +212,7 @@ function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,s
 function details(id){
  document.body.classList.remove('home95');
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+g.min+'–10 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+g.min+'–10 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+drinkRule(id)+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='shuiyu'?cards97().fish().settings(online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -384,7 +384,7 @@ function receive({value,seat:i}){
  let {t,x,r:uid}=JSON.parse(value),r=round;
  if(t==='key'){keys[i]=x;return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
-   x.seats??=ids;r=round=x;if(x.id==='task')task=r
+   x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
  if(!r||r.uid!==uid||r.done)return;
@@ -546,7 +546,7 @@ function render(){
  }
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
-   hub.innerHTML=h+cards97().table(r)+(r.done?dock((lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   hub.innerHTML=h+cards97().table(r)+(r.done?dock((id==='shuiyu'&&me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
    return
  }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
@@ -637,6 +637,7 @@ hub.onclick=async e=>{
  let b=e.target.closest('button[data-do]');if(!b||b.disabled)return;
  let op=b.dataset.do,v=b.dataset.v,k=Number(v),r=round;
  try{
+ if(op==='fishRules'){document.documentElement.scrollTop=0;return details('shuiyu')}
  if(op==='p97')return cards97().click(r,v);
  if(op==='cat'){cat=k;return home()}
  if(op==='return'){privateMode=false;view=r.uid;return render()}if(op==='home'){privateMode=false;letterText='';return lobby()}
@@ -708,7 +709,7 @@ if(online){
  window.addEventListener('load',()=>setTimeout(register,200))
 }
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&round&&view===round.uid&&(poker?.conceal()||privateMode||letterText)){privateMode=false;letterText='';render()}
+ if(document.hidden&&round&&view===round.uid&&((round.id==='shuiyu'&&!round.done?poker?.fish().conceal():poker?.conceal())||privateMode||letterText)){privateMode=false;letterText='';render()}
 });
 lobby();
 })();

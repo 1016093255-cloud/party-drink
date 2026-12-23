@@ -8,21 +8,8 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    let sum=a.reduce((n,c)=>n+Math.min(10,rank(c)+1),0);
    return sum<=11&&a.some(c=>!rank(c))?sum+10:sum
  };
- const fishScore=([a,b])=>rank(a)===rank(b)?10+rank(a):(Math.min(10,rank(a)+1)+Math.min(10,rank(b)+1))%10;
- function fish(h,k){
-   let a=[[h[0],h[k]],h.filter((_,i)=>i!==0&&i!==k)].sort((a,b)=>fishScore(b)-fishScore(a));
-   let [x,y]=a.map(fishScore);
-   return {a,x,y,kind:y<10?0:x===y?2:1}
- }
- function fishName(f){
-   const v=x=>x>=10?'对'+ranks[x-10]:x+' 点';
-   return ['','水鱼 · ','四条 · '][f.kind]+v(f.x)+' / '+v(f.y)
- }
- function fishCompare(a,b){
-   if(a.kind!==b.kind)return Math.sign(a.kind-b.kind);
-   let x=Math.sign(a.x-b.x),y=Math.sign(a.y-b.y);
-   return Math.sign(x+y)
- }
+ let fishTable;
+ const fish=()=>fishTable??=window.makeFish98({me,safe,nm,esc,range,shuffle,send,button,help,present,render,card});
  function golden(a){
    let h=a.map(high).sort((a,b)=>b-a),[x,y,z]=h;
    let flush=a.every(c=>suit(c)===suit(a[0])),straight=x===y+1&&y===z+1||x===13&&y===2&&z===1;
@@ -35,12 +22,12 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    const line=p.lines[suit(c)],k=rank(c);
    return !line?k===6:k===line[0]-1||k===line[1]+1
  });
- const sim=id=>id==='shuiyu'||id==='indian';
+ const sim=id=>id==='indian';
  function start(r){
-   let {seats,id}=r;
+   let {seats,id}=r;if(id==='shuiyu')return fish().start(r);
    let deck=shuffle(range(id==='twentyone'?104:52).map(c=>c%52));
    const p=r.p={deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
-   const count={shuiyu:4,twentyone:2,golden:3,bluff:5,indian:1,pyramid:3}[id]||0;
+   const count={twentyone:2,golden:3,bluff:5,indian:1,pyramid:3}[id]||0;
    for(let i of seats){p.hands[i]=deck.splice(0,count);p.points[i]=id==='golden'?1:0}
    if(id==='chain'){
      for(let k=0;deck.length;k++)p.hands[seats[k%seats.length]].push(deck.pop());
@@ -54,27 +41,14 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  function step(r,i,m){
    let p=r.p,{id,seats}=r;
    if(!p||r.done||!m||!seats.includes(i))return false;
+   if(id==='shuiyu')return fish().move(r,i,m);
    let {op,k}=m;
    if(sim(id)?p.vault[i]!=null:i!==r.turn||m.rev!==p.rev)return false;
    let h=p.hands[i],next=()=>r.turn=ring(r,i,j=>p.active.includes(j));
    const end=(title,lines=[])=>{r.done=true;r.out=[title,...lines].join('\n');p.title=title};
    const ordered=(players,value)=>players.slice().sort((a,b)=>value(b)-value(a));
    const top=(a,f)=>a.filter(i=>f(i)===Math.max(...a.map(f))).map(safe).join('、');
-   if(id==='shuiyu'){
-     if(op!=='split'||![1,2,3].includes(k))return false;
-     p.vault[i]=k;
-     if(seats.every(j=>p.vault[j]!=null)){
-       let rows=seats.map(j=>{
-         const f=fish(p.hands[j],p.vault[j]);p.hands[j]=f.a.flat();
-         return f
-       });
-       const bank=rows[seats.indexOf(p.bank)];
-       end('庄家 · '+safe(p.bank),seats.map((j,l)=>{
-         let f=rows[l],diff=fishCompare(f,bank);
-         return safe(j)+'　'+fishName(f)+'　'+(p.bank===j?'庄':diff>0?'赢':diff<0?'输':'走过')
-       }))
-     }
-   }else if(id==='indian'){
+   if(id==='indian'){
      if(!['keep','swap'].includes(op))return false;
      p.vault[i]=op;
      if(seats.every(j=>p.vault[j]!=null)){
@@ -171,6 +145,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  }
  const row=a=>'<div class="row97">'+a.map(card).join('')+'</div>';
  function table(r){
+   if(r.id==='shuiyu')return fish().table(r);
    const {p,id,seats,done}=r,own=p.hands[me]||[],mine=r.turn===me,parallel=sim(id);
    if(roundKey!==r.uid){roundKey=r.uid;chosen=[];uncovered=false;lastRev=-1}
    const fresh=lastRev!==p.rev;
@@ -179,18 +154,11 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    const play=(op,title,k)=>btn(op,title,k,'go');
    const canSee=j=>done||id==='indian'&&j!==me;
    const status=j=>parallel?(p.vault[j]!=null?'已选':'选择中'):id==='pyramid'?p.points[j]+' 点':
-     id==='golden'?(p.active.includes(j)?p.points[j]+' 分':'出局'):id==='twentyone'&&!p.active.includes(j)?'停牌':id==='shuiyu'?'':p.hands[j].length?p.hands[j].length+' 张':'';
-   const seat=j=>'<div class="seat97 '+(!done&&!parallel&&j===r.turn?'active97':'')+'"><b>'+nm(j)+(j===me?' · 我':'')+'</b><small>'+(id==='shuiyu'&&j===p.bank?'庄 · ':'')+status(j)+'</small>'+
+     id==='golden'?(p.active.includes(j)?p.points[j]+' 分':'出局'):id==='twentyone'&&!p.active.includes(j)?'停牌':p.hands[j].length?p.hands[j].length+' 张':'';
+   const seat=j=>'<div class="seat97 '+(!done&&!parallel&&j===r.turn?'active97':'')+'"><b>'+nm(j)+(j===me?' · 我':'')+'</b><small>'+status(j)+'</small>'+
     (id==='indian'?card(canSee(j)?p.hands[j][0]:null):'')+'</div>';
    let center='',action='',hint=done?'结算完成':parallel?'各自选择 · '+Object.keys(p.vault).length+'/'+seats.length:mine?'到你了':'轮到 '+safe(r.turn);
    if(id==='cardbomb'||id==='bluff'||id==='chain')center=row(p.open.length?p.open:[null]);
-   if(id==='shuiyu'){
-     center='<div>庄家 · '+nm(p.bank)+'</div>';
-     if(!done&&p.vault[me]==null)action= [1,2,3].map(k=>{
-       let f=fish(own,k);
-       return btn('split',f.a.map(a=>label(a)).join(' ｜ ')+'　'+fishName(f),k)
-     }).join('')
-   }
    if(id==='twentyone'){
      center='庄家'+row(done?p.house:[p.house[0],null]);
      if(mine)action='<div class="line">'+(sum21(own)<21?play('hit','要牌'):'')+play('stand','停牌')+'</div>'
@@ -242,6 +210,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  }
  function click(r,v){
    if(!r?.p||r.done)return;
+   if(r.id==='shuiyu')return fish().click(r,v);
    let [op,key]=v.split(':'),k=Number(key);
    if(op==='look'){uncovered=!uncovered;return render()}
    if(op==='pick'){
@@ -259,17 +228,19 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    send('poker',{op,k,rev:r.p.rev},r)
  }
  function away(r){
+   if(r.id==='shuiyu')return fish().away(r);
    const who=sim(r.id)?r.seats.find(i=>!present(i)&&r.p.vault[i]==null):!present(r.turn)?r.turn:null;
    return who==null?'':button('p97','代跳过 · '+safe(who),'skip:'+who)
  }
  function skip(r,m){
+   if(r.id==='shuiyu')return fish().skip(r,m);
    const {id,p,seats}=r,i=m.seat;
    if(!seats.includes(i)||p.rev!==m.rev||!sim(id)&&r.turn!==i)return false;
-   let op={shuiyu:'split',indian:'keep',twentyone:'stand',golden:'fold',cardbomb:'draw',pyramid:'draw',bluff:p.last?'trust':'lay',chain:'place'}[id];
+   let op={indian:'keep',twentyone:'stand',golden:'fold',cardbomb:'draw',pyramid:'draw',bluff:p.last?'trust':'lay',chain:'place'}[id];
    let k=id==='chain'?p.rev?playables(p,i)[0]:6:id==='bluff'?[p.hands[i][0]]:1;
    return step(r,i,{rev:m.rev,op,k})
  }
  const conceal=()=>{if(uncovered){uncovered=false;return true}};
- return {start,table,click,step,skip,away,conceal}
+ return {start,table,click,step,skip,away,conceal,fish}
 };
 

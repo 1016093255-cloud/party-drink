@@ -5,7 +5,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const face=c=>c<36?suits[suit(c)]+ranks[c%9]:c<52?suits[(c-36)%4]+['10','J','Q','K'][Math.floor((c-36)/4)]:c===52?'小王':'大王';
  const straights=[[9,1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[3,4,5,6,7],[4,5,6,7,8]];
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
- let chosen=[], displayed='', memo, saved={extras:[],sips:1};
+ let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1};
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  function bombs(hand,single){
   const groups=counts(hand),j=hand.filter(wild);
@@ -111,14 +111,22 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  }
  function table(r){
   const p=r.p,hand=p.hands[me]||[],key=r.uid+':'+p.rev;
-  if(displayed!==key){displayed=key;chosen=[]}
   const mine=me===r.turn&&!r.done,available=mine?options(r):null;
+  const byType=new Map();
+  for(const play of available?.plays||[])if(!byType.has(play.kind)||byType.get(play.kind).score>play.score)byType.set(play.kind,play);
+  const arranged=[...byType.values()].sort((a,b)=>(b.kind===7?-1:b.cards.length)-(a.kind===7?-1:a.cards.length)||a.score-b.score);
+  const suggestion=arranged[0]?.cards||[];
+  if(displayed!==key){displayed=key;chosen=[...suggestion]}
+  const ordered=suggestion.concat(hand.filter(c=>!suggestion.includes(c)).sort((a,b)=>Number(wild(a))-Number(wild(b))||rank(a)-rank(b)||a-b));
+  const animate=dealt!==r.uid&&!r.p.rev;dealt=r.uid;
+  const shortcuts=arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
+  const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
   const rows=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.hands[i].length===1?'🚨 报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</span></div>').join('');
   return (r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'')+
    '<section class="felt97 lmTable"><div class="head97"><b>💣 当局 '+p.blasts+' 炸</b><span>底牌 '+p.bottom+' 张</span></div><div class="result">'+rows+'</div>'+
    (r.done?'': '<p><b>'+(mine?'轮到你':nm(r.turn)+' 出牌')+'</b></p>'+
    help(p.last?labels[p.last.kind]+(p.last.blasts?' · '+p.last.blasts+' 炸':'')+' · '+p.last.cards.map(face).join(' '):p.rev?'自由出牌':'首手必须包含 ♦2')+
-   '<div class="lmCards">'+hand.map(c=>button('p97',face(c),'pick:'+c,'lmCard'+(chosen.includes(c)?' selected':'')+(wild(c)?' wild':''))).join('')+'</div>'+
+   '<div class="lmCards'+(animate?' lmDeal110':'')+'">'+ordered.map((c,i)=>'<div style="--deal-delay:'+i*45+'ms">'+button('p97',face(c),'pick:'+c,'lmCard'+(chosen.includes(c)?' selected':'')+(wild(c)?' wild':'')+color(c))+'</div>').join('')+'</div>'+(shortcuts?'<div class="lmShortcuts" aria-label="按牌型选牌">'+shortcuts+'</div>':'')+
    (mine?'<div class="lmActions">'+button('p97','出牌','lay')+button('p97','提示','hint')+(available.pass?button('p97','过','pass'):'')+'</div>'+help(available.pass?'可以选择过牌':'有牌必须接'):'') )+'</section>'
  }
  function click(r,v){
@@ -129,6 +137,12 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    chosen=chosen.includes(c)?chosen.filter(i=>i!==c):chosen.concat(c);return render()
   }
   const a=options(r);
+  if(op==='type'){
+   const candidates=a.plays.filter(x=>x.kind===Number(k)).sort((x,y)=>x.score-y.score);
+   if(!candidates.length)return;
+   const at=candidates.findIndex(x=>x.cards.length===chosen.length&&x.cards.every(c=>chosen.includes(c)));
+   chosen=candidates[(at+1)%candidates.length].cards;return render()
+  }
   if(op==='hint'){chosen=(a.plays.find(x=>x.kind!==7)||a.plays[0])?.cards||[];return render()}
   if(op==='lay'&&!a.plays.some(x=>x.cards.length===chosen.length&&x.cards.every(c=>chosen.includes(c))))return showToast('这组牌不能出，请按提示检查牌型和保炸规则');
   if(op==='lay'||op==='pass'&&a.pass)send('poker',{op,k:chosen,rev:r.p.rev},r)

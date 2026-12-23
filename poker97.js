@@ -8,6 +8,8 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    let sum=a.reduce((n,c)=>n+Math.min(10,rank(c)+1),0);
    return sum<=11&&a.some(c=>!rank(c))?sum+10:sum
  };
+ let holdemTable;
+ const holdem=()=>holdemTable??=window.makeHoldem110({me,nm,range,shuffle,send,button,help});
  let bankTable;
  const isBank=id=>id==='yuxiexie'||id==='sangong';
  const bank=()=>bankTable??=window.makeBank105({me,nm,range,shuffle,one,send,button,help});
@@ -123,7 +125,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  });
  const sim=id=>id==='indian';
  function start(r){
-   let {seats,id}=r;if(id==='shuiyu')return fish().start(r);if(id==='longmen')return longmen().start(r);if(isBank(id))return bank().start(r);
+   let {seats,id}=r;if(id==='shuiyu')return fish().start(r);if(id==='longmen')return longmen().start(r);if(isBank(id))return bank().start(r);if(id==='holdem')return holdem().start(r);
    let deck=shuffle(range(id==='twentyone'?104:52).map(c=>c%52));
    const opts=dealRules(id);
    const p=r.p={opts,folds:[],faults:{},peak:[],deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
@@ -141,6 +143,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  function step(r,i,m){
    let p=r.p,{id,seats}=r;
    if(!p||r.done||!m||!seats.includes(i))return false;
+   if(id==='holdem')return holdem().step(r,i,m);
    if(isBank(id))return bank().step(r,i,m);
    if(id==='longmen')return longmen().step(r,i,m);
    if(id==='shuiyu')return fish().move(r,i,m);
@@ -249,6 +252,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  }
  const row=a=>'<div class="row97">'+a.map(card).join('')+'</div>';
  function table(r){
+   if(r.id==='holdem')return holdem().table(r);
    if(isBank(r.id))return bank().table(r);
    if(r.id==='longmen')return longmen().table(r);
    if(r.id==='shuiyu')return fish().table(r);
@@ -315,6 +319,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
     (done?'<div class="box"><strong>本轮结果</strong><div class="result">'+esc(r.out)+'</div>'+action+'</div>':pinned?'<div class="actionSpace"></div><div class="actionDock pokerDock97">'+action+'</div>':'<div class="action97">'+action+'</div>')
  }
  function click(r,v){
+   if(r?.id==='holdem'&&r.p&&!r.done)return holdem().click(r,v);
    if(isBank(r?.id)&&r.p&&!r.done)return bank().click(r,v);
    if(!r?.p||r.done)return;
    if(r.id==='longmen')return longmen().click(r,v);
@@ -336,6 +341,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    send('poker',{op,k,rev:r.p.rev},r)
  }
  function away(r){
+   if(r.id==='holdem')return help('等待暂离玩家返回');
    if(isBank(r.id))return help('等待暂离玩家返回');
    if(r.id==='longmen')return help('等待暂离玩家返回');
    if(r.id==='shuiyu')return fish().away(r);
@@ -343,6 +349,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    return who==null?'':button('p97','代跳过 · '+safe(who),'skip:'+who)
  }
  function skip(r,m){
+   if(r.id==='holdem')return false;
    if(isBank(r.id))return false;
    if(r.id==='longmen')return false;
    if(r.id==='shuiyu')return fish().skip(r,m);
@@ -353,6 +360,6 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    return step(r,i,{rev:m.rev,op,k})
  }
  const conceal=()=>{if(uncovered){uncovered=false;return true}};
- return {isBank,bank,longmen,settings,remember,start,table,click,step,skip,away,conceal,fish}
+ return {holdem,isBank,bank,longmen,settings,remember,start,table,click,step,skip,away,conceal,fish}
 };
 

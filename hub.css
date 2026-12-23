@@ -364,3 +364,9 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .welcome106-actions button:focus-visible{outline:2px solid white;outline-offset:3px}
 #siteOnline108{display:block;color:#a6f1ce;font-size:11px;font-weight:700;line-height:1.25;margin-top:2px;white-space:nowrap}
 #siteOnline108[hidden]{display:none}
+.bankCard.red110,#hub .lmCard.red110{color:#b51d3d}
+.lmShortcuts{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.lmShortcut{padding:6px 12px;border-radius:12px;background:#ffffff15;color:#ffe19a;font-weight:700}
+.lmDeal110>div{animation:lmDeal110 .32s ease-out both;animation-delay:var(--deal-delay)}
+@keyframes lmDeal110{from{opacity:0;transform:translate(32px,-20px) rotate(10deg)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lmDeal110>div{animation:none}}

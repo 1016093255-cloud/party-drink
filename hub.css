@@ -296,3 +296,11 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 @media(max-width:370px){#hub .actionDock:has([data-do=fishRules]) button{font-size:14px;padding:8px}}
 @media(prefers-reduced-motion:reduce){#hub .kind1:after,#hub .kind2:after{display:none}}
 
+
+#hub .ledger99{background:linear-gradient(115deg,#30243b,#162a30);border-color:#ffce7544}
+#hub .ledger99 strong{font-size:17px}
+#hub .ledger99 .result>div{padding:10px 0;line-height:1.4}
+#hub .ledger99 small{font-size:12px;max-width:48%}
+#hub .ledger99 em{font-weight:800;min-width:44px;text-align:right}
+#hub .ledger99 b{min-width:52px}
+

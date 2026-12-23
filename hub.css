@@ -121,10 +121,10 @@ body.hubMode header{position:relative;background:transparent;border:0}
 #bear95 i{position:absolute;top:2%;left:38%;font:900 18px/1 sans-serif;color:#ff568c;opacity:0;text-shadow:0 0 8px #ff547cad;--dx:0px;--dy:-32px}
 #bear95 i:nth-of-type(2){--dx:24px;--dy:-23px;color:#ffafcf;font-size:14px}
 #bear95 i:last-child{--dx:-24px;--dy:-26px;color:#ff8582;font-size:14px}
-.dance95 svg{animation:dance95 .86s ease-in-out}
-.dance95 .head{animation:sway95 .42s ease-in-out 2}
-.dance95 .leftArm,.dance95 .rightFoot{animation:wave95 .36s ease-in-out 2}
-.dance95 .rightArm,.dance95 .leftFoot{animation:kick95 .36s .15s ease-in-out 2}
+.dance95 svg{animation:dance95 1s ease-in-out 2}
+.dance95 .head{animation:sway95 .47s ease-in-out 4}
+.dance95 .leftArm,.dance95 .rightFoot{animation:wave95 .46s ease-in-out 4}
+.dance95 .rightArm,.dance95 .leftFoot{animation:kick95 .44s .15s ease-in-out 4}
 #bear95.dance95 i{animation:kisses95 .88s ease-out}
 @keyframes dance95{20%,65%{transform:translate(-4px,-6px) rotate(-9deg)}42%,82%{transform:translate(4px,-2px) rotate(9deg)}}
 @keyframes sway95{30%{transform:rotate(8deg)}75%{transform:rotate(-7deg)}}

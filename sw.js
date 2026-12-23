@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v108';
-const ASSETS = ['./presence108.js?v=108','./bank105.js?v=108','./longmen104.js?v=108','./fish98.js?v=108','./poker97.js?v=108','./bear95.jpg','./room9.js?v=108','./hub.js?v=108','./hub.css?v=108','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=108', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v109';
+const ASSETS = ['./presence108.js?v=109','./bank105.js?v=109','./longmen104.js?v=109','./fish98.js?v=109','./poker97.js?v=109','./bear95.jpg','./room9.js?v=109','./hub.js?v=109','./hub.css?v=109','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=109', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

@@ -352,17 +352,43 @@ mascot.innerHTML='<svg viewBox="244 20 710 920"><defs><image id="plush95" href="
  Object.entries(bearParts).map(([id,d])=>'<clipPath id="clip95'+id+'"><path d="'+d+'"/></clipPath>').join('')+'</defs>'+
  Object.keys(bearParts).map(id=>'<g class="'+id+'"><use href="#plush95" clip-path="url(#clip95'+id+')"/></g>').join('')+'</svg><i>♥</i><i>♥</i><i>♥</i>';
 const anchor=document.createElement('div');anchor.id='anchor95';$('online').before(anchor);anchor.append(mascot);
-let danceTimer;
+let danceTimer, bearSound;
+function stopBearSound(){
+ if(!bearSound)return;
+ for(const note of bearSound)note.disconnect();
+ bearSound=null;
+}
+function playBearSound(){
+ if(bearSound||Sound.muted)return;
+ const audio=Sound.ensure();
+ if(!audio)return;
+ const start=audio.currentTime+.015;
+ const melody=[[0,72,.19],[.18,76,.19],[.36,79,.22],[.59,81,.18],[.77,79,.23],[1.03,76,.19],[1.23,79,.22],[1.48,84,.5]];
+ bearSound=melody.map(([offset,pitch,duration],i)=>{
+  const note=audio.createOscillator(),volume=audio.createGain(),time=start+offset;
+  note.type=i%2?'sine':'triangle';
+  note.frequency.value=440*2**((pitch-69)/12);
+  volume.gain.setValueAtTime(.0001,time);
+  volume.gain.exponentialRampToValueAtTime(.048,time+.015);
+  volume.gain.exponentialRampToValueAtTime(.0001,time+duration);
+  note.connect(volume);volume.connect(audio.destination);
+  note.start(time);note.stop(time+duration);
+  note.onended=()=>{note.disconnect();volume.disconnect();if(i===melody.length-1&&bearSound?.at(-1)===note)bearSound=null};
+  return note
+ });
+}
+$('muteBtn').addEventListener('click',()=>{if(Sound.muted)stopBearSound()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopBearSound()});
 function dance(){
  const offscreen=anchor.getBoundingClientRect().top < -38;
  mascot.classList.toggle("floating95",offscreen&&!guide.open);
  if(!mascot.animate&&typeof window.requestAnimationFrame!=='function')return;
  mascot.classList.remove('dance95');void mascot.offsetWidth;
- mascot.classList.add('dance95');clearTimeout(danceTimer);
- danceTimer=setTimeout(()=>mascot.classList.remove('dance95','floating95'),980)
+ mascot.classList.add('dance95');playBearSound();clearTimeout(danceTimer);
+ danceTimer=setTimeout(()=>mascot.classList.remove('dance95','floating95'),2000)
 }
 window.addEventListener('click',e=>{
- if(e.isTrusted&&e.target.closest('button,[role="button"],#playingCardTrigger'))dance()
+ if(e.isTrusted&&e.target.closest('button,[role="button"],#playingCardTrigger')&&!e.target.closest('#muteBtn,#welcome106-no'))dance()
 },true);
 const guide=document.createElement('dialog');guide.id='tour95';guide.setAttribute('aria-labelledby','tourTitle95');document.body.append(guide);
 const tourButton=id=>'<button type="button" class="tourBtn95" data-tour="'+id+'">▷ 玩法预览</button>';

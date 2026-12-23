@@ -168,7 +168,8 @@ function resolve101({id,serial,failed},i){
  if(failed)classicCredit101(id,h);
  const el=$('bill-'+id);
  el.querySelector('.check101')?.remove();
- if(!failed)el.innerHTML='<div class="bill100">✓ 已完成 · 本轮免杯</div>';
+ if(id==='wheel')el.innerHTML='';
+ else if(!failed)el.innerHTML='<div class="bill100">✓ 已完成 · 本轮免杯</div>';
  else el.querySelector('b').textContent='已按未完成结算';
  addLink101(el)
 }
@@ -245,7 +246,7 @@ window.end100=(id,x)=>{
  if(!h||h.ended)return;
  h.ended=true;
  h.targets=seats.filter(i=>who.includes(i));h.labels=labels;h.amount=c.base*c.mult*factor;
- el.innerHTML=bill100(id,c,seats,who,i=>labels[i],factor,note);
+ el.innerHTML=id==='wheel'?'':bill100(id,c,seats,who,i=>labels[i],factor,note);
  if(h.posted){el.innerHTML+='<small>本局已清零</small>'}
  else if(note.startsWith('未完成')&&h.amount&&h.targets.length){
   h.pending=true;

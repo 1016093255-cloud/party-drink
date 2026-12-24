@@ -64,7 +64,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <h2 style="font-size:23px;font-weight:800">联机大厅</h2>
 <small>2–10 人 · 同桌或异地 · 无需账号</small>
 <div id="entry">
-<label>头像 <select id="avatar" style="background:#302846;padding:5px;border-radius:10px;margin-bottom:10px"><option>🐱</option><option>🐶</option><option>🐼</option><option>🐸</option><option>🦊</option><option>🐯</option><option>🐰</option><option>🐧</option></select></label><br><label>昵称<input id="nick" maxlength="8" placeholder="怎么称呼你？"></label>
+<input id="avatar" type="hidden" value="🐱"><label>昵称<input id="nick" maxlength="8" placeholder="怎么称呼你？"></label>
 <button class="hot" id="relay">创建中转房间 · 推荐</button>
 <small>不用两台手机直连。仅用邀请链接或扫码加入。加密消息经 EMQX 公共测试服务转发，服务可能中断。邀请链接含房间密钥，只发给熟人。开局后房主可暂离，其他人继续玩。请保留游戏页面。</small>
 <div id="direct"><button id="createRoom">创建直连房间</button>

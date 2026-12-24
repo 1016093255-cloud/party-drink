@@ -13,7 +13,7 @@ function ensureChatUI(){
 }
 function showChatLine(name,text){
  chatLines.push({name,text});chatLines=chatLines.slice(-30);
- const log=$('chatLog128');if(log)log.innerHTML=chatLines.map(x=>'<div><b>'+esc(x.name)+'</b> '+esc(x.text)+'</div>').join('');
+ const log=$('chatLog128');if(log){log.innerHTML=chatLines.map(x=>'<div><b>'+esc(x.name)+'</b> '+esc(x.text)+'</div>').join('');log.scrollTop=0}
 }
 for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单独票出卧底则平民赢，平票卧底赢。
 0 bombpass 💣 定时炸弹 2 选一人传递炸弹。限时随机，爆炸时拿着的人输。

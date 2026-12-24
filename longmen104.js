@@ -5,7 +5,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const face=c=>c<36?suits[suit(c)]+ranks[c%9]:c<52?suits[(c-36)%4]+['10','J','Q','K'][Math.floor((c-36)/4)]:c===52?'小王':'大王';
  const straights=[[9,1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[3,4,5,6,7],[4,5,6,7,8]];
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
- let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1};
+ let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
+ function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  function bombs(hand,single){
   const groups=counts(hand),j=hand.filter(wild);
@@ -91,18 +92,21 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const {plays,pass}=options(r);
   if(m.op==='pass'){
    if(!pass)return false;
+   speak(nm(i)+' 过牌');
    if(++p.passes===r.seats.length-1){p.last=null;p.passes=0}
   }else{
    if(m.op!=='lay'||!Array.isArray(m.k))return false;
    const play=plays.find(a=>a.cards.length===m.k.length&&a.cards.every(c=>m.k.includes(c)));
    if(!play)return false;
    p.last=play;p.leader=i;p.passes=0;
+   speak(nm(i)+' 出了 '+labels[play.kind]+(play.blasts?'，'+play.blasts+'炸':''));
    if(play.blasts){p.blasts+=play.blasts;p.by[i]+=play.blasts}
    p.hands[i]=p.hands[i].filter(c=>!play.cards.includes(c));
+   if(p.hands[i].length===1)speak(nm(i)+' 报单');
    if(!p.hands[i].length){
     const peak=Math.max(...r.seats.map(j=>p.hands[j].length));
     const reverse=r.seats.length===4&&peak===1&&r.seats.filter(j=>j!==i).every(j=>p.hands[j].length===1);
-    r.done=true;r.out=nm(i)+' 出完手牌';
+    r.done=true;r.out=nm(i)+' 出完手牌';speak(nm(i)+' 出完牌');
     p.drinks=r.seats.map(j=>({i:j,sips:(reverse?j===i:p.hands[j].length===peak)?p.sips:0}));
     p.reverse=reverse
    }
@@ -119,7 +123,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   if(displayed!==key){displayed=key;chosen=[...suggestion]}
   const ordered=suggestion.concat(hand.filter(c=>!suggestion.includes(c)).sort((a,b)=>Number(wild(a))-Number(wild(b))||rank(a)-rank(b)||a-b));
   const animate=dealt!==r.uid&&!r.p.rev;dealt=r.uid;
-  const shortcuts=arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
+  const shortcuts='<div class="lmVoice110"><button class="lmVoiceButton" data-voice="toggle">🔊 语音 '+(voice?'开':'关')+'</button></div>'+arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
   const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
   const rows=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.hands[i].length===1?'🚨 报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</span></div>').join('');
   return (r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'')+
@@ -132,6 +136,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  function click(r,v){
   if(r.turn!==me||r.done)return;
   const [op,k]=v.split(':');
+  if(op==='toggle'){voice=!voice;return render()}
   if(op==='pick'){
    const c=Number(k);if(!r.p.hands[me].includes(c))return;
    chosen=chosen.includes(c)?chosen.filter(i=>i!==c):chosen.concat(c);return render()

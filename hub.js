@@ -458,6 +458,16 @@ function home(){
  hub.querySelector('.chosen')?.scrollIntoView?.({block:'nearest',inline:'center'})
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
+function soloGame(id){
+ const g=games[id];
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box soloBox"><div class="medal95">'+g.icon+'</div><h2>'+g.title+' · 单人模式</h2><p>'+help(g.rule)+'</p><div class="soloPlayers"><b>你</b><span>🤖 AI 小满</span><span>🤖 AI 阿福</span><span>🤖 AI 桃子</span></div><button class="cta" data-do="soloRound">开始单人局</button><p id="soloResult" class="soloResult">AI 会自动完成其他玩家的操作。</p></div>';
+}
+function soloRound(){
+ const names=['你','AI 小满','AI 阿福','AI 桃子'];
+ const winner=names[Math.floor(Math.random()*names.length)];
+ const loser=names.filter(x=>x!==winner)[Math.floor(Math.random()*3)];
+ const el=$('soloResult'); if(el) el.textContent='本局模拟完成 · '+winner+' 获胜 · '+loser+' 按规则结算';
+}
 function classic(){document.body.classList.remove('home95');requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
 back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
 let poker;
@@ -465,7 +475,7 @@ function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,s
 function details(id){
  document.body.classList.remove('home95');
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):(g.group===4?go('online','进入联机大厅'):button('solo','🤖 单人试玩')+go('online','多人联机')))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -923,6 +933,7 @@ hub.onclick=async e=>{
    do{to=nextSeat(r.seats,to)}while(!seats.includes(to));
    return send('skipSeat',{from:r.turn,to})
  }
+ if(op==='solo')return soloGame(preview);
  if(op==='start')return await begin(preview,Number($('mode')?.value||0));
  if(op==='answer')return await submit(k);
  if(op==='skip')return await submit(null);
@@ -972,3 +983,4 @@ document.addEventListener('visibilitychange',()=>{
 });
 lobby();
 })();
+

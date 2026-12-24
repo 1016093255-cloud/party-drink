@@ -398,3 +398,4 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 
 .lmVoice110{display:flex;justify-content:center;margin:10px 0}.lmVoiceButton{padding:10px 16px;border-radius:14px;border:1px solid #ffd277;background:#ffffff15;color:#ffe4a8;font-weight:800}.legal110{margin:18px auto 10px;max-width:620px;color:#ffb6bd;font-size:12px;text-align:center;line-height:1.6}
 .legalTop110{margin:4px auto 2px}
+#chatDock128{position:fixed;right:10px;bottom:10px;z-index:1000;width:min(300px,calc(100vw - 20px));background:#211b35;border:1px solid #ffd277;border-radius:14px;padding:8px;box-shadow:0 8px 24px #0008}#chatDock128 input{width:calc(100% - 52px);padding:8px;border-radius:8px;background:#302846;color:#fff;border:1px solid #ffffff22}#chatDock128 button{padding:8px 10px;margin-left:5px}#chatLog128{max-height:110px;overflow:auto;font-size:12px;line-height:1.5;margin-bottom:6px}

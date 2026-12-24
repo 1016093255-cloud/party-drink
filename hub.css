@@ -387,3 +387,9 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 #hub .lmTable .result>div{font-size:15px;padding:8px 4px}
 .lmDeal110>div{animation:dealMotion111 .55s cubic-bezier(.18,.9,.25,1) both;animation-delay:var(--deal-delay)}
 @keyframes lmPlay111{0%{transform:scale(.92) rotate(-3deg);filter:brightness(1.4)}60%{transform:scale(1.08) rotate(2deg);filter:brightness(1.7)}100%{transform:none;filter:none}}
+#hub .lmActions{gap:10px;margin:16px 0 10px}
+#hub .lmActions button{min-height:58px;font-size:20px;font-weight:850;border:2px solid #ffd277;background:linear-gradient(135deg,#ffcb73,#ff7f9f);color:#27172f;box-shadow:0 6px 16px #06030b66}
+#hub .lmActions button:active{transform:scale(.96)}
+#hub .lmTable>p{font-size:19px;text-align:center;color:#ffe09b;margin:12px 0 6px}
+#hub .lmTable>.help,#hub .lmTable>p+div{font-size:16px;line-height:1.6;text-align:center;color:#fff0d5;background:#ffffff12;border:1px solid #ffffff2b;border-radius:12px;padding:10px}
+#hub .lmShortcuts .lmShortcut{font-size:16px;padding:10px 14px;border:1px solid #ffd277;background:#392747}

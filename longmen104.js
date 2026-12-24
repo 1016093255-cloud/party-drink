@@ -6,16 +6,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const straights=[[9,1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[3,4,5,6,7],[4,5,6,7,8]];
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
  let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
- function speak(text){
-  if(!voice||!('speechSynthesis' in window))return;
-  window.speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='zh-CN';u.rate=.92;u.pitch=1.14;u.volume=1;
-  const voices=window.speechSynthesis.getVoices();
-  const female=voices.find(v=>/^zh/i.test(v.lang)&&/(female|xiaoxiao|xiaoyi|tingting|yaoyao|huihui|女)/i.test(v.name));
-  if(female)u.voice=female;
-  window.speechSynthesis.speak(u)
- }
+ function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  function bombs(hand,single){
   const groups=counts(hand),j=hand.filter(wild);
@@ -49,6 +40,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   
   const normal=[],reserved=[];
   const keep=(cards)=>!pure.some(b=>b.cards.some(c=>!wild(c)&&cards.includes(c)))&&
+   !cards.some(c=>!wild(c)&&counts(hand)[rank(c)]>=4&&cards.filter(x=>!wild(x)&&rank(x)===rank(c)).length<4)&&
    (!all.length||all.some(b=>b.cards.every(c=>!cards.includes(c)))&&
     (pure.length>1||!cards.some(wild)));
   const highest=Math.max(...hand.filter(c=>!wild(c)&&keep([c])).map(c=>rank(c)*4+suit(c)));
@@ -108,8 +100,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const play=plays.find(a=>a.cards.length===m.k.length&&a.cards.every(c=>m.k.includes(c)));
    if(!play)return false;
    p.last=play;p.leader=i;p.passes=0;
-   const spokenCards=play.cards.map(face).join('、');
-   speak(nm(i)+' 出牌 '+(play.blasts?'一炸'+play.blasts+'，':'')+spokenCards+' '+labels[play.kind]);
+   speak(nm(i)+' 出了 '+labels[play.kind]+(play.blasts?'，'+play.blasts+'炸':''));
    if(play.blasts){p.blasts+=play.blasts;p.by[i]+=play.blasts}
    p.hands[i]=p.hands[i].filter(c=>!play.cards.includes(c));
    if(p.hands[i].length===1)speak(nm(i)+' 报单');

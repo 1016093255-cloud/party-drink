@@ -32,7 +32,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    let bank=opts.bankMode===0?r.turn:opts.bankMode===2||previous==null?a[0]:a.find(j=>j>previous)??a[0];
    const k=a.indexOf(bank),order=a.slice(k+1).concat(a.slice(0,k));
    const deck=shuffle(range(opts.wild?54:52));
-   let p=r.p={opts,bank,order,hands:{},vault:{},rev:0,rows:[],points:{},stage:'arrange'};
+   let p=r.p={opts,bank,order,hands:{},vault:{},rev:0,rows:[],points:{},surrendered:{},stage:'arrange'};
    r.turn=bank;
    for(const j of [...order,bank]){p.hands[j]=deck.splice(0,4);p.points[j]=0}
  }
@@ -84,19 +84,26 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    const kind=Math.max(g.kind,b.kind);
    return {diff,why,mult:Math.max(mode===1?o.m0+1:mode>1?o.m1+1:1,kind===2?o.m3+1:kind===1?o.m2+1:1)}
  }
- const focus=p=>p.order[p.rows.length];
+ const focus=p=>p.order.filter(i=>!p.surrendered[i])[p.rows.filter(x=>!x.surrendered).length];
  function move(r,i,m){
    const p=r.p,o=p.opts;
    if(!m||r.done||!r.seats.includes(i))return false;
+   if(m.op==='surrender'){
+     if(p.stage!=='arrange'||p.vault[i]||p.surrendered[i])return false;
+     p.surrendered[i]=true;p.vault[i]={mode:0,expose:0,f:recommend(p.hands[i],o).f,auto:true,surrendered:true};
+     if(r.seats.every(j=>p.vault[j]||p.surrendered[j]))p.stage='compare';
+     p.rev++;return true;
+   }
    if(p.stage==='arrange'){
      if(m.op!=='split'||p.vault[i]||![1,2,3].includes(m.k)||!valid(o,m.mode)||i===p.bank&&m.mode!==0||!range(4).includes(m.expose))return false;
      p.vault[i]={mode:m.mode,expose:m.expose,f:evaluate(p.hands[i],m.k,o),auto:!!m.auto};
      if(r.seats.every(j=>p.vault[j]))p.stage='compare'
    }else{
      const j=focus(p),g=p.vault[j],b=p.vault[p.bank];
+     if(j==null){r.done=true;p.stage='end';return true}
      if(i!==p.bank||m.rev!==p.rev||m.against!==j||!['fight','pass'].includes(m.op)||g.mode>1&&m.op==='pass')return false;
      const result=m.op==='pass'?{diff:0,why:'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
-     p.rows.push({j,...result,auto:!!m.auto});
+     p.rows.push({j,...result,auto:!!m.auto,surrendered:!!p.surrendered[j]});
      p.points[j]=result.diff*result.mult;p.points[p.bank]-=p.points[j];
      if(p.rows.length===p.order.length){
        r.done=true;p.stage='end';
@@ -173,7 +180,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
        if(mode>1)html+=help(mode===2?'选唯一亮出的牌 · 庄家必须比牌':'选唯一盖住的牌 · 庄家必须比牌')+'<div class="row97">'+own.map((c,i)=>btn('expose:'+i,face(c),'opt '+(i===expose?'chosen98':''))).join('')+'</div>';
        else html+=help(mode===0?'庄家看到你的组合后，可走过或杀。':o.cover===1?'庄家看不到你的牌。接招后你必须两墩全胜，否则输。':'暗牌接招后按普通规则比较。')
      }
-     return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+help(f?'锁定后不能修改':'点击任意两张牌自由分头牌和尾牌，选好后再确认')+'</div>'
+     return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+btn('surrender','投降')+help(f?'锁定后不能修改':'点击任意两张牌自由分头牌和尾牌，选好后再确认')+'</div>'
    }
    if(p.stage==='arrange')return html+'<div class="center97">'+(isBank?'庄家':modes[self.mode])+' · 已锁定</div>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看我的牌':'收起手牌')+'</section>'+help('等其他玩家摆好牌后，庄家逐家处理。');
    const guest=vault[j],m=guest.mode;
@@ -199,6 +206,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    }else if(op==='best')selected=[0,recommend(p.hands[me],p.opts).k];
    else if(op==='mode')mode=k;
    else if(op==='expose')expose=k;
+   else if(op==='surrender')return send('poker',{op:'surrender',rev:p.rev},r);
    else if(op==='lock'&&selected.length===2)return send('poker',{op:'split',k:splitIndex(),mode,expose},r);
    else if(op==='pass'||op==='fight')return send('poker',{op,against:k,rev:p.rev},r);
    render()

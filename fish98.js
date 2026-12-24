@@ -173,7 +173,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
        if(mode>1)html+=help(mode===2?'选唯一亮出的牌 · 庄家必须比牌':'选唯一盖住的牌 · 庄家必须比牌')+'<div class="row97">'+own.map((c,i)=>btn('expose:'+i,face(c),'opt '+(i===expose?'chosen98':''))).join('')+'</div>';
        else html+=help(mode===0?'庄家看到你的组合后，可走过或杀。':o.cover===1?'庄家看不到你的牌。接招后你必须两墩全胜，否则输。':'暗牌接招后按普通规则比较。')
      }
-     return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+help(f?'锁定后不能修改':'也可以手选两张')+'</div>'
+     return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+help(f?'锁定后不能修改':'点击任意两张牌自由分头牌和尾牌，选好后再确认')+'</div>'
    }
    if(p.stage==='arrange')return html+'<div class="center97">'+(isBank?'庄家':modes[self.mode])+' · 已锁定</div>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看我的牌':'收起手牌')+'</section>'+help('等其他玩家摆好牌后，庄家逐家处理。');
    const guest=vault[j],m=guest.mode;

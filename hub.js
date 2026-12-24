@@ -2,6 +2,18 @@
 const $=id=>document.getElementById(id),online=!!table,me=table?.me??0,names=table?.names||[],n=names.length,range=k=>Array.from({length:k},(_,i)=>i),ids=range(n),esc=x=>escapeHtml(String(x)),safe=i=>names[i]||'弃权',nm=i=>esc(safe(i)),list=a=>a.map(safe).join('、'),rand=k=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*k),one=a=>a[rand(a.length)],shuffle=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
 const groups=[['热门','人气开场','🎉','#ffca75'],['整蛊','整蛊互动','🎭','#bda4ff'],['竞技','竞技场','🏁','#75e1da'],['心动','心动深夜局','💗','#ff96c9'],['经典','经典桌游','🎡','#ffc879'],['♠️ 扑克','扑克专区','♠️','#ffda87']];
 const games={};
+let chatLines=[];
+function ensureChatUI(){
+ if(!online||$('chatDock128'))return;
+ const box=document.createElement('div');box.id='chatDock128';box.innerHTML='<div id="chatLog128"></div><div><input id="chatInput128" maxlength="120" placeholder="输入消息"><button id="chatSend128">发送</button></div>';
+ document.body.append(box);
+ $('chatSend128').onclick=()=>{const input=$('chatInput128'),text=input.value.trim();if(!text||!round)return;send('chat',text,round);input.value=''};
+ $('chatInput128').onkeydown=e=>{if(e.key==='Enter')$('chatSend128').click()};
+}
+function showChatLine(name,text){
+ chatLines.push({name,text});chatLines=chatLines.slice(-30);
+ const log=$('chatLog128');if(log)log.innerHTML=chatLines.map(x=>'<div><b>'+esc(x.name)+'</b> '+esc(x.text)+'</div>').join('');
+}
 for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单独票出卧底则平民赢，平票卧底赢。
 0 bombpass 💣 定时炸弹 2 选一人传递炸弹。限时随机，爆炸时拿着的人输。
 0 speed ⚡ 手速之王 2 各自点准备，变绿后立刻按下。按手机本地反应时间排名，抢跑无效。
@@ -646,12 +658,18 @@ function receive({value,seat:i}){
  if(t==='adjust101'){if(i===0)adjust101(x);return}
  if(t==='verdict101'){resolve101(x,i);return}
  if(t==='key'){keys[i]=x;return}
+ if(t==='chat'){
+   const text=String(x??'').trim().slice(0,120);
+   if(text)showChatLine(safe(i),text);
+   return
+ }
  if(t==='new'&&games[x.id]&&x.dealer===i){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
  if(!r||r.uid!==uid||r.done)return;
  if(!r.seats.includes(i))return;
+ if(t==='chat'){if(typeof x==='string'&&x.length<=120)showChatLine(safe(i),x);return}
  if(r.p){
    if(t==='poker'){if(!cards97().step(r,i,x))return}
    else if(t==='pSkip'){if(!cards97().skip(r,x))return}
@@ -798,6 +816,7 @@ function refreshAway(){
 }
 window.refreshAway=refreshAway;
 function render(){
+ ensureChatUI();
  document.body.classList.remove('home95');
  const r=round,g=games[r.id],id=r.id,lead=me===r.dealer,ids=r.seats,n=ids.length;
  clearInterval(timer);

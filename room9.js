@@ -58,7 +58,7 @@ const style=document.createElement('style');style.textContent=`
 #partyQR img{margin:10px auto;border-radius:10px}
 `;document.head.append(style);
 document.body.insertAdjacentHTML('beforeend',`
-<div id="partyBar" hidden><span id="partyInfo"></span><button id="backLobby">房间</button></div>
+<div id="partyBar" hidden><span id="partyInfo"></span><button id="voiceBtn">🎙️ 语音</button><button id="backLobby">房间</button></div>
 <dialog id="lobby">
 <button id="dismiss" style="float:right;padding:5px 12px">关闭</button>
 <h2 style="font-size:23px;font-weight:800">联机大厅</h2>
@@ -85,6 +85,16 @@ document.body.insertAdjacentHTML('beforeend',`
 </dialog>`);
 const lobby=el('lobby'),note=t=>el('notice').textContent=t;
 let peer,host=false,code,me=0,roster=[],active=false,ready=false,link,seq=[],engine,token,started=false,attempt=0,connections=new Map(),config,identity,assets;
+let voiceStream=null,voiceCalls=new Map(),voiceOn=false;
+async function toggleVoice(){
+ if(voiceOn){voiceCalls.forEach(c=>c.close?.());voiceCalls.clear();voiceStream?.getTracks().forEach(t=>t.stop());voiceStream=null;voiceOn=false;el('voiceBtn').textContent='🎙️ 语音';return}
+ if(!navigator.mediaDevices?.getUserMedia)return note('当前浏览器不支持麦克风');
+ if(relayKey)return note('中转房语音正在连接，请先使用直连房间');
+ try{voiceStream=await navigator.mediaDevices.getUserMedia({audio:true});voiceOn=true;el('voiceBtn').textContent='🔇 关闭语音';
+  connections.forEach(c=>{if(c.id&&peer?.call){const call=peer.call(c.id,voiceStream);call.on('stream',stream=>{const audio=new Audio();audio.srcObject=stream;audio.autoplay=true;audio.play().catch(()=>{})});voiceCalls.set(c.id,call)}})
+ }catch{note('未获得麦克风权限')}
+}
+el('voiceBtn').onclick=toggleVoice;
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
@@ -479,6 +489,7 @@ async function connect(owner,retries=0){relayKey='';
  if(host&&active){note('直连异常（'+e.type+'），建议解散后创建中转房间');return}
  if(!active){clearTimeout(timer);if(retries<4&&e.type!=='peer-unavailable'){p.destroy();note('连接重试中…');setTimeout(()=>{if(run===attempt)connect(owner,retries+1)},700);return}fail(e.type==='peer-unavailable'?'未找到房间，请确认房主在线':'连接失败，请重试或换网络');p.destroy()}});
  p.on('disconnected',()=>{if(!p.destroyed&&run===attempt)setTimeout(()=>{if(!p.destroyed&&p.disconnected)p.reconnect()},1800)});
+ p.on('call',call=>{if(!voiceStream)return call.close?.();call.answer(voiceStream);call.on('stream',stream=>{const audio=new Audio();audio.srcObject=stream;audio.autoplay=true;audio.play().catch(()=>{});voiceCalls.set(call.peer,call)})});
  if(host)p.on('connection',incoming);
  p.on('open',()=>{
  if(run!==attempt||active)return;

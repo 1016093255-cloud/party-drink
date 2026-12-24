@@ -11,8 +11,9 @@ function ensureChatUI(){
  const toggle=$('chatToggle128');
  toggle.onclick=()=>{if(!moved)$('chatBody128').hidden=!$('chatBody128').hidden;moved=false};
  toggle.onpointerdown=e=>{dragging=true;moved=false;startX=e.clientX;startY=e.clientY;const r=box.getBoundingClientRect();startLeft=r.left;startTop=r.top;toggle.setPointerCapture?.(e.pointerId)};
- toggle.onpointermove=e=>{if(!dragging)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;box.style.left=Math.max(4,startLeft+dx)+'px';box.style.top=Math.max(4,startTop+dy)+'px';box.style.right='auto';box.style.bottom='auto'};
- toggle.onpointerup=()=>{dragging=false};
+ const moveChat=e=>{if(!dragging)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;box.style.left=Math.max(4,startLeft+dx)+'px';box.style.top=Math.max(4,startTop+dy)+'px';box.style.right='auto';box.style.bottom='auto'};
+ const stopChat=()=>{dragging=false};
+ document.addEventListener('pointermove',moveChat);document.addEventListener('pointerup',stopChat);
  $('chatSend128').onclick=()=>{const input=$('chatInput128'),text=input.value.trim();if(!text||!round)return;send('chat',text,round);input.value=''};
  $('chatInput128').onkeydown=e=>{if(e.key==='Enter')$('chatSend128').click()};
 }

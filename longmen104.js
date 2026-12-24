@@ -39,7 +39,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const next=r.seats[(r.seats.indexOf(r.turn)+1)%r.seats.length];
   
   const normal=[],reserved=[];
-  const keep=(cards)=>!pure.some(b=>b.cards.some(c=>!wild(c)&&cards.includes(c)))&&
+  const keep=(cards)=>!all.some(b=>b.cards.some(c=>!wild(c)&&cards.includes(c)))&&
+   !all.some(b=>b.cards.some(c=>wild(c)&&cards.includes(c)))&&
    !cards.some(c=>!wild(c)&&counts(hand)[rank(c)]>=4&&cards.filter(x=>!wild(x)&&rank(x)===rank(c)).length<4)&&
    (!all.length||all.some(b=>b.cards.every(c=>!cards.includes(c)))&&
     (pure.length>1||!cards.some(wild)));

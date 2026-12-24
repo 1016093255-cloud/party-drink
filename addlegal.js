@@ -1,0 +1,6 @@
+const fs = require('fs')
+const p = fs.readFileSync('hub.js', 'utf8')
+fs.writeFileSync('hub.js', p.replace('刘俊熙 制作 9.0版本</div>', '刘俊熙 制作 9.0版本</div><p class="legal110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p>'))
+const css = fs.readFileSync('hub.css', 'utf8')
+fs.writeFileSync('hub.css', css + '\n.lmVoice110{display:flex;justify-content:center;margin:10px 0}.lmVoiceButton{padding:10px 16px;border-radius:14px;border:1px solid #ffd277;background:#ffffff15;color:#ffe4a8;font-weight:800}.legal110{margin:18px auto 10px;max-width:620px;color:#ffb6bd;font-size:12px;text-align:center;line-height:1.6}\n')
+for (const file of ['index.html','room9.js','sw.js']) fs.writeFileSync(file, fs.readFileSync(file,'utf8').replaceAll('v=113','v=114').replace('ios-v113','ios-v114'))

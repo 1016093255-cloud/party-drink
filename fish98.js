@@ -9,14 +9,13 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
  ['ace','A＋8 最大九点','关闭','开启'],
  ['one','一胜一平','走过','胜方赢'],
  ['equal','两墩完全相同','庄赢','走过'],
- ['cover','盖牌规则','关闭','闲家须全胜','按普通比牌'],
- ['attack','强攻方式','关闭','盖三开一','开三盖一','两种都可'],
+ ['attack','强攻方式','关闭','软攻开一','强攻全开'],
  ['base','每份底数','只记分','1 口','2 口','3 口'],
- ...['盖牌','强攻','水鱼','至尊'].map((x,i)=>['m'+i,x+'倍数',...range(10).map(j=>j+1+' 倍')])
+ ...['走水','强攻','水鱼','至尊'].map((x,i)=>['m'+i,x+'倍数',...range(10).map(j=>j+1+' 倍')])
  ];
- const defaults={bankMode:1,wild:1,counter:1,suit:0,ace:0,one:0,equal:0,cover:1,attack:3,base:1,m0:1,m1:2,m2:3,m3:7};
- const modes=['开牌','盖牌','盖三开一','开三盖一'];
- const valid=(o,m)=>m===0||m===1&&o.cover>0||(m===2||m===3)&&(o.attack===3||o.attack===m-1);
+ const defaults={bankMode:1,wild:1,counter:1,suit:0,ace:0,one:0,equal:0,attack:2,base:1,m0:1,m1:2,m2:3,m3:7};
+ const modes=['开牌','走水','软攻开一','强攻全开'];
+ const valid=(o,m)=>m>=0&&m<=3;
  const rulesText=o=>'A 算 1，10/J/Q/K 算 0。对子从对 A 到对 2 递减。同点'+(o.suit?'按 ♠ > ♥ > ♣ > ♦ 逐张比花色':'算平')+'。'+(o.counter?'原牌 10、J、Q、K 可反杀水鱼，不能反杀至尊。':'')+'强攻必比，倍数取最高项，不叠乘。';
  const summary=o=>'<details class="frules"><summary>本局桌规 · '+fields[0][o.bankMode+2]+' · '+(o.wild?'带王':'无王')+'</summary>'+fields.map(([k,t,...labels])=>'<div>'+t+'<b>'+labels[o[k]]+'</b></div>').join('')+help(rulesText(o))+'</details>';
  let saved={...defaults},previous=null;
@@ -102,7 +101,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      const j=focus(p),g=p.vault[j],b=p.vault[p.bank];
      if(j==null){r.done=true;p.stage='end';return true}
      if(i!==p.bank||m.rev!==p.rev||m.against!==j||!['fight','pass'].includes(m.op)||g.mode>1&&m.op==='pass')return false;
-     const result=m.op==='pass'?{diff:0,why:'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
+     const result=m.op==='pass'||g.mode===1?{diff:0,why:g.mode===2?'庄家走水':g.mode===1?'闲家走水':'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
      p.rows.push({j,...result,auto:!!m.auto,surrendered:!!p.surrendered[j]});
      p.points[j]=result.diff*result.mult;p.points[p.bank]-=p.points[j];
      if(p.rows.length===p.order.length){
@@ -178,7 +177,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      if(!isBank){
        html+='<div class="line calls98">'+modes.map((name,k)=>valid(o,k)?btn('mode:'+k,name+' ×'+(k===0?1:k===1?o.m0+1:o.m1+1),'opt '+(mode===k?'chosen98':'')):'').join('')+'</div>';
        if(mode>1)html+=help(mode===2?'选唯一亮出的牌 · 庄家必须比牌':'选唯一盖住的牌 · 庄家必须比牌')+'<div class="row97">'+own.map((c,i)=>btn('expose:'+i,face(c),'opt '+(i===expose?'chosen98':''))).join('')+'</div>';
-       else html+=help(mode===0?'庄家看到你的组合后，可走过或杀。':o.cover===1?'庄家看不到你的牌。接招后你必须两墩全胜，否则输。':'暗牌接招后按普通规则比较。')
+       else html+=help(mode===0?'庄家看到你的组合后，可走过或杀。':mode===1?'本轮走水，不进行比牌。':mode===2?'软攻开一，庄家可以杀或走水。':'强攻全开，庄家必须接招比牌。')
      }
      return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+btn('surrender','投降')+help(f?'锁定后不能修改':'点击任意两张牌自由分头牌和尾牌，选好后再确认')+'</div>'
    }
@@ -189,7 +188,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    else html+='<div class="row97">'+hands[j].map((c,i)=>draw((m===2&&i===guest.expose||m===3&&i!==guest.expose)?c:null)).join('')+'</div>';
    if(isBank)html+='<strong>我的庄牌</strong>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看庄牌':'收起庄牌');
    html+='</section>';
-   if(isBank)html+='<div class="actionSpace"></div><div class="actionDock">'+(m<2?btn('pass:'+j,'走过'):'')+btn('fight:'+j,m===0?'杀 · 比牌':m===1?'接招 · 比牌':'强攻 · 必须比牌','go')+'</div>';
+   if(isBank)html+='<div class="actionSpace"></div><div class="actionDock">'+(m!==3?btn('pass:'+j,m===2?'走水':'走过'):'')+btn('fight:'+j,m===0?'杀 · 比牌':m===2?'杀 · 软攻开一':'接招 · 强攻全开','go')+'</div>';
    else html+=help('等待庄家处理第 '+(p.rows.length+1)+' 家。庄牌在整桌结束时公开。');
    if(p.rows.length)html+='<div class="box '+(changed?'turn98':'')+'">'+showdown(p,p.rows.at(-1))+'</div>';
    return html

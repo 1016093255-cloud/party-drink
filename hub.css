@@ -395,3 +395,6 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 #hub .lmShortcuts .lmShortcut{font-size:16px;padding:10px 14px;border:1px solid #ffd277;background:#392747}
 
 .lmVoice110{display:flex;justify-content:center;margin:10px 0}.lmVoiceButton{padding:10px 16px;border-radius:14px;border:1px solid #ffd277;background:#ffffff15;color:#ffe4a8;font-weight:800}.legal110{margin:18px auto 10px;max-width:620px;color:#ffb6bd;font-size:12px;text-align:center;line-height:1.6}
+
+.lmVoice110{display:flex;justify-content:center;margin:10px 0}.lmVoiceButton{padding:10px 16px;border-radius:14px;border:1px solid #ffd277;background:#ffffff15;color:#ffe4a8;font-weight:800}.legal110{margin:18px auto 10px;max-width:620px;color:#ffb6bd;font-size:12px;text-align:center;line-height:1.6}
+.legalTop110{margin:4px auto 2px}

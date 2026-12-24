@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v111';
-const ASSETS = ['./holdem110.js?v=111','./presence108.js?v=111','./bank105.js?v=111','./longmen104.js?v=111','./fish98.js?v=111','./poker97.js?v=111','./bear95.jpg','./room9.js?v=111','./hub.js?v=111','./hub.css?v=111','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=111', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v112';
+const ASSETS = ['./holdem110.js?v=112','./presence108.js?v=112','./bank105.js?v=112','./longmen104.js?v=112','./fish98.js?v=112','./poker97.js?v=112','./bear95.jpg','./room9.js?v=112','./hub.js?v=112','./hub.css?v=112','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=112', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

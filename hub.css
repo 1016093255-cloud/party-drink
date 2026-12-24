@@ -379,3 +379,11 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 @keyframes dealMotion111{from{opacity:0;transform:translate3d(28px,-18px,0) rotateY(82deg) rotate(6deg)}to{opacity:1;transform:none}}
 @keyframes revealMotion111{from{opacity:0;transform:translate3d(0,-18px,0) rotateX(-70deg) scale(.86)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.bankCard,.bankDice>span,.lmDeal110>div{animation:none!important}}
+#hub .lmCards{gap:10px;justify-content:center;min-height:82px}
+#hub .lmCard{width:58px;height:80px;min-width:58px;font-size:18px;box-shadow:0 5px 12px #09061266;transition:transform .2s ease,box-shadow .2s ease}
+#hub .lmCard:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 10px 18px #09061288}
+#hub .lmCard.selected{transform:translateY(-14px) scale(1.06);box-shadow:0 12px 22px #ff5c9b66}
+#hub .lmTable .head97{font-size:18px;padding:12px 14px;background:linear-gradient(90deg,#ffb45c22,#ff6f9c22);border-radius:14px}
+#hub .lmTable .result>div{font-size:15px;padding:8px 4px}
+.lmDeal110>div{animation:dealMotion111 .55s cubic-bezier(.18,.9,.25,1) both;animation-delay:var(--deal-delay)}
+@keyframes lmPlay111{0%{transform:scale(.92) rotate(-3deg);filter:brightness(1.4)}60%{transform:scale(1.08) rotate(2deg);filter:brightness(1.7)}100%{transform:none;filter:none}}

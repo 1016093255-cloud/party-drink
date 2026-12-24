@@ -90,7 +90,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    if(!m||r.done||!r.seats.includes(i))return false;
    if(m.op==='surrender'){
      if(p.stage!=='arrange'||p.vault[i]||p.surrendered[i])return false;
-     p.surrendered[i]=true;p.vault[i]={mode:0,expose:0,f:recommend(p.hands[i],o).f,auto:true,surrendered:true};
+     p.surrendered[i]=true;p.vault[i]={mode:0,expose:0,f:recommend(p.hands[i],o),auto:true,surrendered:true};
      if(r.seats.every(j=>p.vault[j]||p.surrendered[j]))p.stage='compare';
      p.rev++;return true;
    }

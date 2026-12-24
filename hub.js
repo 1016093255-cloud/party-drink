@@ -5,8 +5,9 @@ const games={};
 let chatLines=[];
 function ensureChatUI(){
  if(!online||$('chatDock128'))return;
- const box=document.createElement('div');box.id='chatDock128';box.innerHTML='<div id="chatLog128"></div><div><input id="chatInput128" maxlength="120" placeholder="输入消息"><button id="chatSend128">发送</button></div>';
+ const box=document.createElement('div');box.id='chatDock128';box.innerHTML='<button id="chatToggle128">💬 聊天</button><div id="chatBody128" hidden><div id="chatLog128"></div><div><input id="chatInput128" maxlength="120" placeholder="输入消息"><button id="chatSend128">发送</button></div></div>';
  document.body.append(box);
+ $('chatToggle128').onclick=()=>{$('chatBody128').hidden=!$('chatBody128').hidden};
  $('chatSend128').onclick=()=>{const input=$('chatInput128'),text=input.value.trim();if(!text||!round)return;send('chat',text,round);input.value=''};
  $('chatInput128').onkeydown=e=>{if(e.key==='Enter')$('chatSend128').click()};
 }

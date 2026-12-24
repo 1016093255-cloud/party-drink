@@ -64,7 +64,7 @@ document.body.insertAdjacentHTML('beforeend',`
 <h2 style="font-size:23px;font-weight:800">联机大厅</h2>
 <small>2–10 人 · 同桌或异地 · 无需账号</small>
 <div id="entry">
-<input id="avatar" type="hidden" value="🐱"><label>昵称<input id="nick" maxlength="8" placeholder="怎么称呼你？"></label>
+<label>昵称<input id="nick" maxlength="8" placeholder="怎么称呼你？"></label>
 <button class="hot" id="relay">创建中转房间 · 推荐</button>
 <small>不用两台手机直连。仅用邀请链接或扫码加入。加密消息经 EMQX 公共测试服务转发，服务可能中断。邀请链接含房间密钥，只发给熟人。开局后房主可暂离，其他人继续玩。请保留游戏页面。</small>
 <div id="direct"><button id="createRoom">创建直连房间</button>
@@ -111,7 +111,7 @@ const ticket=location.hash.match(/^#join=([a-f0-9]{64})$/);
 if(ticket){el('direct').hidden=true;el('relay').textContent='加入朋友的中转房间';openLobby()}
 el('relay').onclick=()=>startRelay(!ticket);
 async function startRelay(owner){
- const name=el('avatar').value+el('nick').value.trim().slice(0,8);
+ const name=el('nick').value.trim().slice(0,8);
  if(!el('nick').value.trim())return note('先填昵称');
  const run=++attempt;peer?.destroy();host=owner;active=false;
  const valid=()=>run===attempt;
@@ -464,7 +464,7 @@ function fail(msg){
  el('again').hidden=host;el('relay').disabled=el('createRoom').disabled=el('joinRoom').disabled=false;
 }
 async function connect(owner,retries=0){relayKey='';
- const name=el('avatar').value+el('nick').value.trim().slice(0,8);if(!el('nick').value.trim())return note('先填昵称');
+ const name=el('nick').value.trim().slice(0,8);if(!el('nick').value.trim())return note('先填昵称');
  if(!owner&&!/^\d{6}$/.test(el('pin').value))return note('请输入 6 位房间号');
  const run=++attempt;peer?.destroy();host=owner;active=false;
  code=host?String(100000+random()%900000):el('pin').value;
@@ -507,6 +507,7 @@ el('leave').onclick=()=>{
  setTimeout(()=>{attempt++;peer?.destroy();location.replace(location.href.split('#')[0]);location.reload()},180)
 };
 })();
+
 
 
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-drink-ios-v121';
+const CACHE_NAME = 'party-drink-ios-v122';
 const ASSETS = ['./holdem110.js?v=114','./presence108.js?v=114','./bank105.js?v=114','./longmen104.js?v=114','./fish98.js?v=114','./poker97.js?v=114','./bear95.jpg','./room9.js?v=114','./hub.js?v=114','./hub.css?v=114','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=114', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -27,6 +27,7 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match('./index.html')))
   );
 });
+
 
 
 

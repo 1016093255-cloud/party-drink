@@ -938,6 +938,7 @@ hub.onclick=async e=>{
    return send('skipSeat',{from:r.turn,to})
  }
  if(op==='solo')return soloGame(preview);
+ if(op==='soloRound')return soloRound();
  if(op==='start')return await begin(preview,Number($('mode')?.value||0));
  if(op==='answer')return await submit(k);
  if(op==='skip')return await submit(null);

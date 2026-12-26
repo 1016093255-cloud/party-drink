@@ -56,7 +56,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
    const all=r.seats.every(j=>j===p.bank||Object.hasOwn(p.picks,j));
    if(m.op==='shake'&&i===p.bank&&all&&!p.shaken){p.shaken=true;p.rev++;return true}
    if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.opened=true;p.revealIndex=p.dice.length;return finishFish(r)}
-   if(m.op==='revealDie'&&i===p.bank&&p.opened&&p.revealIndex<p.dice.length){p.revealIndex++;return p.revealIndex>=p.dice.length?finishFish(r):(p.rev++,true)}
+   if(m.op==='revealDie'&&i===p.bank&&p.opened&&!r.done){p.revealIndex=p.dice.length;return finishFish(r)}
    return false
   }
   if(m.op!=='reveal'||i!==p.bank||!r.seats.every(j=>j===p.bank||Object.hasOwn(p.picks,j)))return false;

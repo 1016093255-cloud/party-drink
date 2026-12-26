@@ -74,12 +74,13 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  const card=c=>'<span class="bankCard">'+ranks[c%13]+'<small>'+'♠♥♦♣'[Math.floor(c/13)]+'</small></span>';
  const hand=(p,i)=>'<div class="bankCards">'+p.hands[i].map(card).join('')+'</div>';
  const level=a=>points(a)===10?'三公':points(a)+' 点';
- function die(i,visible){
+ function die(i,visible,shown){
+  if(!shown)return '<div class="dieReal105 dieBack105" aria-hidden="true"><span>?</span></div>';
   return '<div class="dieReal105 '+(visible?'revealed105':'covered105')+'" data-face="'+i+'"><svg viewBox="0 0 64 64" aria-label="'+faces[i]+'骰面" role="img">'+faceArt[i]+'</svg><b>'+faces[i]+'</b></div>'
  }
  function table(r){
   const p=r.p,fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
-  const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':p.revealIndex<p.dice.length?'庄家正在逐颗展示 · '+p.revealIndex+' / 3':'三颗骰子已全部展示')+'</div></div>':'';
+  const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':p.revealIndex<p.dice.length?'庄家正在逐颗展示 · '+p.revealIndex+' / 3':'三颗骰子已全部展示')+'</div></div>':'';
   const roster=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(i===p.bank?'👑 庄家':Object.hasOwn(p.picks,i)?'已锁定':'等待选择')+'</span></div>').join('');
   const result=r.done?'<div class="box totals98 bankSettlement105"><strong>逐家结算</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><small>'+(fish?faceLabel(x.choice)+' · 中 '+x.hits+' 颗':level(p.hands[x.j]))+'</small><em>'+(x.amount?nm(x.loser)+' '+x.amount+' 口':'免杯')+'</em></div>').join('')+'</div><strong>本局累计</strong><div class="result">'+p.drinks.map(x=>'<div><b>'+nm(x.i)+'</b><em>'+x.sips+' 口</em></div>').join('')+'</div></div>':'';
   let controls='';

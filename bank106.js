@@ -2,9 +2,11 @@
 window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  const faces=['鱼','虾','蟹','鸡','葫芦','铜钱'];
  const faceEmoji=['🐟','🦐','🦀','🐓','🎃','💰'];
+ const faceFiles=['face0.png','face1.png','face2.png','face3.png','face4.png','face5.png'];
  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
  const lastBank={},saved={};
  const faceLabel=i=>(faceEmoji[i]||'')+' '+(faces[i]||'');
+ const faceImage=i=>'./fishdice/'+faceFiles[i];
  const faceArt=[
   '<path d="M10 30Q31 8 58 30Q31 52 10 30Z"/><path d="M4 30h12M48 19l7-8M48 41l7 8M24 24l4 4-4 4M35 24l4 4-4 4"/>',
   '<path d="M10 34Q25 14 43 25q12 7 8 18Q45 54 30 44L14 52l5-11Q8 40 10 34Z"/><path d="M37 23l8-9M43 27l11-3M45 33l10 4M26 39l-8 9"/>',
@@ -76,8 +78,9 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  const level=a=>points(a)===10?'三公':points(a)+' 点';
  function die(i,visible,shown){
   if(!shown)return '<div class="dieReal105 dieBack105" aria-hidden="true"><span>?</span></div>';
-  return '<div class="dieReal105 '+(visible?'revealed105':'covered105')+'" data-face="'+i+'"><svg viewBox="0 0 64 64" aria-label="'+faces[i]+'骰面" role="img">'+faceArt[i]+'</svg><b>'+faces[i]+'</b></div>'
+  return '<div class="dieReal105 '+(visible?'revealed105':'covered105')+'" data-face="'+i+'"><img src="'+faceImage(i)+'" alt="'+faces[i]+'骰面"><b>'+faces[i]+'</b></div>'
  }
+ const choice=(label,i)=>'<button class="opt fishChoice105" data-do="p97" data-v="pick:'+i+'"><img src="'+faceImage(i)+'" alt="'+label+'"><span>'+label+'</span></button>';
  function table(r){
   const p=r.p,fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
   const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':'三颗骰子已开盅并完成结算')+'</div></div>':'';
@@ -87,7 +90,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   if(!r.done){
    if(me===p.bank){
     controls=!all?help('等全部闲家选择图案'):!p.shaken?button('p97','摇盅','shake','go'):!p.opened?button('p97','开盅','open','go'):p.revealIndex<p.dice.length?button('p97','揭示第 '+(p.revealIndex+1)+' 颗','revealDie','go'):help('等待结算');
-   }else controls=locked?help('已选择 '+faceLabel(p.picks[me])):(fish?'<div class="bankChoices">'+faces.map((label,i)=>button('p97',faceEmoji[i]+' '+label,'pick:'+i)).join('')+'</div>':button('p97','准备亮牌','pick:0','go'));
+   }else controls=locked?help('已选择 '+faceLabel(p.picks[me])):(fish?'<div class="bankChoices">'+faces.map((label,i)=>choice(label,i)).join('')+'</div>':button('p97','准备亮牌','pick:0','go'));
   }
   const cards=!fish?(r.done?r.seats:[me]).filter(i=>p.hands[i]).map(i=>'<div><b>'+nm(i)+' · '+level(p.hands[i])+'</b>'+hand(p,i)+'</div>').join(''):'';
   const next=r.seats[(r.seats.indexOf(p.bank)+1)%r.seats.length];

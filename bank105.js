@@ -52,9 +52,9 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  const level=a=>points(a)===10?'三公':points(a)+' 点';
  function table(r){
   const p=r.p,fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
-  const reveal=r.done&&fish?'<div class="bankDice">'+p.dice.map(i=>'<span>'+faces[i]+'</span>').join('')+'</div>':'';
+  const reveal=fish?'<div class="diceTable105 '+(r.done?'opened105':'')+'"><div class="diceCup105">🎲</div><div class="bankDice">'+(r.done?p.dice.map((i,n)=>'<span style="--dice-delay:'+n*180+'ms">'+faces[i]+'</span>').join(''):'<span>摇盅中…</span>')+'</div></div>':'';
   const roster=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(i===p.bank?'👑 庄家':Object.hasOwn(p.picks,i)?'已锁定':'等待选择')+'</span></div>').join('');
-  const result=r.done?'<div class="box totals98"><strong>逐家结算</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><small>'+(fish?faces[x.choice]+' · 中 '+x.hits+' 颗':level(p.hands[x.j]))+'</small><em>'+(x.amount?nm(x.loser)+' '+x.amount+' 口':'免杯')+'</em></div>').join('')+'</div><strong>本局累计</strong><div class="result">'+p.drinks.map(x=>'<div><b>'+nm(x.i)+'</b><em>'+x.sips+' 口</em></div>').join('')+'</div></div>':'';
+  const result=r.done?'<div class="box totals98 bankSettlement105"><strong>逐家结算</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><small>'+(fish?faces[x.choice]+' · 中 '+x.hits+' 颗':level(p.hands[x.j]))+'</small><em>'+(x.amount?nm(x.loser)+' '+x.amount+' 口':'免杯')+'</em></div>').join('')+'</div><strong>本局累计</strong><div class="result">'+p.drinks.map(x=>'<div><b>'+nm(x.i)+'</b><em>'+x.sips+' 口</em></div>').join('')+'</div></div>':'';
   const controls=r.done?'':me===p.bank?(all?button('p97',fish?'开盅':'同时亮牌','reveal','go'):help('等全部闲家锁定')):locked?help(fish?'已选 '+faces[p.picks[me]]:'已准备'):(fish?'<div class="bankChoices">'+faces.map((label,i)=>button('p97',label,'pick:'+i)).join('')+'</div>':button('p97','准备亮牌','pick:0','go'));
   const cards=!fish?(r.done?r.seats:[me]).filter(i=>p.hands[i]).map(i=>'<div><b>'+nm(i)+' · '+level(p.hands[i])+'</b>'+hand(p,i)+'</div>').join(''):'';
   const next=r.seats[(r.seats.indexOf(p.bank)+1)%r.seats.length];

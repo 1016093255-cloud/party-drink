@@ -248,7 +248,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  function card(c,index=0){
    const back=c==null;
    const corner=back?'':ranks[rank(c)]+'<br>'+suits[suit(c)];
-   return '<span class="pc97 '+(back?'back97':suit(c)===1||suit(c)===2?'red97':'')+'" style="--delay:'+Math.min(index,8)*55+'ms" aria-label="'+(back?'暗牌':face(c))+'">'+(back?'♠':'<i>'+corner+'</i><b>'+suits[suit(c)]+'</b><i>'+corner+'</i>')+'</span>'
+   return '<span class="pc97 '+(back?'back97':suit(c)===1||suit(c)===2?'red97':'')+'" style="--delay:'+Math.min(index,8)*55+'ms" aria-label="'+(back?'暗牌':face(c))+'">'+(back?'♠':'<img class="realCard97" src="./cards/s'+suit(c)+'r'+rank(c)+'.jpg" alt="'+face(c)+'">')+'</span>'
  }
  const row=a=>'<div class="row97">'+a.map(card).join('')+'</div>';
  function table(r){

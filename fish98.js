@@ -90,7 +90,10 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    if(m.op==='surrender'){
      if(p.stage!=='arrange'||p.vault[i]||p.surrendered[i])return false;
      p.surrendered[i]=true;p.vault[i]={mode:0,expose:0,f:recommend(p.hands[i],o),auto:true,surrendered:true};
-     if(r.seats.every(j=>p.vault[j]||p.surrendered[j]))p.stage='compare';
+   if(i===p.bank){r.done=true;p.stage='end';r.out='庄家投降，本局结束，请重新开局';p.rev++;return true}
+   const active=p.order.filter(j=>!p.surrendered[j]);
+   if(!active.length){r.done=true;p.stage='end';r.out='所有闲家都已投降，请重新开局';p.rev++;return true}
+   if(r.seats.every(j=>p.vault[j]||p.surrendered[j]))p.stage='compare';
      p.rev++;return true;
    }
    if(p.stage==='arrange'){

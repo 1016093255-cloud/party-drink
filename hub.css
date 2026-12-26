@@ -44,6 +44,8 @@ body.hubMode header{position:relative;background:transparent;border:0}
 #hub .box .result{font-size:17px}
 #hub button:focus-visible{outline:2px solid var(--tint)}
 @media(prefers-reduced-motion:reduce){#hub *{animation-duration:.01s!important;animation-delay:0s!important}}
+.lowPower95 #hub *, .lowPower95 #bear95 *{animation-duration:.7s!important;box-shadow:none!important;filter:none!important}
+.lowPower95 #hub .running *, .lowPower95 #hub .fuse{animation:none!important}
 
 #hub .toast90{background:#ffbd5214;border:1px solid #ffbd5266;border-radius:18px;padding:14px;margin:12px 0;overflow-wrap:anywhere;color:#ffd083}
 

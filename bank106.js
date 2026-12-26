@@ -1,8 +1,8 @@
 // Banker games with staged fish/shrimp/crab reveal.
 window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
- const faces=['鱼','虾','蟹','鸡','葫芦','铜钱'];
- const faceEmoji=['🐟','🦐','🦀','🐓','🎃','💰'];
- const faceFiles=['face0.png','face1.png','face2.png','face3.png','face4.png','face5.png'];
+ const faces=['鸡','鱼','蟹','虾','铜钱','葫芦'];
+ const faceEmoji=['🐓','🐟','🦀','🦐','💰','🎃'];
+ const faceFiles=['face0.jpg','face1.jpg','face2.jpg','face3.jpg','face4.jpg','face5.jpg'];
  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
  const lastBank={},saved={};
  const faceLabel=i=>(faceEmoji[i]||'')+' '+(faces[i]||'');

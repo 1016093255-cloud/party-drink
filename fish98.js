@@ -88,8 +88,8 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    const p=r.p,o=p.opts;
    if(!m||r.done||!r.seats.includes(i))return false;
    if(m.op==='surrender'){
-     if(p.stage!=='arrange'||p.vault[i]||p.surrendered[i])return false;
-     p.surrendered[i]=true;p.vault[i]={mode:0,expose:0,f:recommend(p.hands[i],o),auto:true,surrendered:true};
+    if((p.stage!=='arrange'&&p.stage!=='compare')||p.surrendered[i]||p.rows.some(x=>x.j===i))return false;
+    p.surrendered[i]=true;p.vault[i]=p.vault[i]||{mode:0,expose:0,f:recommend(p.hands[i],o),auto:true};p.vault[i].surrendered=true;
    if(i===p.bank){r.done=true;p.stage='end';r.out='庄家投降，本局结束，请重新开局';p.rev++;return true}
    const active=p.order.filter(j=>!p.surrendered[j]);
    if(!active.length){r.done=true;p.stage='end';r.out='所有闲家都已投降，请重新开局';p.rev++;return true}
@@ -191,8 +191,8 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    else html+='<div class="row97">'+hands[j].map((c,i)=>draw((m===2&&i===guest.expose||m===3&&i!==guest.expose)?c:null)).join('')+'</div>';
    if(isBank)html+='<strong>我的庄牌</strong>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看庄牌':'收起庄牌');
    html+='</section>';
-   if(isBank)html+='<div class="actionSpace"></div><div class="actionDock">'+(m!==3?btn('pass:'+j,m===2?'走水':'走过'):'')+btn('fight:'+j,m===0?'杀 · 比牌':m===2?'杀 · 软攻开一':'接招 · 强攻全开','go')+'</div>';
-   else html+=help('等待庄家处理第 '+(p.rows.length+1)+' 家。庄牌在整桌结束时公开。');
+   if(isBank)html+='<div class="actionSpace"></div><div class="actionDock">'+(m!==3?btn('pass:'+j,m===2?'走水':'走过'):'')+btn('fight:'+j,m===0?'杀 · 比牌':m===2?'杀 · 软攻开一':'接招 · 强攻全开','go')+(!p.rows.some(x=>x.j===me)&&!p.surrendered[me]?btn('surrender','投降'):'')+'</div>';
+   else html+=(!p.rows.some(x=>x.j===me)&&!p.surrendered[me]?btn('surrender','投降'):'')+help('等待庄家处理第 '+(p.rows.length+1)+' 家。庄牌在整桌结束时公开。');
    if(p.rows.length)html+='<div class="box '+(changed?'turn98':'')+'">'+showdown(p,p.rows.at(-1))+'</div>';
    return html
  }

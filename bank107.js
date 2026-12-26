@@ -77,7 +77,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   r.done=true;p.rev++;lastBank[r.id]=p.bank;saved[r.id]=p.base;
   return true
  }
- const card=c=>'<span class="bankCard">'+ranks[c%13]+'<small>'+'♠♥♦♣'[Math.floor(c/13)]+'</small></span>';
+ const card=c=>'<span class="bankCard realBankCard107"><img class="realCard97" src="./cards/s'+Math.floor(c/13)+'r'+(c%13)+'.jpg" alt="'+ranks[c%13]+'"></span>';
  const hand=(p,i)=>'<div class="bankCards">'+p.hands[i].map(card).join('')+'</div>';
  const level=a=>points(a)===10?'三公':points(a)+' 点';
  function die(i,visible,shown){

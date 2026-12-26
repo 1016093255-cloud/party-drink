@@ -93,7 +93,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   let controls='';
   if(!r.done){
    if(me===p.bank){
-    controls=!all?help('等全部闲家选择图案'):!p.shaken?button('p97','摇盅','shake','go'):!p.opened?button('p97','开盅','open','go'):p.revealIndex<p.dice.length?button('p97','揭示第 '+(p.revealIndex+1)+' 颗','revealDie','go'):help('等待结算');
+    controls=fish?(!all?help('等全部闲家选择图案'):!p.shaken?button('p97','摇盅','shake','go'):!p.opened?button('p97','开盅','open','go'):help('等待结算')):(all?button('p97','同时亮牌','reveal','go'):help('等全部闲家准备亮牌'));
    }else controls=locked?help('已选择 '+faceLabel(p.picks[me])):(fish?'<div class="bankChoices">'+faces.map((label,i)=>choice(label,i)).join('')+'</div>':button('p97','准备亮牌','pick:0','go'));
   }
   const cards=!fish?(r.done?r.seats:[me]).filter(i=>p.hands[i]).map(i=>'<div><b>'+nm(i)+' · '+level(p.hands[i])+'</b>'+hand(p,i)+'</div>').join(''):'';

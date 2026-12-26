@@ -14,7 +14,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   '<circle cx="31" cy="30" r="23"/><circle cx="31" cy="30" r="14"/><circle cx="24" cy="24" r="3"/><circle cx="38" cy="24" r="3"/><circle cx="24" cy="36" r="3"/><circle cx="38" cy="36" r="3"/>'
  ];
  function settings(id,online){
-  if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，再逐颗展示。中几颗庄家记几口，没中的闲家记 1 口，按座位轮庄。');
+  if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，三颗骰子直接展示并结算。中几颗庄家记几口，没中的闲家记 1 口，按座位轮庄。');
   return help('三张 J、Q、K 组成三公，压过点数牌。其余牌相加取个位，A 算 1，10/J/Q/K 算 0。同牌型同点免杯。')+
    (online&&me===0?'<label>输家口数 <select id="sgBase">'+range(4).map(i=>'<option value="'+i+'" '+(i===(saved[id]??1)?'selected':'')+'>'+(i?i+' 口':'只记分')+'</option>').join('')+'</select></label>':'');
  }
@@ -55,7 +55,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   if(fish){
    const all=r.seats.every(j=>j===p.bank||Object.hasOwn(p.picks,j));
    if(m.op==='shake'&&i===p.bank&&all&&!p.shaken){p.shaken=true;p.rev++;return true}
-   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.opened=true;p.revealIndex=0;p.rev++;return true}
+   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.opened=true;p.revealIndex=p.dice.length;return finishFish(r)}
    if(m.op==='revealDie'&&i===p.bank&&p.opened&&p.revealIndex<p.dice.length){p.revealIndex++;return p.revealIndex>=p.dice.length?finishFish(r):(p.rev++,true)}
    return false
   }
@@ -80,7 +80,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  }
  function table(r){
   const p=r.p,fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
-  const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':p.revealIndex<p.dice.length?'庄家正在逐颗展示 · '+p.revealIndex+' / 3':'三颗骰子已全部展示')+'</div></div>':'';
+  const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':'三颗骰子已开盅并完成结算')+'</div></div>':'';
   const roster=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(i===p.bank?'👑 庄家':Object.hasOwn(p.picks,i)?'已锁定':'等待选择')+'</span></div>').join('');
   const result=r.done?'<div class="box totals98 bankSettlement105"><strong>逐家结算</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><small>'+(fish?faceLabel(x.choice)+' · 中 '+x.hits+' 颗':level(p.hands[x.j]))+'</small><em>'+(x.amount?nm(x.loser)+' '+x.amount+' 口':'免杯')+'</em></div>').join('')+'</div><strong>本局累计</strong><div class="result">'+p.drinks.map(x=>'<div><b>'+nm(x.i)+'</b><em>'+x.sips+' 口</em></div>').join('')+'</div></div>':'';
   let controls='';

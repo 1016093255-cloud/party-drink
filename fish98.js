@@ -107,7 +107,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      const result=m.op==='pass'||g.mode===1?{diff:0,why:g.mode===2?'庄家走水':g.mode===1?'闲家走水':'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
      p.rows.push({j,...result,auto:!!m.auto,surrendered:!!p.surrendered[j]});
      p.points[j]=result.diff*result.mult;p.points[p.bank]-=p.points[j];
-     if(p.rows.length===p.order.length){
+     if(p.rows.length===p.order.filter(j=>!p.surrendered[j]).length){
        r.done=true;p.stage='end';
        r.out=p.rows.map(({j,diff,why,mult})=>safe(j)+' · '+modes[p.vault[j].mode]+' · '+(diff?(diff>0?'闲赢':'庄赢')+' ×'+mult:'走过')+'\n'+why).join('\n')
      }
@@ -184,7 +184,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      }
      return html+'<div class="actionSpace"></div><div class="actionDock">'+(f?btn('lock',isBank?'锁定庄家手牌':'确认'+modes[mode]+'并锁定','go'):btn('best','智能摆牌','go'))+btn('surrender','投降')+help(f?'锁定后不能修改':'点击任意两张牌自由分头牌和尾牌，选好后再确认')+'</div>'
    }
-   if(p.stage==='arrange')return html+'<div class="center97">'+(isBank?'庄家':modes[self.mode])+' · 已锁定</div>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看我的牌':'收起手牌')+'</section>'+btn('surrender','投降')+help('等其他玩家摆好牌后，庄家逐家处理。');
+   if(p.stage==='arrange')return html+'<div class="center97">'+(isBank?'庄家':modes[self.mode])+' · 已锁定</div>'+(!hidden?pairView(own,self.f):'')+btn('hide',hidden?'查看我的牌':'收起手牌')+'</section>'+(!p.surrendered[me]?btn('surrender','投降'):'')+help(p.surrendered[me]?'你已投降，等待本局结束。':'等其他玩家摆好牌后，庄家逐家处理。');
    const guest=vault[j],m=guest.mode;
    html+='<div class="center97">'+nm(j)+' · '+modes[m]+'</div>';
    if(!m||me===j&&!hidden)html+=pairView(hands[j],guest.f);

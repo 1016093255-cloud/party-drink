@@ -367,10 +367,12 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 #welcome106 strong{color:#ff6d77;font-weight:850}
 #welcome106-status:empty{display:none}
 #welcome106-status{color:#ffb5bc}
-.welcome106-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:18px}
+.welcome106-actions{display:grid;grid-template-columns:auto 1fr 1.4fr;align-items:center;gap:10px;margin-top:18px}
+.welcomeNoHint106{color:#ff7b83;font-size:14px;font-weight:850;white-space:nowrap}.welcomeWarning106{display:block;margin-top:8px;color:#ff5966!important;font-size:21px;font-weight:950;letter-spacing:1px}
 .welcome106-actions button{min-height:48px;border-radius:13px;padding:8px 10px;font-weight:750;background:#382d45;color:#fff}
 #welcome106-yes{background:#ffc97a;color:#28192d}
 .welcome106-actions button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:430px){.welcome106-actions{grid-template-columns:1fr 1fr}.welcomeNoHint106{grid-column:1/-1;text-align:center;font-size:13px}}
 #siteOnline108{display:block;color:#a6f1ce;font-size:11px;font-weight:700;line-height:1.25;margin-top:2px;white-space:nowrap}
 #siteOnline108[hidden]{display:none}
 .bankCard.red110,#hub .lmCard.red110{color:#b51d3d}

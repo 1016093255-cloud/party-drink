@@ -35,6 +35,10 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   const rs=cards.map(c=>c%13);
   return rs.every(i=>i>=10)?10:rs.reduce((sum,i)=>sum+(i<9?i+1:0),0)%10
  }
+ function shakeSound(){
+  const sound=window.Sound;if(!sound||sound.muted)return;
+  for(let n=0;n<24;n++)setTimeout(()=>sound.tone(130+Math.random()*150,.055,n%3?'triangle':'square',.035),n*82);
+ }
  function finishFish(r){
   const p=r.p,totals=Object.fromEntries(r.seats.map(j=>[j,0]));
   p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{
@@ -56,7 +60,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   }
   if(fish){
    const all=r.seats.every(j=>j===p.bank||Object.hasOwn(p.picks,j));
-   if(m.op==='shake'&&i===p.bank&&all&&!p.shaken){p.shaken=true;p.rev++;return true}
+   if(m.op==='shake'&&i===p.bank&&all&&!p.shaken){p.shaken=true;shakeSound();p.rev++;return true}
    if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.opened=true;p.revealIndex=p.dice.length;return finishFish(r)}
    if(m.op==='revealDie'&&i===p.bank&&p.opened&&!r.done){p.revealIndex=p.dice.length;return finishFish(r)}
    return false

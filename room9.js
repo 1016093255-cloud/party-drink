@@ -199,7 +199,7 @@ async function startRelay(owner){
     if(overlap.every(m=>m.group==='hub')&&new Set(overlap.map(m=>m.seat)).size===overlap.length){
       try{
         const ops=overlap.map(m=>JSON.parse(m.value));
-        independent=ops.every(o=>o.t==='poker'&&o.r===ops[0].r&&['split','keep','swap'].includes(o.x?.op))||ops.every(o=>o.t==='key')||ops.every(o=>o.t==='answer'&&o.r&&o.r===ops[0].r);
+        independent=ops.every(o=>o.t==='poker'&&o.r===ops[0].r&&['split','keep','swap','surrender'].includes(o.x?.op))||ops.every(o=>o.t==='key')||ops.every(o=>o.t==='answer'&&o.r&&o.r===ops[0].r);
       }catch{}
     }
     seq=seq.concat(add).sort(compare);
@@ -406,7 +406,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=157#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=158#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
@@ -518,6 +518,7 @@ el('leave').onclick=()=>{
  setTimeout(()=>{attempt++;peer?.destroy();location.replace(location.href.split('#')[0]);location.reload()},180)
 };
 })();
+
 
 
 

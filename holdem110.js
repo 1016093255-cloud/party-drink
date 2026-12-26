@@ -75,7 +75,7 @@ window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
   const s=r.seats,at=s.indexOf(from);r.turn=s.slice(at+1).concat(s.slice(0,at+1)).find(j=>p.pending.includes(j));
   return true
  }
- const card=c=>'<span class="bankCard '+(Math.floor(c/13)%2?'red110':'')+'">'+ranks[c%13].replace('T','10')+'<small>'+suits[Math.floor(c/13)]+'</small></span>';
+ const card=c=>'<span class="bankCard '+(Math.floor(c/13)%2?'red110':'')+'"><img class="realCard97" src="./cards/s'+Math.floor(c/13)+'r'+(c%13)+'.jpg" alt="'+ranks[c%13]+'"></span>';
  const cards=a=>'<div class="bankCards">'+a.map(card).join('')+'</div>';
  function table(r){
   const p=r.p,due=p.bet-p.staked[me],pot=Object.values(p.paid).reduce((a,b)=>a+b,0);

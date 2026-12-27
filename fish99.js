@@ -166,7 +166,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    html+='<section class="felt97 fish98 '+(fresh&&!r.done?'deal97':'')+'"><div class="head97"><span>👑 '+nm(bank)+' 坐庄</span><b>'+(r.done?'比牌结束':p.stage==='arrange'?locked+'/'+seats.length+' 已锁牌':'第 '+(p.rows.length+1)+' / '+p.order.length+' 家')+'</b></div>';
    html+='<div class="seats97">'+[bank,...p.order].map(i=>{
      const v=vault[i],row=p.rows.find(x=>x.j===i);
-     const state=i===bank?'庄家':p.surrendered[i]?'已投降':row?['闲输','走过','闲赢'][row.diff+1]:p.stage==='arrange'?'已锁定':modes[v.mode];
+     const state=i===bank?'庄家':p.surrendered[i]?'已投降':row?['闲输','走过','闲赢'][row.diff+1]:p.stage==='arrange'?'已锁定':(v?modes[v.mode]:'待处理');
      return '<div class="seat97 '+(p.stage==='compare'&&i===j?'active97':'')+'"><b>'+(i===me?'我 · ':'')+nm(i)+'</b><small>'+(v?(v.auto?'代摆 · ':'')+state:'摆牌中')+'</small></div>'
    }).join('')+'</div>';
    if(r.done){

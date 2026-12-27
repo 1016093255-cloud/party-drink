@@ -508,7 +508,7 @@ async function register(){
 const present=i=>parent.partyPresent?.(i)??true;
 const nextSeat=(seats,i)=>seats[(seats.indexOf(i)+1)%seats.length];
 const turns=['balloon','memory','croc','wire','bombpass'];
-async function begin(id,mode=0,old=null,restart=false){
+async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(!online||n<games[id].min||openLock)return;
  if(!old&&!parent.canStartHub()&&round?.dealer!==me)return showToast('由房主选择游戏，房主暂离时可代选');
  const seats=ids.filter(present);
@@ -522,7 +522,7 @@ async function begin(id,mode=0,old=null,restart=false){
  if(round&&!round.done&&round.id!=='task'&&round.id!==id&&!confirm('开始新游戏将结束当前一轮，继续吗？'))return;if(!restart&&id==='task'&&task&&!task.done)return send('restore',{},task);
  openLock=true;
  try{
- let r={id,mode,uid:crypto.randomUUID(),dealer:me,seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
+ let r={id,mode,uid:crypto.randomUUID(),dealer:forcedDealer??me,seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
  if(games[id].group<4)r.cfg100=config100(id);
  if(games[id].group===5)cards97().start(r);
  if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
@@ -837,7 +837,7 @@ function render(){
  }
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
-   hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(r.id==='maida'&&lead?go('again','继续开')+button('maidaChange','换庄'):lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
    if(r.done)addLink101(hub.querySelector('.totals98'));return
  }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
@@ -943,6 +943,7 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
+ if(op==='maidaChange'&&r?.id==='maida'&&r.done&&me===r.dealer){return begin('maida',r.mode,null,true,nextSeat(r.seats,r.dealer))}
  if(op==='restart96'){
    if(confirm('将结束当前局，已提交的答案不会转交。按在线人数重新开局？'))return begin(r.id,r.mode,null,true);
    return

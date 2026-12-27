@@ -431,3 +431,7 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .diceCupReal105.shaking105{animation:realCupShake105 .72s cubic-bezier(.35,.05,.65,.95) infinite!important}
 .bank105 .betSide .go{min-height:34px!important;height:34px!important;padding:2px 2px!important;font-size:12px!important;line-height:1!important}.bank105 .betTriple .go{min-height:38px!important;height:38px!important;font-size:14px!important}
 @media(max-width:430px){.bank105 .betSide .go{min-height:32px!important;height:32px!important;font-size:12px!important}.bank105 .betTriple .go{min-height:36px!important;height:36px!important;font-size:13px!important}}
+
+/* 买大买小专用骰子区域，避免鱼虾蟹的绝对定位裁切骰面 */
+.maidaDice170{position:static!important;display:flex;align-items:center;justify-content:center;gap:10px;min-height:92px;margin:12px auto;padding:8px;overflow:visible!important}.maidaDice170 .dieReal105{position:static!important;width:64px!important;height:64px!important;flex:0 0 64px}.maidaDice170 .diceCupReal105{position:static!important;width:118px!important;height:78px!important;margin:0 auto}.maidaDice170 img{width:64px;height:64px;object-fit:contain;border-radius:10px}.bank105:has(.maidaDice170){overflow:visible;min-height:210px}
+@media(max-width:430px){.maidaDice170{min-height:84px;gap:6px}.maidaDice170 .dieReal105{width:56px!important;height:56px!important;flex-basis:56px}.maidaDice170 img{width:56px;height:56px}.maidaDice170 .diceCupReal105{width:108px!important;height:72px!important}}

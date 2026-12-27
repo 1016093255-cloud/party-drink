@@ -89,7 +89,11 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    if(!m||r.done||!r.seats.includes(i))return false;
    if(m.op==='surrender'){
     if((p.stage!=='arrange'&&p.stage!=='compare')||p.surrendered[i]||p.rows.some(x=>x.j===i))return false;
-    p.surrendered[i]=true;p.vault[i]=p.vault[i]||{mode:0,expose:0,f:recommend(p.hands[i],o),auto:true};p.vault[i].surrendered=true;
+   p.surrendered[i]=true;p.vault[i]=p.vault[i]||{mode:0,expose:0,f:recommend(p.hands[i],o),auto:true};p.vault[i].surrendered=true;
+   if(i!==p.bank){
+    p.rows.push({j:i,diff:-1,why:'投降，直接判负并按基础口数翻倍',mult:2,surrendered:true});
+    p.points[i]=-2;p.points[p.bank]=(p.points[p.bank]||0)+2;
+   }
    if(i===p.bank){r.done=true;p.stage='end';r.out='庄家投降，本局结束，请重新开局';p.rev++;return true}
    const active=p.order.filter(j=>!p.surrendered[j]);
    if(!active.length){r.done=true;p.stage='end';r.out='所有闲家都已投降，请重新开局';p.rev++;return true}
@@ -107,7 +111,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      const result=m.op==='pass'||g.mode===1?{diff:0,why:g.mode===2?'庄家走水':g.mode===1?'闲家走水':'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
      p.rows.push({j,...result,auto:!!m.auto,surrendered:!!p.surrendered[j]});
      p.points[j]=result.diff*result.mult;p.points[p.bank]-=p.points[j];
-     if(p.rows.length===p.order.filter(j=>!p.surrendered[j]).length){
+   if(p.rows.filter(x=>!x.surrendered).length===p.order.filter(j=>!p.surrendered[j]).length){
        r.done=true;p.stage='end';
        r.out=p.rows.map(({j,diff,why,mult})=>safe(j)+' · '+modes[p.vault[j].mode]+' · '+(diff?(diff>0?'闲赢':'庄赢')+' ×'+mult:'走过')+'\n'+why).join('\n')
      }
@@ -162,7 +166,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
    html+='<section class="felt97 fish98 '+(fresh&&!r.done?'deal97':'')+'"><div class="head97"><span>👑 '+nm(bank)+' 坐庄</span><b>'+(r.done?'比牌结束':p.stage==='arrange'?locked+'/'+seats.length+' 已锁牌':'第 '+(p.rows.length+1)+' / '+p.order.length+' 家')+'</b></div>';
    html+='<div class="seats97">'+[bank,...p.order].map(i=>{
      const v=vault[i],row=p.rows.find(x=>x.j===i);
-     const state=i===bank?'庄家':row?['闲输','走过','闲赢'][row.diff+1]:p.stage==='arrange'?'已锁定':modes[v.mode];
+     const state=i===bank?'庄家':p.surrendered[i]?'已投降':row?['闲输','走过','闲赢'][row.diff+1]:p.stage==='arrange'?'已锁定':modes[v.mode];
      return '<div class="seat97 '+(p.stage==='compare'&&i===j?'active97':'')+'"><b>'+(i===me?'我 · ':'')+nm(i)+'</b><small>'+(v?(v.auto?'代摆 · ':'')+state:'摆牌中')+'</small></div>'
    }).join('')+'</div>';
    if(r.done){

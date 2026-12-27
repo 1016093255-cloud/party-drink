@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v163';
-const ASSETS = ['./holdem111.js?v=163','./presence108.js?v=163','./bank110.js?v=163','./longmen104.js?v=163','./fish99.js?v=163','./poker97.js?v=163','./bear95.jpg','./room9.js?v=163','./hub.js?v=163','./hub.css?v=163','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=163','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v164';
+const ASSETS = ['./holdem111.js?v=164','./presence108.js?v=164','./bank110.js?v=164','./longmen104.js?v=164','./fish99.js?v=164','./poker97.js?v=164','./bear95.jpg','./room9.js?v=164','./hub.js?v=164','./hub.css?v=164','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=164','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

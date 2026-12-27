@@ -135,7 +135,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
  let uid='',selected=[],mode=0,expose=0,hidden=false,lastRev=-1;
  const btn=(op,text,css='opt')=>button('p97',text,op,css);
  const face=c=>c<52?suits[Math.floor(c/13)]+ranks[c%13]:c===52?'小王':'大王';
- const draw=(c,index=0)=>c==null||c<52?card(c,index):'<span class="pc97 joker98 '+(c===53?'red97':'')+'">'+face(c)+'</span>';
+ const draw=(c,index=0)=>c==null||c<52?card(c,index):'<span class="pc97 joker98 '+(c===53?'red97':'')+'"><img class="realCard97" src="./cards/'+(c===53?'joker-red':'joker-black')+'.webp" alt="'+face(c)+'"></span>';
  const chip=(i,html,on)=>'<button class="fcard '+(on?'marked':'')+'" data-do="p97" data-v="mark:'+i+'" aria-pressed="'+on+'">'+html+'</button>';
  function pairView(h,f){
    return '<div class="pair98">'+f.groups.map((g,j)=>'<div><span>'+(j?'尾牌':'头牌')+' · '+g.name+'</span><div class="row97">'+g.ix.map((v,l)=>draw(h[v],l)).join('')+'</div></div>').join('')+'</div>'+

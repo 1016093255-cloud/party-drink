@@ -127,7 +127,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const animate=dealt!==r.uid&&!r.p.rev;dealt=r.uid;
   const shortcuts='<div class="lmVoice110"><button class="lmVoiceButton" data-voice="toggle">🔊 语音 '+(voice?'开':'关')+'</button></div>'+arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
   const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
-  const lmCardButton=(c,cls)=>'<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="./cards/s'+(c<36?suit(c):((c-36)%4))+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.jpg" alt="'+face(c)+'"></button>';
+  const lmCardButton=(c,cls)=>'<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="./cards/s'+(c<36?suit(c):((c-36)%4))+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp" alt="'+face(c)+'"></button>';
   const rows=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.hands[i].length===1?'🚨 报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</span></div>').join('');
   return (r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'')+
    '<section class="felt97 lmTable"><div class="head97"><b>💣 当局 '+p.blasts+' 炸</b><span>底牌 '+p.bottom+' 张</span></div><div class="result">'+rows+'</div>'+
@@ -157,4 +157,5 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  }
  return {settings,start,step,table,click,options,remember:r=>{saved={extras:r.p.extras,sips:r.p.sips}}}
 };
+
 

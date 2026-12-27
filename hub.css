@@ -426,3 +426,8 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 /* 买大买小独立紧凑尺寸，覆盖通用大按钮 */
 .bank105 .betChoices .go{min-height:40px!important;height:40px!important;padding:4px 3px!important;font-size:14px!important;line-height:1.1!important;border-radius:10px!important}.bank105 .betTriple .go{height:42px!important;min-height:42px!important;font-size:15px!important}.bank105 .bankDice105 .dieReal105{width:72px!important;height:72px!important}.bank105 .bankDice105 .diceCupReal105{width:132px!important;height:88px!important}.bank105> .go,.bank105>.action97 .go{min-height:48px!important;height:48px!important;font-size:18px!important}
 @media(max-width:430px){.bank105 .betChoices .go{height:36px!important;min-height:36px!important;font-size:13px!important}.bank105 .betTriple .go{height:38px!important;min-height:38px!important}.bank105 .bankDice105 .dieReal105{width:62px!important;height:62px!important}.bank105 .bankDice105 .diceCupReal105{width:118px!important;height:80px!important}}
+
+/* 摇盅元素本身带状态类时也必须触发动画 */
+.diceCupReal105.shaking105{animation:realCupShake105 .72s cubic-bezier(.35,.05,.65,.95) infinite!important}
+.bank105 .betSide .go{min-height:34px!important;height:34px!important;padding:2px 2px!important;font-size:12px!important;line-height:1!important}.bank105 .betTriple .go{min-height:38px!important;height:38px!important;font-size:14px!important}
+@media(max-width:430px){.bank105 .betSide .go{min-height:32px!important;height:32px!important;font-size:12px!important}.bank105 .betTriple .go{min-height:36px!important;height:36px!important;font-size:13px!important}}

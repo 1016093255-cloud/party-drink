@@ -3,7 +3,7 @@
 window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})=>{
  const suits='♠♥♦♣',ranks='A 2 3 4 5 6 7 8 9 10 J Q K'.split(' ');
  const suit=c=>Math.floor(c/13),rank=c=>c%13,high=c=>rank(c)||13;
- const face=c=>suits[suit(c)]+ranks[rank(c)],label=a=>a.map(face).join(' ');
+ const face=c=>c>=52?(c===53?'大王':'小王'):suits[suit(c)]+ranks[rank(c)],label=a=>a.map(face).join(' ');
  const sum21=a=>{
    let sum=a.reduce((n,c)=>n+Math.min(10,rank(c)+1),0);
    return sum<=11&&a.some(c=>!rank(c))?sum+10:sum
@@ -246,9 +246,11 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
 
  let roundKey='',chosen=[],uncovered=false,lastRev=-1;
  function card(c,index=0){
-   const back=c==null;
-   const corner=back?'':ranks[rank(c)]+'<br>'+suits[suit(c)];
-   return '<span class="pc97 '+(back?'back97':suit(c)===1||suit(c)===2?'red97':'')+'" style="--delay:'+Math.min(index,8)*55+'ms" aria-label="'+(back?'暗牌':face(c))+'">'+(back?'♠':'<img class="realCard97" src="./cards/s'+suit(c)+'r'+rank(c)+'.webp" alt="'+face(c)+'">')+'</span>'
+  const back=c==null;
+  const joker=!back&&c>=52;
+  const red=!back&&(joker?c===53:suit(c)===1||suit(c)===2);
+  const src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+suit(c)+'r'+rank(c)+'.webp';
+  return '<span class="pc97 '+(back?'back97':red?'red97':'')+'" style="--delay:'+Math.min(index,8)*55+'ms" aria-label="'+(back?'暗牌':face(c))+'">'+(back?'♠':'<img class="realCard97" src="'+src+'" alt="'+face(c)+'">')+'</span>'
  }
  const row=a=>'<div class="row97">'+a.map(card).join('')+'</div>';
  function table(r){

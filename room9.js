@@ -1,5 +1,8 @@
 (()=>{
 const el=id=>document.getElementById(id);
+// Keep pending player actions outside the relay-only scope so iframe actions
+// can be queued safely while the table is still synchronizing.
+let queuedMove=null;
 if(table){
  let applying=false;
  const items='[data-score-delta],[data-nn-card],[data-rm-slice]'.split(',');
@@ -169,7 +172,7 @@ async function startRelay(owner){
   p.away=v;sync()
  }
  // Once the game starts, every seat keeps its own copy of the ordered game log.
- let clock=0,serial=0,queuedMove=null;
+ let clock=0,serial=0;
  const byId=new Map(),seenAt=[],counts=[],rows=[],pending=new Map();
  const compare=(a,b)=>a.tick-b.tick||a.seat-b.seat||a.serial-b.serial;
  function validMove(a){
@@ -406,7 +409,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=160#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=161#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{

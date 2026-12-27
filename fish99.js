@@ -166,7 +166,9 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      return '<div class="seat97 '+(p.stage==='compare'&&i===j?'active97':'')+'"><b>'+(i===me?'我 · ':'')+nm(i)+'</b><small>'+(v?(v.auto?'代摆 · ':'')+state:'摆牌中')+'</small></div>'
    }).join('')+'</div>';
    if(r.done){
-     let f=vault[bank].f;
+     const bankVault=vault[bank]||{};
+     let f=bankVault.f||evaluate(hands[bank]||[],0,o);
+     if(!f)f={kind:'single',value:0,score:0};
      html+='<div class="shown98 kind'+f.kind+'">庄家 · '+description(f)+pairView(hands[bank],f)+'</div></section>'+totals(r);
      return html+'<div class="box"><strong>逐家明细</strong>'+p.rows.map(x=>showdown(p,x)).join('')+'</div>'
    }

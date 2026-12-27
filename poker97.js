@@ -11,7 +11,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  let holdemTable;
  const holdem=()=>holdemTable??=window.makeHoldem110({me,nm,range,shuffle,send,button,help});
  let bankTable;
- const isBank=id=>id==='yuxiexie'||id==='sangong';
+ const isBank=id=>id==='yuxiexie'||id==='sangong'||id==='maida';
  const bank=()=>bankTable??=window.makeBank105({me,nm,range,shuffle,one,send,button,help});
  let longmenTable;
  const longmen=()=>longmenTable??=window.makeLongmen104({me,nm,shuffle,range,send,button,help,render});

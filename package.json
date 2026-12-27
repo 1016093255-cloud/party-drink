@@ -1,0 +1,19 @@
+{
+  "name": "party-drink",
+  "private": true,
+  "version": "158.0.0",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test:e2e": "playwright test",
+    "test:perf": "node scripts/lighthouse.mjs",
+    "assets:optimize": "node scripts/optimize-images.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "lighthouse": "^12.3.0",
+    "sharp": "^0.33.5",
+    "vite": "^6.0.0"
+  }
+}

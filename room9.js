@@ -169,7 +169,7 @@ async function startRelay(owner){
   p.away=v;sync()
  }
  // Once the game starts, every seat keeps its own copy of the ordered game log.
- let clock=0,serial=0;
+ let clock=0,serial=0,queuedMove=null;
  const byId=new Map(),seenAt=[],counts=[],rows=[],pending=new Map();
  const compare=(a,b)=>a.tick-b.tick||a.seat-b.seat||a.serial-b.serial;
  function validMove(a){
@@ -406,13 +406,14 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=159#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./index.html?v=160#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
  if(el('partyFrame')?.contentWindow!==w)return;
  engine=w;w.replayingTable=true;try{for(const a of seq)w.applyMove(a)}finally{w.replayingTable=false}
  ready=true;bar(roster[me].name+' · 已同步');
+ if(queuedMove){const next=queuedMove;queuedMove=null;window.playMove(next)}
 };
 function apply(a){seq.push(a);if(ready)engine.applyMove(a);bar(roster[a.seat].name+' · 已操作 '+seq.length)}
 function accept(a,seat){
@@ -423,7 +424,8 @@ function accept(a,seat){
 window.partyPresent=i=>i===me||(!!roster[i]?.on&&!roster[i].away);
 window.canStartHub=()=>host||!!(relayKey&&roster[0]?.away);
 window.playMove=a=>{
- if(!active||!ready)return bar('连接中断，请点房间重连');
+ if(!active){queuedMove=a;return bar('连接中断，正在排队重连')}
+ if(!ready){queuedMove=a;return bar('正在同步，操作已排队')}
  if(relayKey&&shared)return shared.move(a);
  if(host)accept(a,0);
  else if(a.group==='base'&&engine.hostOnly(a.idx))bar('请房主切换游戏或重置');
@@ -518,6 +520,7 @@ el('leave').onclick=()=>{
  setTimeout(()=>{attempt++;peer?.destroy();location.replace(location.href.split('#')[0]);location.reload()},180)
 };
 })();
+
 
 
 

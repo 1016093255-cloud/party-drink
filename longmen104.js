@@ -27,7 +27,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const wildText=play.cards.filter(wild).map(face).join('、');
    return '一炸'+base+(wildText?'带'+wildText:'')+'，'+play.blasts+'炸';
   }
-  return '单张'+rankText(Number(groups[0]?.[0]??0));
+  return '一个'+rankText(Number(groups[0]?.[0]??0));
  }
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  const bombLevel=(natural,wilds)=>natural===4?wilds+2:wilds-(3-natural);

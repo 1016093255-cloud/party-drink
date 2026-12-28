@@ -439,3 +439,12 @@ body:not(.hubMode) #bear95{width:30px;height:38px}
 .maidaOutcome176{text-align:center;margin:-2px auto 10px;padding:6px 22px;border-radius:999px;background:#ffd57a;color:#3a201e;font-size:24px;font-weight:900;box-shadow:0 3px 0 #a66b35}.maidaOutcome176.triple{background:#f58b9a;color:#43151e}
 
 .maidaShakeTable178{position:relative;min-height:210px;margin:12px 0;padding-top:30px;border:2px solid #d7a35a;border-radius:24px;background:radial-gradient(circle at 50% 20%,#71452e,#3c2118 70%);overflow:hidden;display:grid;justify-items:center;align-content:start}.maidaShakeTable178:before{content:'';position:absolute;inset:10px;border:1px solid #f1d69855;border-radius:16px}.maidaShakeTable178 .diceCupReal105{z-index:3}.maidaShakeTable178 .maidaDiceSlots178{display:flex;gap:12px;margin-top:-4px;z-index:2}.maidaDiceSlots178 span,.maidaDiceSlots178 img{width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:#553522aa;border:1px solid #b77d4d;color:#d4a36d;font-size:28px;object-fit:contain}.maidaShakeTable178.opened178 .diceCupReal105{transform:translateY(-58px);opacity:.15}.maidaShakeHint178{position:absolute;bottom:12px;color:#ffdda0;font-weight:800;font-size:13px}.maidaShakeTable178 .diceCupReal105.shaking105{animation:realCupShake105 .72s cubic-bezier(.35,.05,.65,.95) infinite!important}
+#hub .actionDock.dealerActions{display:grid;grid-template-columns:1.2fr 1fr .8fr 1.2fr;gap:5px}
+#hub .dealerActions small{grid-column:1/-1;text-align:center;color:#ffda87;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hub .dealerActions button{min-width:0;padding:9px 1px;font-size:clamp(12px,3.6vw,16px);white-space:nowrap}
+#hub .dealerActions button:disabled{opacity:.5}
+dialog.dealerPicker{background:#251e38;color:#ffdf95;border:1px solid #d4ac68;border-radius:18px;width:min(84vw,320px);max-height:70vh;text-align:center;padding:18px}
+.dealerPicker::backdrop{background:#090715aa}
+.dealerPicker button{display:block;width:100%;margin-top:10px;padding:12px;background:#403553;color:white;border:1px solid #79668c;border-radius:12px;overflow-wrap:anywhere}
+#hub .maidaShakeTable178{display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:row}
+#hub .maidaShakeTable178>img.dieReal105{position:static;width:min(18vw,62px);height:auto}

@@ -671,7 +671,7 @@ function receive({value,seat:i}){
    if(text)showChatLine(safe(i),text);
    return
  }
- if(t==='new'&&games[x.id]&&(x.dealer===i||(x.id==='maida'&&r?.id==='maida'&&r.done&&i===r.p?.bank))){
+ if(t==='new'&&games[x.id]&&(x.dealer===i||(x.id==='maida'&&r?.id==='maida'&&uid===r.uid&&r.done&&i===r.p?.bank&&r.seats.includes(x.dealer)&&x.seats.includes(x.dealer)&&x.p?.bank===x.dealer))){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
@@ -837,7 +837,21 @@ function render(){
  }
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
-   hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(r.id==='maida'&&me===r.p.bank?go('again','继续开')+button('maidaChange','换庄'):lead?go('again','再来一局'):help('等待庄家开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   let actions='';
+   if(r.done){
+    if(id==='maida'){
+     actions=me===r.p.bank?
+      '<button class="opt" data-do="maidaStart" disabled>新庄开局</button>'+go('again','继续开')+button('maidaChange','换庄'):
+      help('等待庄家开启下一局');
+    }else actions=(me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待庄家开启下一局'));
+    actions+=button('home','回到大厅')
+   }
+   hub.innerHTML=h+cards97().table(r)+(r.done?dock(actions):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   if(id==='maida'&&r.done&&me===r.p.bank){
+    const bar=hub.querySelector('.actionDock');
+    bar.classList.add('dealerActions');
+    bar.insertAdjacentHTML('afterbegin','<small role="status">先点换庄选择新庄家</small>');
+   }
    if(r.done)addLink101(hub.querySelector('.totals98'));return
  }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
@@ -943,7 +957,34 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
- if(op==='maidaChange'&&r?.id==='maida'&&r.done&&lead){return begin('maida',r.mode,r,true,nextSeat(r.seats,r.p?.bank??r.dealer))}
+ if(r?.id==='maida'&&['maidaChange','maidaStart','again'].includes(op)){
+  if(!r.done||me!==r.p.bank)return;
+  if(op==='again')return begin('maida',r.mode,r,true,me);
+  const eligible=j=>j!==me&&r.seats.includes(j)&&present(j);
+  if(op==='maidaStart'){
+   const target=Number(b.dataset.seat);
+   if(!eligible(target))return showToast('该玩家已离线，请重新换庄');
+   return begin('maida',r.mode,r,true,target)
+  }
+  const choices=r.seats.filter(eligible);
+  if(!choices.length)return showToast('暂无在线闲家可换庄');
+  const picker=document.createElement('dialog');
+  picker.className='dealerPicker';
+  picker.innerHTML='<strong>选择新庄家</strong>'+choices.map(j=>'<button value="'+j+'">'+nm(j)+'</button>').join('')+'<button>取消</button>';
+  document.body.append(picker);
+  picker.onclose=()=>picker.remove();
+  picker.onclick=e=>{
+   const item=e.target.closest('button');
+   if(!item)return;
+   picker.close();
+   if(!item.value||round!==r||!b.isConnected)return;
+   const j=Number(item.value),bar=b.closest('.actionDock'),start=bar.querySelector('[data-do="maidaStart"]');
+   start.dataset.seat=item.value;
+   start.disabled=false;
+   bar.querySelector('small').textContent='已选 '+safe(j)+' · 点新庄开局确认';
+  };
+  picker.showModal();return
+ }
  if(op==='restart96'){
    if(confirm('将结束当前局，已提交的答案不会转交。按在线人数重新开局？'))return begin(r.id,r.mode,null,true);
    return
@@ -967,7 +1008,7 @@ hub.onclick=async e=>{
  if(op==='act'){if(r.id!=='bombpass'||Date.now()<r.until)send('act',k);return}
  if(op==='air')return send('act',k+1);
  if(op==='settle')return await settle();
- if(op==='next'||op==='again')return await begin(r.id,r.mode,(op==='next'||r.id==='lies'||r.id==='maida')?r:null,false,r.id==='maida'&&op==='again'?r.p?.bank:null);
+ if(op==='next'||op==='again')return await begin(r.id,r.mode,op==='next'||r.id==='lies'?r:null);
  if(op==='claim'||op==='refuse')return send(op);
  if(op==='accuse')return send(op,k);
  if(op==='order')return send(op,{num:Number($('num9').value),c:k});

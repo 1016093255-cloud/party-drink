@@ -23,7 +23,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  }
  function start(r){
   const {id,seats}=r,previous=lastBank[id];
-  if(id==='maida'){const bank=previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0];r.p={bank,rev:0,bets:{},dice:[],shaken:false,opened:false,base:1};r.turn=bank;return}
+  if(id==='maida'){const bank=Number.isInteger(r.dealer)?r.dealer:(previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0]);r.p={bank,rev:0,bets:{},dice:[],shaken:false,opened:false,base:1};r.turn=bank;return}
   const bank=previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0];
   const p=r.p={bank,rev:0,picks:{},hands:{},dice:[],base:Number(document.getElementById('sgBase')?.value??saved[id]??1),shaken:false,opened:false,revealIndex:0};
   r.turn=bank;
@@ -60,7 +60,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
    if(m.op==='bet'&&i!==p.bank&&!p.bets[i]&&['big','small','triple'].includes(m.k?.choice)&&Number.isInteger(m.k?.mult)&&m.k.mult>=1&&m.k.mult<=5){p.bets[i]=m.k;p.rev++;return true}
    const all=r.seats.every(j=>j===p.bank||p.bets[j]);
    if(m.op==='shake'&&i===p.bank&&!p.shaken){p.shaken=true;p.rev++;return true}
-   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.dice=(Array.isArray(m.dice)&&m.dice.length===3?m.dice:range(3).map(()=>one(range(6))+1)).map(Number);p.opened=true;const sum=p.dice.reduce((a,b)=>a+b,0),triple=p.dice.every(x=>x===p.dice[0]),big=!triple&&sum>=11;const totals=Object.fromEntries(r.seats.map(j=>[j,0]));p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{const b=p.bets[j],win=triple?b.choice==='triple':b.choice===(big?'big':'small'),amount=triple&&b.choice==='triple'?5:b.mult;totals[win?p.bank:j]+=amount;return {j,win,amount}});p.drinks=r.seats.map(j=>({i:j,sips:totals[j]}));p.triple=triple;p.sum=sum;r.done=true;p.rev++;lastBank[r.id]=p.bank;return true}
+   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened&&Array.isArray(m.dice)&&m.dice.length===3&&m.dice.every(x=>Number.isInteger(Number(x))&&Number(x)>=1&&Number(x)<=6)){p.dice=m.dice.map(Number);p.opened=true;const sum=p.dice.reduce((a,b)=>a+b,0),triple=p.dice.every(x=>x===p.dice[0]),big=!triple&&sum>=11;const totals=Object.fromEntries(r.seats.map(j=>[j,0]));p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{const b=p.bets[j],win=triple?b.choice==='triple':b.choice===(big?'big':'small'),amount=triple&&b.choice==='triple'?5:b.mult;totals[win?p.bank:j]+=amount;return {j,win,amount}});p.drinks=r.seats.map(j=>({i:j,sips:totals[j]}));p.triple=triple;p.sum=sum;r.done=true;p.rev++;lastBank[r.id]=p.bank;return true}
    return false
   }
   const fish=r.id==='yuxiexie';

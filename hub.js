@@ -967,7 +967,7 @@ hub.onclick=async e=>{
  if(op==='act'){if(r.id!=='bombpass'||Date.now()<r.until)send('act',k);return}
  if(op==='air')return send('act',k+1);
  if(op==='settle')return await settle();
- if(op==='next'||op==='again')return await begin(r.id,r.mode,op==='next'||r.id==='lies'?r:null);
+ if(op==='next'||op==='again')return await begin(r.id,r.mode,(op==='next'||r.id==='lies'||r.id==='maida')?r:null,false,r.id==='maida'&&op==='again'?r.dealer:null);
  if(op==='claim'||op==='refuse')return send(op);
  if(op==='accuse')return send(op,k);
  if(op==='order')return send(op,{num:Number($('num9').value),c:k});

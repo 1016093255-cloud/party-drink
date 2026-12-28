@@ -943,7 +943,7 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
- if(op==='maidaChange'&&r?.id==='maida'&&r.done&&me===r.p?.bank){return begin('maida',r.mode,r,true,false,nextSeat(r.seats,r.p.bank))}
+ if(op==='maidaChange'&&r?.id==='maida'&&r.done&&me===r.p?.bank){return begin('maida',r.mode,r,true,nextSeat(r.seats,r.p.bank))}
  if(op==='restart96'){
    if(confirm('将结束当前局，已提交的答案不会转交。按在线人数重新开局？'))return begin(r.id,r.mode,null,true);
    return

@@ -128,7 +128,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    let {seats,id}=r;if(id==='shuiyu')return fish().start(r);if(id==='longmen')return longmen().start(r);if(isBank(id))return bank().start(r);if(id==='holdem')return holdem().start(r);
    let deck=shuffle(range(id==='twentyone'?104:52).map(c=>c%52));
    const opts=dealRules(id);
-   const p=r.p={opts,folds:[],faults:{},peak:[],deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
+   const p=r.p={opts,folds:[],faults:{},peak:[],deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:Number.isInteger(r.dealer)?r.dealer:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
    const count={twentyone:2,golden:3,bluff:opts.count,indian:1,pyramid:opts.count}[id]||0;
    for(let i of seats){p.hands[i]=deck.splice(0,count);p.points[i]=id==='golden'?1:0}
    if(id==='chain'){

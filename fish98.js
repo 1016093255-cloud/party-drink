@@ -28,7 +28,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
  function start(r){
    const opts={...saved},a=r.seats;
    if(me===0)for(const el of document.querySelectorAll('[data-f98]'))opts[el.dataset.f98]=Number(el.value);
-   let bank=opts.bankMode===0?r.turn:opts.bankMode===2||previous==null?a[0]:a.find(j=>j>previous)??a[0];
+   let bank=Number.isInteger(r.dealer)?r.dealer:(opts.bankMode===0?r.turn:opts.bankMode===2||previous==null?a[0]:a.find(j=>j>previous)??a[0]);
    const k=a.indexOf(bank),order=a.slice(k+1).concat(a.slice(0,k));
    const deck=shuffle(range(opts.wild?54:52));
    let p=r.p={opts,bank,order,hands:{},vault:{},rev:0,rows:[],points:{},surrendered:{},stage:'arrange'};

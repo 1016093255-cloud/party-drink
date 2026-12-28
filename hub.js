@@ -838,8 +838,9 @@ function render(){
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
    let actions='';
+   const dealerGame=['maida','yuxiexie','sangong','shuiyu','golden','twentyone'].includes(id);
    if(r.done){
-    if(id==='maida'){
+    if(dealerGame){
      actions=me===r.p.bank?
       '<button class="opt" data-do="maidaStart" disabled>新庄开局</button>'+go('again','继续开')+button('maidaChange','换庄'):
       help('等待庄家开启下一局');
@@ -847,7 +848,7 @@ function render(){
     actions+=button('home','回到大厅')
    }
    hub.innerHTML=h+cards97().table(r)+(r.done?dock(actions):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
-   if(id==='maida'&&r.done&&me===r.p.bank){
+   if(dealerGame&&r.done&&me===r.p.bank){
     const bar=hub.querySelector('.actionDock');
     bar.classList.add('dealerActions');
     bar.insertAdjacentHTML('afterbegin','<small role="status">先点换庄选择新庄家</small>');
@@ -957,14 +958,14 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
- if(r?.id==='maida'&&['maidaChange','maidaStart','again'].includes(op)){
+ if(r?.p&&['maida','yuxiexie','sangong','shuiyu','golden','twentyone'].includes(r.id)&&['maidaChange','maidaStart','again'].includes(op)){
   if(!r.done||me!==r.p.bank)return;
-  if(op==='again')return begin('maida',r.mode,r,true,me);
+  if(op==='again')return begin(r.id,r.mode,r,true,me);
   const eligible=j=>j!==me&&r.seats.includes(j)&&present(j);
   if(op==='maidaStart'){
    const target=Number(b.dataset.seat);
    if(!eligible(target))return showToast('该玩家已离线，请重新换庄');
-   return begin('maida',r.mode,r,true,target)
+   return begin(r.id,r.mode,r,true,target)
   }
   const choices=r.seats.filter(eligible);
   if(!choices.length)return showToast('暂无在线闲家可换庄');

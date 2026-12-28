@@ -9,13 +9,14 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
  function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
+ const bombLevel=(natural,wilds)=>natural===4?wilds+2:wilds-(3-natural);
  function bombs(hand,single){
   const groups=counts(hand),j=hand.filter(wild),maxNatural=Math.max(...groups),target=maxNatural>=4?4:maxNatural>=3?3:maxNatural>=2?2:1;
   return groups.flatMap((n,r)=>{
    if(n!==target)return [];
    if(!n||n<4&&(n+j.length<4||n===1&&!single))return [];
    const cards=hand.filter(c=>wild(c)||rank(c)===r);
-   return [{cards,kind:7,score:16*(cards.length-3+Number(n===4))+r,blasts:cards.length-3+Number(n===4),natural:n===4}]
+   return [{cards,kind:7,score:16*bombLevel(n,j.length)+r,blasts:bombLevel(n,j.length),natural:n===4&&j.length===0,naturalRank:r}]
   })
  }
  function ordinary(cards){
@@ -41,11 +42,9 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const next=r.seats[(r.seats.indexOf(r.turn)+1)%r.seats.length];
   
   const normal=[],reserved=[];
-  const keep=(cards)=>!all.some(b=>b.cards.some(c=>!wild(c)&&cards.includes(c)))&&
-   !all.some(b=>b.cards.some(c=>wild(c)&&cards.includes(c)))&&
+  const keep=(cards)=>!all.length||!cards.some(wild)&&
    !cards.some(c=>!wild(c)&&counts(hand)[rank(c)]>=4&&cards.filter(x=>!wild(x)&&rank(x)===rank(c)).length<4)&&
-   (!all.length||all.some(b=>b.cards.every(c=>!cards.includes(c)))&&
-    (pure.length>1||!cards.some(wild)));
+   (!all.length||pure.length>1||!cards.some(wild));
   const highest=Math.max(...hand.filter(c=>!wild(c)&&keep([c])).map(c=>rank(c)*4+suit(c)));
   let could=false;
   function scan(cards,start,size){
@@ -64,12 +63,12 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    if(!p.rev&&!b.cards.includes(1))continue;
    if(beats(b,last))reserved.push(b);
    if(b.natural&&pure.length>1){
-    const a={...b,cards:b.cards.filter(c=>!wild(c)),score:32+b.score%16,blasts:2};
+    const a={...b,cards:b.cards.filter(c=>!wild(c)),score:32+b.score%16,blasts:2,naturalRank:b.naturalRank};
     if(a.cards.length<b.cards.length&&beats(a,last)&& (p.rev||a.cards.includes(1)))reserved.push(a)
    }
   }
-  const forcePure=last?.kind===7&&last.blasts===1&&pure.length>0;
-  const value={plays:forcePure?reserved.filter(b=>b.natural):normal.concat(reserved),pass:!!last&&!forcePure&&(!could||!normal.length&&!reserved.length)};
+  const forceHigherPure=last?.kind===7&&last.blasts===2&&reserved.some(b=>b.naturalRank>last.naturalRank);
+  const value={plays:normal.concat(reserved),pass:!!last&&!normal.length&&!forceHigherPure};
   memo={p,rev:p.rev,value};return value
  }
  function settings(online){

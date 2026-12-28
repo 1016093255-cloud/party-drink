@@ -9,12 +9,22 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
  function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
+ function combinations(cards,n,start=0,prefix=[]){
+  if(n===0)return [prefix];
+  const out=[];
+  for(let i=start;i<=cards.length-n;i++)out.push(...combinations(cards,n-1,i+1,prefix.concat(cards[i])));
+  return out
+ }
  function bombs(hand,single){
   const groups=counts(hand),j=hand.filter(wild);
   return groups.flatMap((n,r)=>{
    if(!n||n<4&&(n+j.length<4||n===1&&!single))return [];
-   const cards=hand.filter(c=>wild(c)||rank(c)===r);
-   return [{cards,kind:7,score:16*(cards.length-3+Number(n===4))+r,blasts:cards.length-3+Number(n===4),natural:n===4}]
+   const naturalCards=hand.filter(c=>!wild(c)&&rank(c)===r);
+   const need=Math.max(0,4-n);
+   return combinations(j,need).map(extra=>{
+    const cards=naturalCards.concat(extra);
+    return {cards,kind:7,score:16*(cards.length-3+Number(n===4))+r,blasts:cards.length-3+Number(n===4),natural:n===4}
+   })
   })
  }
  function ordinary(cards){

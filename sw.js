@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v190';
-const ASSETS = ['./holdem111.js?v=190','./presence108.js?v=190','./bank110.js?v=190','./longmen104.js?v=190','./fish99.js?v=190','./poker97.js?v=190','./bear95.jpg','./room9.js?v=190','./hub.js?v=190','./hub.css?v=190','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=190','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg','./dice/die1.webp','./dice/die2.webp','./dice/die3.webp','./dice/die4.webp','./dice/die5.webp','./dice/die6.webp', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v191';
+const ASSETS = ['./holdem111.js?v=191','./presence108.js?v=191','./bank110.js?v=191','./longmen104.js?v=191','./fish99.js?v=191','./poker97.js?v=191','./bear95.jpg','./room9.js?v=191','./hub.js?v=191','./hub.css?v=191','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=191','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg','./dice/die1.webp','./dice/die2.webp','./dice/die3.webp','./dice/die4.webp','./dice/die5.webp','./dice/die6.webp', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

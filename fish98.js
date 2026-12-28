@@ -104,7 +104,7 @@ window.makeFish98=({me,safe,nm,esc,range,shuffle,send,button,help,present,render
      const j=focus(p),g=p.vault[j],b=p.vault[p.bank];
      if(j==null){r.done=true;p.stage='end';return true}
      if(i!==p.bank||m.rev!==p.rev||m.against!==j||!['fight','pass'].includes(m.op)||g.mode>1&&m.op==='pass')return false;
-     const result=m.op==='pass'||g.mode===1?{diff:0,why:g.mode===2?'庄家走水':g.mode===1?'闲家走水':'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
+     const result=m.op==='pass'?{diff:0,why:'庄家走过',mult:0}:compare(g.f,b.f,o,g.mode);
      p.rows.push({j,...result,auto:!!m.auto,surrendered:!!p.surrendered[j]});
      p.points[j]=result.diff*result.mult;p.points[p.bank]-=p.points[j];
      if(p.rows.length===p.order.filter(j=>!p.surrendered[j]).length){

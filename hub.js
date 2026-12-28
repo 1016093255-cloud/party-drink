@@ -671,7 +671,7 @@ function receive({value,seat:i}){
    if(text)showChatLine(safe(i),text);
    return
  }
- if(t==='new'&&games[x.id]&&x.dealer===i){
+ if(t==='new'&&games[x.id]&&(x.dealer===i||(x.id==='maida'&&r?.id==='maida'&&r.done&&i===r.p?.bank))){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{

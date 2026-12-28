@@ -21,7 +21,12 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   if(play.kind===2)return '三条'+rankText(Number(groups[0]?.[0]??0));
   if(play.kind===5)return '葫芦'+rankText(Number(groups[0]?.[0]??0))+'-'+rankText(Number(groups[1]?.[0]??groups[0]?.[0]??0));
   if(play.kind===3||play.kind===4||play.kind===6)return (play.kind===3?'顺子':play.kind===4?'同花':'同花顺')+rangeText(rs);
-  if(play.kind===7)return (play.natural?'纯炸':'炸')+rankText(play.naturalRank??groups[0]?.[0]??0)+'，'+play.blasts+'炸';
+  if(play.kind===7){
+   const base=rankText(play.naturalRank??groups[0]?.[0]??0);
+   if(play.natural)return '纯炸'+base;
+   const wildText=play.cards.filter(wild).map(face).join('、');
+   return '一炸'+base+(wildText?'带'+wildText:'')+'，'+play.blasts+'炸';
+  }
   return '单张'+rankText(Number(groups[0]?.[0]??0));
  }
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);

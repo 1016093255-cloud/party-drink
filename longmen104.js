@@ -8,6 +8,22 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
  let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
  function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
+ const rankText=r=>r===9?'A':String(r+1);
+ const rangeText=rs=>{
+  const unique=[...new Set(rs)].sort((a,b)=>a-b);
+  if(unique.length===5&&unique.join(',')==='1,2,3,4,9')return '1-5';
+  return (unique.length?rankText(unique[0]):'')+'-'+(unique.length?rankText(unique[unique.length-1]):'');
+ };
+ function playText(play){
+  const plain=play.cards.filter(c=>!wild(c)),rs=plain.map(rank).sort((a,b)=>a-b),countsByRank=rs.reduce((m,r)=>(m[r]=(m[r]||0)+1,m),{});
+  const groups=Object.entries(countsByRank).sort((a,b)=>b[1]-a[1]||Number(b[0])-Number(a[0]));
+  if(play.kind===1)return '一对'+rankText(Number(groups[0]?.[0]??0));
+  if(play.kind===2)return '三条'+rankText(Number(groups[0]?.[0]??0));
+  if(play.kind===5)return '葫芦'+rankText(Number(groups[0]?.[0]??0))+'-'+rankText(Number(groups[1]?.[0]??groups[0]?.[0]??0));
+  if(play.kind===3||play.kind===4||play.kind===6)return (play.kind===3?'顺子':play.kind===4?'同花':'同花顺')+rangeText(rs);
+  if(play.kind===7)return (play.natural?'纯炸':'炸')+rankText(play.naturalRank??groups[0]?.[0]??0)+'，'+play.blasts+'炸';
+  return '单张'+rankText(Number(groups[0]?.[0]??0));
+ }
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  const bombLevel=(natural,wilds)=>natural===4?wilds+2:wilds-(3-natural);
  function bombs(hand,single){
@@ -42,7 +58,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const next=r.seats[(r.seats.indexOf(r.turn)+1)%r.seats.length];
   
   const normal=[],reserved=[];
-  const keep=(cards)=>!all.length||!cards.some(wild)&&
+  const bombRanks=new Set(all.map(b=>b.naturalRank));
+  const keep=(cards)=>!all.length||(!cards.some(wild)&&(all.length>1||!cards.some(c=>!wild(c)&&bombRanks.has(rank(c)))))&&
    !cards.some(c=>!wild(c)&&counts(hand)[rank(c)]>=4&&cards.filter(x=>!wild(x)&&rank(x)===rank(c)).length<4)&&
    (!all.length||pure.length>1||!cards.some(wild));
   const highest=Math.max(...hand.filter(c=>!wild(c)&&keep([c])).map(c=>rank(c)*4+suit(c)));
@@ -102,7 +119,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const play=plays.find(a=>a.cards.length===m.k.length&&a.cards.every(c=>m.k.includes(c)));
    if(!play)return false;
    p.last=play;p.leader=i;p.passes=0;
-   speak(nm(i)+' 出了 '+labels[play.kind]+(play.blasts?'，'+play.blasts+'炸':''));
+   speak(nm(i)+' 出了 '+playText(play));
    if(play.blasts){p.blasts+=play.blasts;p.by[i]+=play.blasts}
    p.hands[i]=p.hands[i].filter(c=>!play.cards.includes(c));
    if(p.hands[i].length===1)speak(nm(i)+' 报单');

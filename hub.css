@@ -448,3 +448,13 @@ dialog.dealerPicker{background:#251e38;color:#ffdf95;border:1px solid #d4ac68;bo
 .dealerPicker button{display:block;width:100%;margin-top:10px;padding:12px;background:#403553;color:white;border:1px solid #79668c;border-radius:12px;overflow-wrap:anywhere}
 #hub .maidaShakeTable178{display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:row}
 #hub .maidaShakeTable178>img.dieReal105{position:static;width:min(18vw,62px);height:auto}
+
+/* Shared dealing motion. The first render deals from the table centre, then later state updates stay still. */
+#hub .felt97.deal97 .bankCards{position:relative;z-index:1}
+#hub .felt97.deal97 .bankCard{animation:dealFromCenter192 .52s cubic-bezier(.18,.9,.25,1) both}
+#hub .felt97.deal97 .bankCards .bankCard:nth-child(2){animation-delay:90ms}
+#hub .felt97.deal97 .bankCards .bankCard:nth-child(3){animation-delay:180ms}
+#hub .felt97.deal97 .bankCards .bankCard:nth-child(4){animation-delay:270ms}
+#hub .felt97.deal97 .bankCards .bankCard:nth-child(5){animation-delay:360ms}
+@keyframes dealFromCenter192{from{opacity:0;transform:translate3d(0,-120px,0) rotateY(78deg) rotate(8deg) scale(.58);filter:brightness(1.3)}65%{opacity:1;transform:translate3d(0,6px,0) rotateY(-8deg) rotate(-2deg) scale(1.04)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#hub .felt97.deal97 .bankCard{animation:none!important}}

@@ -837,7 +837,7 @@ function render(){
  }
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
-   hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(r.id==='maida'&&lead?go('again','继续开')+button('maidaChange','换庄'):lead?go('again','再来一局'):help('等待发起人开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   hub.innerHTML=h+cards97().table(r)+(r.done?dock((me===0?button('fishRules','改桌规'):'')+(r.id==='maida'&&me===r.p.bank?go('again','继续开')+button('maidaChange','换庄'):lead?go('again','再来一局'):help('等待庄家开启下一局'))+button('home','回到大厅')):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
    if(r.done)addLink101(hub.querySelector('.totals98'));return
  }
  if(rules[id]&&!r.done)h+=loveStage(id,r);
@@ -943,7 +943,7 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
- if(op==='maidaChange'&&r?.id==='maida'&&r.done&&me===r.dealer){return begin('maida',r.mode,null,true,nextSeat(r.seats,r.dealer))}
+ if(op==='maidaChange'&&r?.id==='maida'&&r.done&&me===r.p?.bank){return begin('maida',r.mode,r,true,false,nextSeat(r.seats,r.p.bank))}
  if(op==='restart96'){
    if(confirm('将结束当前局，已提交的答案不会转交。按在线人数重新开局？'))return begin(r.id,r.mode,null,true);
    return

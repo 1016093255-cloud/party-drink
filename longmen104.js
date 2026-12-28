@@ -124,7 +124,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const suggestion=arranged[0]?.cards||[];
   if(displayed!==key){displayed=key;chosen=[...suggestion]}
   const ordered=suggestion.concat(hand.filter(c=>!suggestion.includes(c)).sort((a,b)=>Number(wild(a))-Number(wild(b))||rank(a)-rank(b)||a-b));
-  const animate=dealt!==r.uid&&!r.p.rev;dealt=r.uid;
+  // Deal the opening hand once for each room. Later plays must leave the remaining hand still.
+  const animate=dealt!==r.uid&&!r.done;dealt=r.uid;
   const shortcuts='<div class="lmVoice110"><button class="lmVoiceButton" data-voice="toggle">🔊 语音 '+(voice?'开':'关')+'</button></div>'+arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
   const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
   const lmCardButton=(c,cls)=>{const joker=c>=52,src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+(c<36?suit(c):((c-36)%4))+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp';return '<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="'+src+'" alt="'+face(c)+'"></button>'};

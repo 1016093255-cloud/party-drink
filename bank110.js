@@ -23,7 +23,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  }
  function start(r){
   const {id,seats}=r,previous=lastBank[id];
-  if(id==='maida'){const bank=Number.isInteger(r.dealer)?r.dealer:(previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0]);r.p={bank,rev:0,bets:{},dice:[],shaken:false,opened:false,base:1};r.turn=bank;return}
+  if(id==='maida'){const bank=Number.isInteger(r.dealer)?r.dealer:(Number.isInteger(r.p?.bank)?r.p.bank:(previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0]));r.p={bank,rev:0,bets:{},dice:[],shaken:false,opened:false,base:1};r.turn=bank;return}
   const bank=previous==null?(seats.includes(0)?0:seats[0]):seats.find(i=>i>previous)??seats[0];
   const p=r.p={bank,rev:0,picks:{},hands:{},dice:[],base:Number(document.getElementById('sgBase')?.value??saved[id]??1),shaken:false,opened:false,revealIndex:0};
   r.turn=bank;

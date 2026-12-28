@@ -522,7 +522,7 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(round&&!round.done&&round.id!=='task'&&round.id!==id&&!confirm('开始新游戏将结束当前一轮，继续吗？'))return;if(!restart&&id==='task'&&task&&!task.done)return send('restore',{},task);
  openLock=true;
  try{
- let r={id,mode,uid:crypto.randomUUID(),dealer:forcedDealer??me,seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
+ let r={id,mode,uid:crypto.randomUUID(),dealer:id==='maida'?(forcedDealer??old?.p?.bank??old?.dealer??me):(forcedDealer??me),seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
  if(games[id].group<4)r.cfg100=config100(id);
  if(games[id].group===5)cards97().start(r);
  if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
@@ -967,7 +967,7 @@ hub.onclick=async e=>{
  if(op==='act'){if(r.id!=='bombpass'||Date.now()<r.until)send('act',k);return}
  if(op==='air')return send('act',k+1);
  if(op==='settle')return await settle();
- if(op==='next'||op==='again')return await begin(r.id,r.mode,(op==='next'||r.id==='lies'||r.id==='maida')?r:null,false,r.id==='maida'&&op==='again'?r.dealer:null);
+ if(op==='next'||op==='again')return await begin(r.id,r.mode,(op==='next'||r.id==='lies'||r.id==='maida')?r:null,false,r.id==='maida'&&op==='again'?r.p?.bank:null);
  if(op==='claim'||op==='refuse')return send(op);
  if(op==='accuse')return send(op,k);
  if(op==='order')return send(op,{num:Number($('num9').value),c:k});

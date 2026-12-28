@@ -1,6 +1,7 @@
 // The room replays validated moves against the same deal.
 window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
- const suits='♦♣♥♠', ranks='A23456789';
+ // The game ids keep ♦♣♥♠ so ♦2 remains id 1. Card assets use ♠♥♦♣ order.
+ const suits='♦♣♥♠', assetSuit=[2,3,1,0], ranks='A23456789';
  const wild=c=>c>=36, rank=c=>c%9||9, suit=c=>Math.floor(c/9);
  const face=c=>c<36?suits[suit(c)]+ranks[c%9]:c<52?suits[(c-36)%4]+['10','J','Q','K'][Math.floor((c-36)/4)]:c===52?'小王':'大王';
  const straights=[[9,1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[3,4,5,6,7],[4,5,6,7,8]];
@@ -128,7 +129,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const animate=dealt!==r.uid&&!r.done;dealt=r.uid;
   const shortcuts='<div class="lmVoice110"><button class="lmVoiceButton" data-voice="toggle">🔊 语音 '+(voice?'开':'关')+'</button></div>'+arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
   const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
-  const lmCardButton=(c,cls)=>{const joker=c>=52,src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+(c<36?suit(c):((c-36)%4))+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp';return '<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="'+src+'" alt="'+face(c)+'"></button>'};
+  const lmCardButton=(c,cls)=>{const joker=c>=52,logicalSuit=c<36?suit(c):(c-36)%4,src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+assetSuit[logicalSuit]+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp';return '<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="'+src+'" alt="'+face(c)+'"></button>'};
   const rows=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.hands[i].length===1?'🚨 报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</span></div>').join('');
   return (r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'')+
    '<section class="felt97 lmTable"><div class="head97"><b>💣 当局 '+p.blasts+' 炸</b><span>底牌 '+p.bottom+' 张</span></div><div class="result">'+rows+'</div>'+

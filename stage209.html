@@ -133,7 +133,9 @@
   </style>
 <link rel="stylesheet" href="hub.css?v=208">
 <script>
- if(new URLSearchParams(location.search).get('v')==='210'){
+ const lmPreviewVersion=new URLSearchParams(location.search).get('v');
+ if(lmPreviewVersion==='211')document.write('<link rel="stylesheet" href="stage211/motion.css">');
+ if(['210','211'].includes(lmPreviewVersion)){
   document.write('<link rel="preload" href="stage210/back.svg" as="image"><link rel="stylesheet" href="stage210/table.css">');
  }
 </script></head>
@@ -2494,5 +2496,5 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="stage209/room.js?v=210"></script><script src="fish99.js?v=208"></script><script src="stage209/longmen.js?v=209"></script><script src="bank110.js?v=208"></script><script src="holdem111.js?v=208"></script><script src="poker97.js?v=208"></script><script src="presence108.js?v=208"></script><script src="hub.js?v=208"></script></body>
+<script src="stage209/room.js?v=211"></script><script src="fish99.js?v=208"></script><script>document.write('<script src="'+(lmPreviewVersion==='211'?'stage211/longmen.js':'stage209/longmen.js?v=209')+'"><\/script>')</script><script src="bank110.js?v=208"></script><script src="holdem111.js?v=208"></script><script src="poker97.js?v=208"></script><script src="presence108.js?v=208"></script><script src="hub.js?v=208"></script></body>
 </html>

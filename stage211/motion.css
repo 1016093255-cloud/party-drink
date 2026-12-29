@@ -1,0 +1,18 @@
+#hub .lmBoard:not(.still) .lmHand .lmFace{
+ transition:transform .19s cubic-bezier(.18,.86,.31,1.34),box-shadow .14s ease-out
+}
+#hub .lmBoard:not(.still) .lmHand .lmFace[aria-pressed=true]{
+ box-shadow:-2px 2px 1px #9f6523,0 0 9px #ffd160,0 12px 16px #0e0506cb;
+ outline:2px solid #ffe49a
+}
+#hub .lmPile .lmTransform{
+ position:absolute;left:1px;top:38%;width:clamp(16px,calc(var(--step) - 2px),32px);max-width:94%;
+ aspect-ratio:1;display:grid;place-items:center;box-sizing:border-box;
+ font:900 clamp(13px,calc(var(--step)*.55),22px)/1 Georgia,serif;
+ border:1px solid #fff6c8;border-radius:50%;color:#631d0c;
+ background:radial-gradient(ellipse at 38% 25%,#fffce1,#f6be4c 70%,#b97825);
+ box-shadow:0 0 0 1px #9d5521,0 0 14px 5px #ffbc3e,0 3px 5px #23071577;pointer-events:none
+}
+@media(prefers-reduced-motion:reduce){
+ #hub .lmBoard:not(.still) .lmHand .lmFace{transition:none}
+}

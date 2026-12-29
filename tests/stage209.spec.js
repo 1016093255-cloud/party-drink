@@ -26,7 +26,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='../stage209.html?v=210#table';
+   frame.src='../stage209.html?v=211#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -50,7 +50,10 @@ test('体验版龙门三端牌桌',async({page})=>{
  await expect(c.locator('.lmBack').first()).toBeAttached();
  await expect(c.locator('.lmPack')).toHaveCSS('background-image',/back.svg/);
  await page.evaluate(()=>document.querySelector('iframe').style.zIndex=5);
- await page.waitForTimeout(580);
+ await expect(c.locator('.lmShuffle')).toHaveCount(8);
+ await page.waitForTimeout(90);
+ await page.screenshot({path:'test-results/shuffle.jpg',scale:'css'});
+ await page.waitForTimeout(730);
  await page.screenshot({path:'test-results/dealing.jpg',scale:'css'});
  // Each of the 3 seated players hears the same 14 passes. Last landing is at 1.788–1.808 s.
  expect(await page.evaluate(()=>starts.length)).toBe(42);
@@ -173,7 +176,7 @@ test('体验版龙门三端牌桌',async({page})=>{
  expect(mute[0]).toBeGreaterThan(0);
  expect(mute[1]).toBe(0);
  await page.evaluate(()=>document.querySelector('iframe').style.zIndex=5);await page.setViewportSize({width:667,height:270});
- await c.waitForTimeout(1800);
+ await c.waitForTimeout(2300);
  await page.screenshot({path:'test-results/wide.jpg',scale:'css'});
  await page.setViewportSize({width:844,height:390});
  await page.waitForTimeout(200);
@@ -201,7 +204,13 @@ test('体验版龙门三端牌桌',async({page})=>{
  await expect(c.locator('.lmBlast.epic b')).toHaveText('六炸2');
  await expect(clients[1].locator('.lmBlast')).toHaveCount(0);
  for(const f of clients)await expect(f.locator('.lmCentre')).toContainText('六炸2');
- await page.waitForTimeout(430);
+ await expect(c.locator('.lmTransform')).toHaveText(['2','2','2','2']);
+ await expect(clients[1].locator('.lmTransform')).toHaveCount(0);
+ await page.waitForTimeout(450);
+ await page.screenshot({path:'test-results/wild.jpg',scale:'css'});
+ await page.waitForTimeout(480);
+ await expect(c.locator('.lmTransform')).toHaveCount(0);
+ await expect(c.locator('.lmPile img')).toHaveCount(8);
  await page.screenshot({path:'test-results/six.jpg',scale:'css'});
  // Exercise the other blast tiers and every five-card effect with legal opening hands.
  for(const [kind,h,level] of [

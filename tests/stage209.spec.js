@@ -26,7 +26,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='../stage209.html?v=209#table';
+   frame.src='../stage209.html?v=210#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -48,6 +48,10 @@ test('体验版龙门三端牌桌',async({page})=>{
  const c=clients[0];
 
  await expect(c.locator('.lmBack').first()).toBeAttached();
+ await expect(c.locator('.lmPack')).toHaveCSS('background-image',/back.svg/);
+ await page.evaluate(()=>document.querySelector('iframe').style.zIndex=5);
+ await page.waitForTimeout(580);
+ await page.screenshot({path:'test-results/dealing.jpg',scale:'css'});
  // Each of the 3 seated players hears the same 14 passes. Last landing is at 1.788–1.808 s.
  expect(await page.evaluate(()=>starts.length)).toBe(42);
  expect(await page.evaluate(()=>[0,14,28].map(i=>Math.round(1000*(starts[i+13].at-starts[i].at))))).toEqual([1204,1184,1164]);
@@ -58,6 +62,7 @@ test('体验版龙门三端牌桌',async({page})=>{
  for(const [width,height] of [[390,796],[320,510],[844,342],[667,270],[390,796]]){
   await page.setViewportSize({width,height});
   await c.waitForTimeout(120);
+  if(width===320)await page.screenshot({path:'test-results/small.jpg',scale:'css'});
   expect(await c.locator('.lmBoard').evaluate(e=>[...e.querySelectorAll('button')].every(b=>{
    const a=b.getBoundingClientRect();return a.left>=-1&&a.right<=innerWidth+1&&a.top>=0&&a.bottom<=innerHeight+1
   })),width+' layout').toBe(true);
@@ -141,6 +146,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom
   }))
  })).toBe(true);
+ expect(await c.evaluate(()=>document.querySelector('.lmStatus strong').getBoundingClientRect().top-document.querySelector('.lmCentre strong').getBoundingClientRect().bottom)).toBeGreaterThan(1);
  await page.screenshot({path:'test-results/played.jpg',scale:'css'});
  await page.setViewportSize({width:390,height:796});
  await click(0,'过');

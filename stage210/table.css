@@ -1,0 +1,81 @@
+/* Longmen classic — isolated from the lobby and other games. */
+#hub .lmBoard{
+ background:linear-gradient(180deg,#120e10e8,#29171be3 56%,#130d11d9),url(walnut.webp);
+ color:#ffedca;padding-inline:max(13px,env(safe-area-inset-left),env(safe-area-inset-right));gap:10px
+}
+#hub .lmTop{margin-bottom:4px}
+#hub .lmTop b{font-family:STSong,SimSun,serif;letter-spacing:.08em;color:#ffda8a;text-shadow:0 2px 2px #150400}
+#hub .lmFelt{
+ border:2px solid #efc97e;border-radius:32px;
+ background:radial-gradient(ellipse at 50% 44%,#30946c29,#004a3e55 62%,#01211ce0),url(felt.webp) center/340px;
+ box-shadow:inset 0 2px 13px #0c140bde,inset 0 0 35px #071b18aa,0 0 0 2px #472116,0 0 0 8px #70371c,0 0 0 9px #c18d4e,0 8px 14px 5px #060203ad;
+}
+#hub .lmFelt:before{
+ inset:-9px;border-radius:39px;border:6px solid transparent;
+ background:linear-gradient(#efbc6233,#34130a44),url(walnut.webp);
+ mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
+}
+#hub .lmFelt:after{
+ content:"";inset:6px;translate:none;border-radius:24px;border:1px solid #ffe29a66;
+ background: url(seal.svg) center/auto min(76%,320px) no-repeat;
+ box-shadow:inset 0 0 0 3px #053d3522;pointer-events:none
+}
+#hub .lmFelt .lmCentre small{color:#d6eedf;text-shadow:0 1px 2px #051f1a}
+#hub .lmBoard .lmSeat{background:linear-gradient(145deg,#0a302ef2,#031e1ddd);border:1px solid #caab7270;box-shadow:0 2px 4px #04171666,inset 0 1px #ffffff18}
+#hub .lmBoard .lmSeat.active{border-color:#f4cb74;background:linear-gradient(145deg,#895526,#442617);box-shadow:0 0 12px #ffda7766,inset 0 1px #ffedaa55}
+#hub .lmSeat.active small{color:#fff1cf}
+#hub .lmBoard .lmPack,#hub .lmBoard .lmBack,#hub .lmBoard .lmHand .lmFace{
+ background:#77152a url(back.svg) center/100% 100% no-repeat
+}
+#hub .lmBoard .lmPack:after,#hub .lmBoard .lmBack:after,#hub .lmBoard .lmHand .lmFace:before{content:none}
+#hub .lmBoard .lmPack,#hub .lmBoard .lmBack{border-color:#fff1cf;aspect-ratio:2/3}
+#hub .lmBoard .lmPack{box-shadow:0 2px #94744c,0 4px #fbedd5,0 5px #896744,0 7px #fff0da,0 8px #896744,0 10px #fff0da,0 15px 12px #09171280}
+#hub .lmBoard .lmFace{box-shadow:-1px 1px 0 #bd9e73,0 3px 3px #0406067a,-3px 4px 9px #0003}
+#hub .lmBoard .lmFace[aria-pressed=true]{box-shadow:0 0 8px #ffc14d,0 11px 14px #08020599}
+#hub .lmBoard .lmFace img{border-radius:inherit}
+#hub .lmBoard .lmTools{margin-top:5px}
+#hub .lmTop button,#hub .lmBoard .lmTools button,#hub .lmBoard .lmControls button,body:has(.lmBoard) #chatToggle128{
+ background:linear-gradient(#543636,#352125);border:1px solid #b08350;color:#ffeac3;
+ box-shadow:inset 0 1px #ffecd32e,0 2px #190d0c,0 3px 4px #0005;
+ text-shadow:0 1px #160904;transition:transform .09s,box-shadow .09s
+}
+body:has(.lmBoard) #chatDock128{background:transparent;border:0;box-shadow:none}
+#hub .lmBoard .lmControls button{border-radius:15px;box-shadow:inset 0 2px #fff3,0 3px #57351f,0 5px 6px #0006}
+#hub .lmBoard .lmControls button:nth-child(2){background:linear-gradient(#358a75,#16534c);border-color:#84bc95}
+#hub .lmBoard .lmControls button:last-child{background:linear-gradient(#ffe6a1,#ffc263 50%,#f19b38);border-color:#ffdf87;color:#492008;text-shadow:0 1px #fff4ba;box-shadow:inset 0 2px #fff5c0,0 3px #a25b21,0 5px 6px #0006}
+#hub .lmBoard .lmControls button:disabled{opacity:.55;filter:saturate(.45)}
+#hub .lmBoard :is(.lmControls,.lmTools,.lmTop) button:not(:disabled):active{transform:translateY(2px);box-shadow:inset 0 2px 5px #0004}
+@media(max-height:570px){
+ #hub .lmBoard{gap:5px}
+ #hub .lmTop{margin-bottom:5px}
+ #hub .lmBoard .lmTools{margin-top:5px}
+ #hub .lmBoard .lmFelt{border-radius:20px}
+ #hub .lmFelt:before{border-radius:28px}
+ #hub .lmFelt:after{border-radius:15px}
+ #hub .lmBoard .lmPack,#hub .lmBoard .lmBack{aspect-ratio:.72}
+}
+@media(max-height:330px){
+ #hub .lmBoard .lmTools{margin-top:0;gap:3px}
+ #hub .lmBoard .lmTop{margin-bottom:0}
+ #hub .lmBoard{gap:7px;column-gap:13px}
+}
+@media(max-width:360px){#hub .lmTop b{letter-spacing:0}}
+@media(prefers-reduced-motion:reduce){#hub .lmBoard button{transition:none}}
+@media(orientation:landscape) and (min-height:331px) and (max-height:380px){
+ #hub .lmBoard{gap:3px}
+ #hub .lmBoard .lmHand{--w:clamp(46px,14vh,53px)}
+ #hub .lmBoard:not(.finished) .lmCentre{bottom:20px}
+ #hub .lmBoard:not(.finished) .lmCentre strong{font-size:13px;line-height:16px}
+ #hub .lmBoard .lmTools{margin-top:8px}
+ #hub .lmBoard .lmPack,#hub .lmBoard .lmBack{width:34px}
+}
+@media(orientation:landscape) and (min-height:331px) and (max-height:380px){
+ #hub .lmBoard:not(.finished) .lmStatus strong{bottom:-5px;line-height:14px}
+ #hub .lmBoard:not(.finished) .lmPile{--w:32px}
+}
+@media(max-width:370px){
+ #hub .lmBoard .lmRivals .lmSeat{width:32%;padding-right:19px}
+ #hub .lmBoard .lmRivals .lmGive{width:19px;font-size:14px}
+ #hub .lmBoard .lmSeat small{white-space:nowrap;letter-spacing:-.4px}
+}

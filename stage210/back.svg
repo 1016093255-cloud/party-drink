@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 240" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="g" x2=".6" y2="1"><stop stop-color="#ffd181"/><stop offset=".3" stop-color="#fff0ae"/><stop offset=".68" stop-color="#d99840"/><stop offset="1" stop-color="#ffde89"/></linearGradient>
+  <radialGradient id="r"><stop stop-color="#bb3437"/><stop offset="1" stop-color="#590f27"/></radialGradient>
+  <pattern id="p" width="20" height="16" patternUnits="userSpaceOnUse"><path d="M0 0L10 8L20 0M0 16L10 8L20 16" fill="none" stroke="#ffbc58" stroke-opacity=".32"/><circle cx="10" cy="8" r="1.6" fill="#f7ba5a"/></pattern>
+  <g id="trim" stroke="url(#g)" fill="none">
+   <path stroke-width="3" d="M10 63V32H32V10H128V32H150V63M10 23H23V10M137 10V23H150M39 16H61L80 35L99 16H121"/>
+   <path stroke-width="2" d="M15 72V39Q36 38 46 25L80 52L114 25Q124 38 145 39V72M20 66Q23 45 47 44L69 58M140 66Q137 45 113 44L91 58"/>
+   <path fill="url(#g)" d="M80 13L87 19L80 26L73 19ZM26 58Q45 43 59 59L44 65L28 81Z M134 58Q115 43 101 59L116 65L132 81Z"/>
+  </g>
+ </defs>
+ <rect width="160" height="240" fill="url(#r)"/><rect width="160" height="240" fill="url(#p)"/>
+ <rect x="5" y="5" width="150" height="230" rx="7" stroke="url(#g)" stroke-width="3" fill="none"/>
+ <use href="#trim"/><use href="#trim" transform="rotate(180 80 120)"/>
+ <circle cx="80" cy="120" r="61" stroke="url(#g)" stroke-width="4" fill="#561024"/>
+ <circle cx="80" cy="120" r="54" stroke="#efb05e" stroke-width="4" stroke-dasharray="2 5" fill="none"/>
+ <circle cx="80" cy="120" r="48" stroke="url(#g)" stroke-width="2" fill="#9b202a"/>
+ <g fill="url(#g)" text-anchor="middle" font-family="SimSun,serif" font-weight="900" font-size="44"><text x="80" y="116">龙</text><text x="80" y="159">门</text></g>
+ <path fill="url(#g)" d="M43 120L50 110L57 120L50 130ZM103 120L110 110L117 120L110 130Z"/>
+</svg>

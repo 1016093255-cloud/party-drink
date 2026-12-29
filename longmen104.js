@@ -8,12 +8,6 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
  let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
  function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
- function playVoiceTokens(tokens){
-  if(!voice||typeof Audio==='undefined'||!tokens.length)return;
-  let chain=Promise.resolve();
-  tokens.forEach(token=>{chain=chain.then(()=>new Promise(resolve=>{const a=new Audio('./voice-lm/'+token+'.wav');a.onended=resolve;a.onerror=resolve;a.play().catch(resolve)}))});
- }
- function voiceNotice(name,tokens){speak(name);setTimeout(()=>playVoiceTokens(tokens),260)}
  const rankText=r=>r===9?'A':String(r+1);
  const rangeText=rs=>{
   const unique=[...new Set(rs)].sort((a,b)=>a-b);
@@ -33,19 +27,6 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    return blastText+'炸'+base;
   }
   return '一个'+rankText(Number(groups[0]?.[0]??0));
- }
- function playTokens(play){
-  const plain=play.cards.filter(c=>!wild(c)),rs=plain.map(rank).sort((a,b)=>a-b),countsByRank=rs.reduce((m,r)=>(m[r]=(m[r]||0)+1,m),{});
-  const groups=Object.entries(countsByRank).sort((a,b)=>b[1]-a[1]||Number(b[0])-Number(a[0]));
-  const rt=r=>r===9?'rA':'r'+(r+1), rangeTokens=()=>{
-   const u=[...new Set(rs)].sort((a,b)=>a-b);return [rt(u[0]??0),'to',rt(u[u.length-1]??0)]
-  };
-  if(play.kind===1)return ['pair',rt(Number(groups[0]?.[0]??0))];
-  if(play.kind===2)return ['triple',rt(Number(groups[0]?.[0]??0))];
-  if(play.kind===5)return ['full',rt(Number(groups[0]?.[0]??0)),'to',rt(Number(groups[1]?.[0]??groups[0]?.[0]??0))];
-  if(play.kind===3||play.kind===4||play.kind===6)return [(play.kind===3?'straight':play.kind===4?'flush':'straightflush'),...rangeTokens()];
-  if(play.kind===7)return ['bomb'+play.blasts,rt(play.naturalRank??groups[0]?.[0]??0)];
-  return ['single',rt(Number(groups[0]?.[0]??0))];
  }
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  const bombLevel=(natural,wilds)=>natural===4?wilds+2:wilds-(3-natural);
@@ -135,21 +116,21 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const {plays,pass}=options(r);
   if(m.op==='pass'){
    if(!pass)return false;
-   voiceNotice(nm(i),['pass']);
+   speak(nm(i)+' 过牌');
    if(++p.passes===r.seats.length-1){p.last=null;p.passes=0}
   }else{
    if(m.op!=='lay'||!Array.isArray(m.k))return false;
    const play=plays.find(a=>a.cards.length===m.k.length&&a.cards.every(c=>m.k.includes(c)));
    if(!play)return false;
    p.last=play;p.leader=i;p.passes=0;
-   voiceNotice(nm(i),playTokens(play));
+   speak(nm(i)+' 出了 '+playText(play));
    if(play.blasts){p.blasts+=play.blasts;p.by[i]+=play.blasts}
    p.hands[i]=p.hands[i].filter(c=>!play.cards.includes(c));
-   if(p.hands[i].length===1)voiceNotice(nm(i),['report']);
+   if(p.hands[i].length===1)speak(nm(i)+' 报单');
    if(!p.hands[i].length){
     const peak=Math.max(...r.seats.map(j=>p.hands[j].length));
     const reverse=r.seats.length===4&&peak===1&&r.seats.filter(j=>j!==i).every(j=>p.hands[j].length===1);
-    r.done=true;r.out=nm(i)+' 出完手牌';voiceNotice(nm(i),['out']);
+    r.done=true;r.out=nm(i)+' 出完手牌';speak(nm(i)+' 出完牌');
     p.drinks=r.seats.map(j=>({i:j,sips:(reverse?j===i:p.hands[j].length===peak)?p.sips:0}));
     p.reverse=reverse
    }

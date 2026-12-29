@@ -2,7 +2,6 @@
  const A=new Image();A.src='stage213/atlas.png';
  const clamp=x=>Math.max(0,Math.min(x,1)),rand=i=>{let a=Math.sin(i*752.31+43)*40387;return a-Math.floor(a)};
  function play(fx,level,text){
-  if(!A.complete){A.onload=()=>play(fx,level,text);return}
   const c=document.createElement('canvas'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
   c.className='lmVfxCanvas';c.width=w*d;c.height=h*d;c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:949;pointer-events:none';
   const x=c.getContext('2d');x.scale(d,d);document.body.append(c);window.__lmFx215Active=true;

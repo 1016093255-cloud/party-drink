@@ -243,6 +243,11 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  function sound(type,lag=0,tier=1,beats=[0]){
   if(!prefs.sound||!audio||audio.state!=='running'||document.hidden||window.replayingTable)return;
   const hits={
+   triple:[[.26,600,260,.055]],
+   run:[[.25,450,1420,.038]],
+   flush:[[.32,1290,1640,.04],[.37,2220,2050,.026]],
+   house:[[.27,240,96,.08],[.38,380,140,.07]],
+   royal:[[.24,580,1600,.04],[.38,1460,1480,.038],[.39,2190,2180,.025]],
    cheers:[[.115,1540,1500,.065],[.12,2370,2320,.036],[.4,1490,1450,.043]],
    rose:[[0,630,1660,.04],[.105,930,1980,.028]],
    like:[[0,300,870,.1],[.08,510,1180,.065]],
@@ -444,6 +449,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    ember.style.animationDelay=(delay+10+i%5*27)+'ms';
    ember.className='ember';fx.append(ember)
   }
+  window.lmFx212?.bomb(fx,play,delay);
   document.body.append(fx);
   if(target)fly(pile,fx,'','shell',delay-hold,null,hold);
   fx.addEventListener('animationend',e=>{if(e.target===fx)fx.remove()});
@@ -580,7 +586,9 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   if(!bomb)sound('play',.22);
   const pile=el.querySelector('.lmPile');
   const kind=snap.last.kind;
-  if(kind>=2&&!bomb){
+  if(window.lmFx212&&kind>=2&&!bomb){
+   window.lmFx212.hand(pile,kind,labels[kind],suits[suit(snap.last.cards.find(c=>!wild(c)))],sound,snap.last.cards.filter(c=>!wild(c)&&rank(c)===snap.last.score))
+  }else if(kind>=2&&!bomb){
    const effect=document.createElement('i');
    effect.className='lmAccent kind'+kind;
    effect.textContent=['','','✦','✧  ✧  ✧','♠ ♥ ♦ ♣','葫 芦','✦ 同花顺 ✦'][kind];
@@ -605,7 +613,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const src=snap.rects.get(+b.dataset.card);
    if(src)anim(b,[{transform:delta(src,b.getBoundingClientRect())},{transform:'none'}],230,50)
   });
-  if([3,4,5,6].includes(snap.last.kind))anim(el.querySelector('.lmPile'),[{filter:'brightness(1)'},{filter:'brightness(1.32) drop-shadow(0 0 8px #ffcf68)'},{filter:'none'}],480,210);
+  if(!window.lmFx212&&[3,4,5,6].includes(snap.last.kind))anim(el.querySelector('.lmPile'),[{filter:'brightness(1)'},{filter:'brightness(1.32) drop-shadow(0 0 8px #ffcf68)'},{filter:'none'}],480,210);
   if(bomb){
    const centre=el.querySelector('.lmCentre');
    const target=before.last&&(el.querySelector('[data-seat="'+before.leader+'"]')||el.querySelector('.totals98 .lmBear'));
@@ -642,7 +650,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    if(!j)return click(r,'toggle');
    const key=keys[j];prefs[key]=!prefs[key];
    if(key==='motion'&&!prefs.motion){
-    document.querySelectorAll('.lmBlast,.lmFlight,.lmAccent').forEach(n=>n.remove());
+    document.querySelectorAll('.lmBlast,.lmFlight,.lmAccent,.lmEdge').forEach(n=>n.remove());
     board().getAnimations?.({subtree:true}).forEach(a=>{if(a.effect?.getTiming().iterations!==Infinity)a.finish()})
    }
    if(key==='sound'&&!prefs.sound)silence();

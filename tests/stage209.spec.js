@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('体验版龙门三端牌桌',async({page})=>{
- test.setTimeout(90000);
+ test.setTimeout(120000);
  const errors=[];page.on('pageerror',e=>errors.push(e.stack));
  const names=['水哥','水勇','水毛','阿明'];
  await page.setViewportSize({width:390,height:844});
@@ -26,7 +26,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='../stage209.html?v=211#table';
+   frame.src='../stage209.html?v=212#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -216,7 +216,7 @@ test('体验版龙门三端牌桌',async({page})=>{
  for(const [kind,h,level] of [
   ['炸弹',[1,10,19,36],1],['炸弹',[1,10,19,28,36],3],
   ['炸弹',[1,10,19,28,36,37],4],['炸弹',[1,10,19,28,36,37,38],5],
-  ['顺子',[1,2,3,4,14]],['同花',[1,2,3,4,7]],['葫芦',[1,10,19,4,13]],['同花顺',[1,2,3,4,5]]
+  ['三条',[1,10,19]],['顺子',[1,2,3,4,14]],['同花',[1,2,3,4,7]],['葫芦',[1,10,19,4,13]],['同花顺',[1,2,3,4,5]]
  ]){
   await page.evaluate(h=>{
    for(const f of framesList){
@@ -225,8 +225,20 @@ test('体验版龙门三端牌桌',async({page})=>{
    }
   },h);
   await click(0,kind);await click(0,'出牌');
-  if(level)await expect(c.locator('.lmBlast')).toHaveAttribute('data-level',String(level));
-  else await expect(c.locator('.lmAccent')).toHaveCount(1);
+  if(level){
+   await expect(c.locator('.lmBlast.lmNova')).toHaveAttribute('data-level',String(level));
+   await expect(c.locator('.lmBolt')).toHaveCount(level>=3?2:0);
+   await expect(c.locator('.lmCrown')).toHaveCount(level>=4?1:0);
+   await expect(c.locator('.lmOrbit')).toHaveCount(level>=5?1:0);
+  }
+  else {
+   await expect(c.locator('.lmTitle')).toHaveText(kind);
+   await expect(clients[1].locator('.lmRibbon')).toHaveCount(0);
+   if(kind==='同花顺')await expect(c.locator('.lmCrown')).toHaveCount(1);
+   await expect(c.locator('.lmGem')).toHaveCount(h.length);
+  }
+  await page.waitForTimeout(level?970:540);
+  await page.screenshot({path:'test-results/fx'+(level||h.join('_'))+'.jpg',scale:'css'});
   await expect(c.locator('.totals98')).toBeVisible();
  }
  // A replay flag is reset before the queued DOM mount runs.

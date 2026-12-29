@@ -1,0 +1,66 @@
+/* Accents sit inside the pile and never take input. */
+.lmPile .lmRibbon.lmAccent {
+ --ink:#164468;--light:#84eeff;
+ inset:50% 0 auto; height:clamp(24px,4.8vh,40px); display:flex;
+ align-items:center;justify-content:center;background:none;letter-spacing:normal;
+ font:900 italic clamp(15px,4.6vw,23px)/1 system-ui;
+ color:#fff6ce;animation:lmRibbonIn .95s .28s both;
+}
+.lmPile .lmRibbon.kind3 {--ink:#055549;--light:#90ffcf}
+.lmPile .lmRibbon.kind4 {--ink:#7d235d;--light:#ffb6dc}
+.lmPile .lmRibbon.kind5 {--ink:#992e15;--light:#ffcf74}
+.lmPile .lmRibbon.kind6 {--ink:#49248f;--light:#ffe589}
+.lmTitle {display:grid;place-items:center;position:relative;z-index:1;
+ min-width:48%;height:100%;padding:0 .5em;letter-spacing:.12em;
+ border:2px solid var(--light);border-radius:8px 2px;
+ background:linear-gradient(#ffffff45,transparent 49%,#16061345 51%,transparent),var(--ink);
+ box-shadow:0 3px 0 #411a10,0 4px 12px #16072095,inset 0 0 0 2px #fff3}
+.lmWing {display:grid;gap:2px;position:absolute;left:50%;width:28%;height:75%;
+ transform:translateX(-50%) scaleX(var(--side)) translateX(120%)}
+.lmWing i {background:linear-gradient(0deg,#d38434,var(--light),#fffbd3);clip-path:polygon(0 20%,100% 0,85% 100%,0 100%)}
+.lmWing i:nth-child(2){width:82%}
+.lmWing i:nth-child(3){width:62%}
+.lmGem{position:absolute;z-index:2;left:calc(10% + var(--index)*20%);color:var(--light);font-style:normal;
+ animation:lmGemUp .58s calc(.32s + var(--index)*55ms) both;text-shadow:0 1px 4px var(--ink)}
+.lmEdge{pointer-events:none;position:absolute;inset:0;border:2px solid #fff7bc;border-radius:9%;
+ box-shadow:0 0 10px #ffbf42,inset 0 0 10px #ffcf60;animation:lmEdgeIn .46s calc(.25s + var(--index)*56ms) both}
+.lmCrown{position:absolute;bottom:97%;width:18%;filter:drop-shadow(0 2px 2px #5c1a08)}
+.lmCrown svg{display:block;width:100%}
+@keyframes lmRibbonIn{
+ 0%{opacity:0;transform:translateY(-50%) scaleX(.15)}
+ 22%{opacity:1;transform:translateY(-50%) scale(1.03) rotate(-5deg)}
+ 72%{opacity:1;transform:translateY(-50%) rotate(-3deg)}
+ 100%{opacity:0;transform:translateY(-90%) scale(.92)}
+}
+@keyframes lmGemUp{0%{opacity:0;transform:translate(-50%,0) scale(.4)}35%{opacity:1}100%{opacity:0;transform:translate(-50%,-220%) rotate(22deg)}}
+@keyframes lmEdgeIn{0%,100%{opacity:0}38%{opacity:1}}
+.lmBlast.lmNova{--tone:#ff6932;--hot:#ffdf65}
+.lmNova[data-level="2"]{--tone:#ce2141;--hot:#ff9555}
+.lmNova[data-level="3"]{--tone:#244bcf;--hot:#64edff}
+.lmNova[data-level="4"]{--tone:#a3390a;--hot:#ffe55a}
+.lmNova[data-level="5"]{--tone:#7723bb;--hot:#ffa7ff}
+.lmNova[data-level="6"]{--tone:#c51733;--hot:#ffcc46}
+.lmBlast.lmNova .fire{background:radial-gradient(#fffde9 8%,var(--hot) 29%,var(--tone) 54%,transparent 75%)}
+.lmBlast.lmNova .shock{background:none;border-color:var(--hot);box-shadow:0 0 4cqw var(--tone),inset 0 0 5cqw var(--tone)}
+.lmBlast.lmNova .ember{background:linear-gradient(90deg,transparent,var(--hot),white);box-shadow:0 0 2cqw var(--tone)}
+.lmBlast.lmNova.epic:before{animation-delay:var(--hit)}
+.lmNova .lmRays,.lmNova .lmOrbit,.lmNova .lmBolt{
+ inset:0;animation:lmRadiate .79s var(--hit) both;
+ background:repeating-conic-gradient(var(--hot) 0deg,transparent 4deg 18deg);
+ mask-image:radial-gradient(transparent 16%,black 35%,transparent 68%)}
+.lmNova .lmOrbit{inset:5%;border:1cqw dashed #fffacb;border-radius:50%;background:none;mask-image:none;animation-delay:calc(var(--hit) + .13s)}
+.lmNova .lmBolt{background:#fffad8;mask-image:none;scale:var(--sign) 1;
+ clip-path:polygon(48% 44%,78% 19%,73% 34%,100% 26%,65% 50%,69% 38%);animation-duration:.46s}
+.lmNova .lmCrown{width:24%;bottom:61%;animation:lmImpact .78s calc(var(--hit) + .06s) both}
+@keyframes lmRadiate{0%{opacity:0;transform:scale(.24) rotate(-30deg)}27%{opacity:1}100%{opacity:0;transform:scale(1.28) rotate(20deg)}}
+
+.lmRibbon.kind2 .lmGem{left:calc(17% + var(--index)*33%)}
+.lmRibbon.kind2 .lmWing {display:none}
+.lmRibbon.kind3 .lmWing {animation:lmDash .48s .28s both}
+.lmRibbon.kind4 .lmGem {animation-name:lmPetal}
+.lmRibbon.kind5 .lmWing {animation:lmJoin .42s .26s both}
+.lmRibbon.kind6 .lmCrown {animation:lmCoronate .48s .28s both}
+@keyframes lmDash{from{translate:-30% 0;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes lmPetal{from{opacity:0;transform:translate(-50%,-180%) rotate(-45deg)}35%{opacity:1}to{opacity:0;transform:translate(-50%,160%) rotate(45deg)}}
+@keyframes lmJoin{from{translate:calc(var(--side)*45%) 0;opacity:0}to{translate:0 0;opacity:1}}
+@keyframes lmCoronate{0%{opacity:0;translate:0 -90%}56%{opacity:1;translate:0 8%}100%{translate:0 0}}

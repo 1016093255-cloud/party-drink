@@ -496,9 +496,9 @@ body:has(.lmBoard) #chatBody128{width:min(290px,88vw)}
 #hub .lmHand,.lmPile{display:flex;justify-content:center;align-items:center;--w:clamp(62px,18vw,98px);--room:min(94vw,1070px);--step:min(calc(var(--w) + 4px),calc((var(--room) - var(--w))/(var(--n) - 1)));touch-action:none;user-select:none;-webkit-touch-callout:none}
 #hub .lmHand{padding-top:17px;flex:none}
 #hub .lmPile{--w:clamp(48px,15vw,80px);--room:min(84vw,940px)}
-#hub .lmBoard .lmFace{width:var(--w);height:calc(var(--w)*1.43);border:0;flex:none;display:block;padding:0;overflow:hidden;border-radius:6px;box-shadow:-2px 2px 6px #07071766;transition:transform .14s}
+#hub .lmBoard .lmFace{width:var(--w);height:calc(var(--w)*1.716);border:0;flex:none;display:block;padding:0;overflow:hidden;border-radius:6px;box-shadow:-2px 2px 6px #07071766;transition:transform .14s}
 #hub .lmFace+.lmFace{margin-left:calc(var(--step) - var(--w))}
-#hub .lmFace img{position:relative;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#hub .lmFace img{position:relative;display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
 #hub .lmFace.wild img{border-bottom:5px solid #ffbf41}
 #hub .lmFace.wild:after{content:'变';position:absolute;bottom:3px;left:1px;background:#ffce65;color:#442217;font-size:11px;padding:2px}
 #hub .lmFace[aria-pressed=true]{transform:translateY(-16px);outline:2px solid #ffcb65}
@@ -509,7 +509,7 @@ body:has(.lmBoard) #chatBody128{width:min(290px,88vw)}
 #hub .lmControls button{flex:1;height:46px;font-weight:bold;font-size:17px}
 #hub .lmControls button:last-child{flex:1.45;background:linear-gradient(120deg,#ffe599,#ffad67);color:#381b29}
 #hub .lmControls button:disabled{opacity:.45}
-.lmSpark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffe698;box-shadow:0 0 9px #ff9944}
+
 #hub .lmBoard.finished{overflow:auto;padding-bottom:110px}
 #hub .lmBoard.finished .lmFelt{min-height:270px;flex:none}
 #hub .finished .lmCentre{top:52px}
@@ -546,7 +546,7 @@ body:has(.lmBoard) #hub .actionDock{z-index:205}
  .lmBoard .lmCentre strong{max-width:45%}
 }
 @media(max-height:330px){
- #hub .lmBoard{display:grid;grid-template:32px minmax(82px,1fr) 75px / 1fr 160px;gap:4px}
+ #hub .lmBoard{display:grid;grid-template:32px minmax(82px,1fr) 87px / 1fr 160px;gap:4px}
  #hub .lmBoard .lmTop{grid-column:1/-1}
  #hub .lmBoard .lmFelt{grid-column:1;grid-row:2}
  #hub .lmBoard .lmHand{grid-column:1/-1;grid-row:3;--w:43px}
@@ -590,3 +590,31 @@ body:has(.lmBoard) #hub .actionDock{z-index:205}
 #hub .lmBoard .lmControls button:not(:disabled):active{transform:translateY(2px)}
 #hub .lmBoard .lmTop{gap:3px}
 .lmCentre .lmPack{margin-bottom:7px}
+body:not(:has(.lmBoard)) .lmBlast{display:none}
+.lmBlast{position:fixed;z-index:950;pointer-events:none;aspect-ratio:1;translate:-50% -50%;container-type:inline-size;display:grid;place-items:center;animation:lmFlash 1.24s both}
+.lmBlast>*{position:absolute}
+.lmBlast .shock{inset:6%;border-radius:50%;border:1.5cqw solid #fff2be;box-shadow:0 0 5cqw #ff9136,inset 0 0 5cqw #ff702b;background:radial-gradient(circle,#fff49a99,#ff710477 50%,transparent 70%);animation:lmWave .78s .22s ease-out both}
+.lmBlast .fire{inset:6%;background:radial-gradient(ellipse,#fffde0 12%,#ffdf51 34%,#ff7b0a 48%,#db3011 62%);clip-path:polygon(0 42%,27% 40%,9% 17%,38% 31%,38% 3%,53% 25%,72% 0,66% 32%,98% 17%,78% 42%,100% 46%,80% 57%,97% 79%,66% 69%,71% 98%,53% 76%,34% 100%,36% 74%,4% 89%,24% 61%);animation:lmFire .81s .21s both}
+.lmBlast b{z-index:1;color:#fff7c0;font:bold italic 16cqw/1.2 system-ui;white-space:nowrap;-webkit-text-stroke:.95cqw #711c10;paint-order:stroke fill;text-shadow:0 1.2cqw #8a2010,0 1.7cqw 3cqw #440900aa;animation:lmImpact .93s .25s both}
+.lmBlast .ember{height:1.3%;width:9%;border-radius:50%;background:linear-gradient(90deg,#ff561500,#ff9425,#fffab3);box-shadow:0 0 2cqw #ff8021;animation:lmEmber .85s ease-out both}
+@keyframes lmFlash{0%,15%,100%{opacity:0}20%,80%{opacity:1}}
+@keyframes lmWave{from{transform:scale(.1)}to{transform:scale(1.25);opacity:0}}
+@keyframes lmFire{0%{transform:scale(.06) rotate(-18deg)}30%{transform:scale(1.06)}68%{opacity:.9}100%{transform:scale(1.15) rotate(12deg);opacity:0}}
+@keyframes lmImpact{0%{transform:scale(.15)}24%{transform:scale(1.15) rotate(-9deg)}42%,78%{transform:rotate(-6deg)}100%{transform:translateY(-10%) rotate(-6deg);opacity:0}}
+@keyframes lmEmber{0%{transform:rotate(var(--angle)) translateX(3cqw) scale(.25);opacity:0}30%,58%{opacity:1}100%{transform:rotate(var(--angle)) translateX(var(--reach)) scale(.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .lmBlast,.lmBlast>*{animation:none!important}
+ .lmBlast i{display:none}
+ .lmBlast b{background:#8c2413;padding:4px 14px;border-radius:12px;font-size:9cqw;top:0}
+}
+@media(max-height:380px) and (min-height:331px){
+ .lmBoard:not(.finished) .lmCentre{gap:0}
+ #hub .lmBoard .lmPile{--w:clamp(32px,10.6vh,40px)}
+}
+@media(max-height:300px){
+ #hub .lmBoard .lmPile{--w:31px}
+ .lmBoard:not(.finished) .lmCentre{gap:0}
+}
+@media (orientation:landscape) and (max-height:410px){
+ #hub .lmBoard.finished .lmCentre{top:0;height:calc(100vh - 126px);max-height:250px;gap:2px}
+}

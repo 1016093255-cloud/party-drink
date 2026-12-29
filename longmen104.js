@@ -212,8 +212,30 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const src=audio.createBufferSource();src.buffer=buf;src.connect(filter);src.start(audio.currentTime+i*.1)
   }
  }
+ // Keep the burst outside the table DOM so a quick pass cannot cut it short.
+ function burst(el,play){
+  document.querySelector('.lmBlast')?.remove();
+  const rect=el.querySelector('.lmPile').getBoundingClientRect();
+  const fx=document.createElement('div');
+  fx.className='lmBlast';fx.setAttribute('aria-hidden','true');
+  fx.style.left=rect.left+rect.width/2+'px';
+  fx.style.top=rect.top+rect.height/2+'px';
+  fx.style.width=Math.min(innerWidth*.84,innerHeight*.52,265+play.blasts*25)+'px';
+  fx.innerHTML='<i class="shock"></i><i class="fire"></i><b>'+playText(play)+'</b>';
+  for(let i=0;i<22+Math.min(10,play.blasts*3);i++){
+   const ember=document.createElement('i');
+   ember.style.setProperty('--angle',i*137.5+'deg');
+   ember.style.setProperty('--reach',34+i*7%24+'cqw');
+   ember.style.animationDelay=220+i%5*27+'ms';
+   ember.className='ember';fx.append(ember)
+  }
+  document.body.append(fx);
+  fx.addEventListener('animationend',e=>{if(e.target===fx)fx.remove()});
+  setTimeout(()=>fx.remove(),1550)
+ }
  function mount(r,before,snap){
   const el=board();if(!el)return;
+  if(before?.uid!==r.uid)document.querySelector('.lmBlast')?.remove();
   const hand=el.querySelector('.lmHand'),bear=el.querySelector('.lmBear'),svg=document.querySelector('#bear95 svg');
   if(bear&&svg){const copy=svg.cloneNode(true);copy.querySelectorAll('[id]').forEach(n=>n.id+='Table');copy.innerHTML=copy.innerHTML.replace(/#(plush95|clip95[\w-]+)/g,'#$1Table');bear.append(copy)}
   if(hand&&me===r.turn)bindHand(hand);
@@ -222,7 +244,11 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    el.querySelector('.totals98').prepend(bear);
    bear.classList.add(snap.leader===me?'won':'lost')
   }
-  if(document.hidden||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(document.hidden)return;
+  if(!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(before?.uid===r.uid&&snap.rev===before.rev+1&&snap.last?.kind===7&&snap.last!==before.last)burst(el,snap.last);
+   return
+  }
   const first=before?.uid!==r.uid;
   if(!first&&before.rev===snap.rev)return;
   const anim=(node,frames,duration,delay=0)=>node.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.75,.27,1)'});
@@ -277,10 +303,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   if([4,5,6].includes(snap.last.kind))anim(el.querySelector('.lmPile'),[{filter:'brightness(1)'},{filter:'brightness(1.32) drop-shadow(0 0 8px #ffcf68)'},{filter:'none'}],480,210);
   if(bomb){
    const centre=el.querySelector('.lmCentre');
-   for(let i=0;i<18;i++){
-    const spark=document.createElement('i');spark.className='lmSpark';centre.append(spark);
-    anim(spark,[{transform:'scale(.3)'},{opacity:1,offset:.25},{transform:'rotate('+i*20+'deg) translateX('+Math.min(145,72+snap.last.blasts*15)+'px)',opacity:0}],430,220).onfinish=()=>spark.remove()
-   }
+   burst(el,snap.last);
    anim(centre,[{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],145,230);
    if(bear)anim(bear,[{transform:'scaleY(.65)'},{transform:'none'}],390,200)
   }

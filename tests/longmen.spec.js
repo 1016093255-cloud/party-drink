@@ -14,7 +14,7 @@ test('龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='./index.html?v=204#table';
+   frame.src='./index.html?v=205#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -48,6 +48,7 @@ test('龙门三端牌桌',async({page})=>{
  }
  await page.screenshot({path:'test-results/board.jpg',scale:'css'});
  const first=await c.locator('.lmHand button').first().boundingBox();
+ expect(first.height/first.width).toBeCloseTo(1.716,2);
  const session=await page.context().newCDPSession(page);
  const touch=(type,x)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x:first.x+x,y:first.y+26}]:[]});
  await touch('touchStart',6);await touch('touchMove',29);await touch('touchEnd');
@@ -58,6 +59,10 @@ test('龙门三端牌桌',async({page})=>{
  await expect(clients[1].getByText('必须出炸')).toBeVisible();
  await click(1,'提示');await click(1,'出牌');
  for(const f of clients)await expect(f.locator('.lmCentre')).toContainText('两炸6');
+ await page.waitForTimeout(370);
+ for(const f of clients)await expect(f.locator('.lmBlast b')).toHaveText('两炸6');
+ await expect(c.locator('.lmBlast .ember')).toHaveCount(28);
+ await page.screenshot({path:'test-results/burst.jpg',scale:'css'});
  await click(2,'过');await click(0,'过');
  await click(1,'提示');await click(1,'出牌');
  for(const f of clients)await expect(f.locator('.lmBoard .totals98')).toContainText('水勇 出完手牌');
@@ -72,5 +77,13 @@ test('龙门三端牌桌',async({page})=>{
  await c.waitForTimeout(1800);
  await page.screenshot({path:'test-results/wide.jpg',scale:'css'});
  expect(await c.locator('.lmBoard').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0);
+ await page.evaluate(()=>{for(const f of framesList){
+  f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2,3],uid:'last-bomb',score:[0,0,0,0],p:{hands:[[1,10,19,28],[11,12],[13,14],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0,0],passes:0,rev:0,sips:1}}})})
+ }});
+ await click(0,'提示');await click(0,'出牌');
+ await page.waitForTimeout(470);
+ await expect(c.locator('.lmBlast b')).toHaveText('两炸2');
+ await page.screenshot({path:'test-results/finishblast.jpg',scale:'css'});
+ await expect(c.locator('.lmBlast')).toHaveCount(0);
  expect(errors).toEqual([]);
 });

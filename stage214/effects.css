@@ -1,0 +1,4 @@
+/* Pure black bomb lead-in for the 214 preview. */
+.lmBombFlight{position:fixed;z-index:951;width:clamp(28px,9vw,58px);aspect-ratio:1;border-radius:50%;pointer-events:none;background:#030303;border:1px solid #202020;box-shadow:0 0 0 2px #000,0 7px 13px #000b}
+.lmBombFlight:before{content:'';position:absolute;width:22%;height:15%;left:39%;top:-13%;background:#090909;border:1px solid #292929;border-radius:3px 3px 0 0}
+.lmBombFlight:after{content:'';position:absolute;width:7px;height:18px;left:52%;top:-27%;border-left:2px solid #343434;transform:rotate(18deg);filter:drop-shadow(4px -5px 2px #ffc04a)}

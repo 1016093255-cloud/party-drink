@@ -39,13 +39,15 @@ function glow(x,y,r,color,a){
  c.save();c.globalAlpha=clamp(a);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()
 }
 function bomb(x,y,w,angle,t){
- c.save();c.translate(x,y);c.rotate(angle);c.scale(w/640,w/640);c.translate(-320,-320);
- c.fillStyle='#100c09';c.beginPath();c.arc(314,351,187,0,7);c.fill();
- sprite(0,320,320,640);
- glow(399,76,78,'#ffb932',.8);
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(w/640,w/640);
+ c.fillStyle='#020202';c.beginPath();c.arc(0,38,187,0,7);c.fill();
+ c.strokeStyle='#1b1b1b';c.lineWidth=3;c.stroke();
+ c.fillStyle='#050505';c.fillRect(-20,-151,40,25);
+ c.strokeStyle='#1d1d1d';c.lineWidth=6;c.beginPath();c.moveTo(0,-126);c.quadraticCurveTo(5,-166,38,-178);c.stroke();
+ glow(43,-179,54,'#ffb932',.8);
  for(let i=0;i<20;i++){
   const a=rand(i)*6.28,d=(t*7+rand(i+6))%1;
-  c.fillStyle='#ffda84';c.fillRect(399+Math.cos(a)*d*89,76+Math.sin(a)*d*89,5*(1-d),6)
+  c.fillStyle='#ffda84';c.fillRect(43+Math.cos(a)*d*65,-179+Math.sin(a)*d*65,5*(1-d),6)
  }
  c.restore()
 }

@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('龙门三端牌桌',async({page})=>{
+ test.setTimeout(60000);
  const errors=[];page.on('pageerror',e=>errors.push(e.stack));
  const names=['水哥','水勇','水毛','阿明'];
  await page.setViewportSize({width:390,height:844});
@@ -14,7 +15,7 @@ test('龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='./index.html?v=205#table';
+   frame.src='./index.html?v=206#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -47,6 +48,14 @@ test('龙门三端牌桌',async({page})=>{
   })),width+' layout').toBe(true);
  }
  await page.screenshot({path:'test-results/board.jpg',scale:'css'});
+ await click(0,'设置');
+ await click(0,'音效 开');
+ await click(0,'特效 开');
+ await expect(c.locator('.lmBoard')).toHaveClass(/still/);
+ await click(0,'特效 关');await click(0,'音效 关');await click(0,'关闭');
+ await click(0,'与水勇互动');await click(0,'🍅');
+ for(const f of clients)await expect(f.locator('[data-seat="1"] .lmGiftLabel')).toHaveText('🍅');
+ await expect(c.locator('.lmHand button')).toHaveCount(14);
  const first=await c.locator('.lmHand button').first().boundingBox();
  expect(first.height/first.width).toBeCloseTo(1.716,2);
  const session=await page.context().newCDPSession(page);
@@ -59,15 +68,35 @@ test('龙门三端牌桌',async({page})=>{
  await expect(clients[1].getByText('必须出炸')).toBeVisible();
  await click(1,'提示');await click(1,'出牌');
  for(const f of clients)await expect(f.locator('.lmCentre')).toContainText('两炸6');
- await page.waitForTimeout(370);
+ await expect(c.locator('.lmFlight.shell')).toHaveCount(1);
+ await page.waitForTimeout(580);
  for(const f of clients)await expect(f.locator('.lmBlast b')).toHaveText('两炸6');
  await expect(c.locator('.lmBlast .ember')).toHaveCount(28);
  await page.screenshot({path:'test-results/burst.jpg',scale:'css'});
- await click(2,'过');await click(0,'过');
+ await expect(c.locator('.lmBlast')).toHaveCount(0);
+ await click(2,'过');
+ for(const f of clients)await expect(f.locator('.lmBlast')).toHaveCount(0);
+ await expect(c.locator('[data-seat="2"] .lmTrail')).toHaveText('过');
+ await page.setViewportSize({width:844,height:342});
+ await page.waitForTimeout(150);
+ for(const f of clients)expect(await f.locator('.lmFelt').evaluate(table=>{
+  const seats=[...table.querySelectorAll('.lmSeat')];
+  return [...table.querySelectorAll('.lmTrail')].every(trail=>seats.every(seat=>{
+   const a=trail.getBoundingClientRect(),b=seat.getBoundingClientRect();
+   return a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom
+  }))
+ })).toBe(true);
+ await page.screenshot({path:'test-results/played.jpg',scale:'css'});
+ await page.setViewportSize({width:390,height:796});
+ await click(0,'过');
  await click(1,'提示');await click(1,'出牌');
  for(const f of clients)await expect(f.locator('.lmBoard .totals98')).toContainText('水勇 出完手牌');
  await page.waitForTimeout(500);
  await page.screenshot({path:'test-results/end.jpg',scale:'css'});
+ await expect(c.locator('.lmRest img')).toHaveCount(15);
+ await expect(c.locator('.totals98')).toContainText('最强炸弹');
+ await click(1,'🏆 查看累计榜 ›');await expect(clients[1].locator('#board101')).toBeVisible();
+ await click(1,'关闭');
  expect(errors).toEqual([]);
  await page.evaluate(()=>{for(const f of framesList){
   f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2,3],uid:'four',score:[0,0,0,0],p:{hands:[[1,2,3,4,5,6,7,8,9,10],[11,12],[13,14],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0,0],passes:0,rev:0}}})})
@@ -76,6 +105,10 @@ test('龙门三端牌桌',async({page})=>{
  await page.evaluate(()=>document.querySelector('iframe').style.zIndex=5);await page.setViewportSize({width:667,height:270});
  await c.waitForTimeout(1800);
  await page.screenshot({path:'test-results/wide.jpg',scale:'css'});
+ await page.setViewportSize({width:844,height:390});
+ await page.waitForTimeout(200);
+ await page.screenshot({path:'test-results/four.jpg',scale:'css'});
+ await page.setViewportSize({width:667,height:270});
  expect(await c.locator('.lmBoard').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==='running').length)).toBe(0);
  await page.evaluate(()=>{for(const f of framesList){
   f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2,3],uid:'last-bomb',score:[0,0,0,0],p:{hands:[[1,10,19,28],[11,12],[13,14],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0,0],passes:0,rev:0,sips:1}}})})
@@ -85,5 +118,33 @@ test('龙门三端牌桌',async({page})=>{
  await expect(c.locator('.lmBlast b')).toHaveText('两炸2');
  await page.screenshot({path:'test-results/finishblast.jpg',scale:'css'});
  await expect(c.locator('.lmBlast')).toHaveCount(0);
+ await page.setViewportSize({width:390,height:796});
+ await page.evaluate(()=>{for(const f of framesList){
+  f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2,3],uid:'epic',score:[0,0,0,0],p:{hands:[[1,10,19,28,36,37,38,39],[11,12],[13,14],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0,0],passes:0,rev:0,sips:1}}})})
+ }});
+ await click(1,'设置');await click(1,'特效 开');await click(1,'关闭');
+ await click(0,'提示');await click(0,'出牌');
+ await expect(c.locator('.lmBlast.epic b')).toHaveText('六炸2');
+ await expect(clients[1].locator('.lmBlast')).toHaveCount(0);
+ for(const f of clients)await expect(f.locator('.lmCentre')).toContainText('六炸2');
+ await page.waitForTimeout(430);
+ await page.screenshot({path:'test-results/six.jpg',scale:'css'});
+ // Exercise the other blast tiers and every five-card effect with legal opening hands.
+ for(const [kind,h,level] of [
+  ['炸弹',[1,10,19,36],1],['炸弹',[1,10,19,28,36],3],
+  ['炸弹',[1,10,19,28,36,37],4],['炸弹',[1,10,19,28,36,37,38],5],
+  ['顺子',[1,2,3,4,14]],['同花',[1,2,3,4,7]],['葫芦',[1,10,19,4,13]],['同花顺',[1,2,3,4,5]]
+ ]){
+  await page.evaluate(h=>{
+   for(const f of framesList){
+    const p={hands:[h,[6,8],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0],passes:0,rev:0,sips:1};
+    f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2],uid:h.join('-'),score:[0,0,0],p}})});
+   }
+  },h);
+  await click(0,kind);await click(0,'出牌');
+  if(level)await expect(c.locator('.lmBlast')).toHaveAttribute('data-level',String(level));
+  else await expect(c.locator('.lmAccent')).toHaveCount(1);
+  await expect(c.locator('.totals98')).toBeVisible();
+ }
  expect(errors).toEqual([]);
 });

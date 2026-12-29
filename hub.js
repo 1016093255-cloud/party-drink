@@ -679,6 +679,7 @@ function receive({value,seat:i}){
  if(!r.seats.includes(i))return;
  if(t==='chat'){if(typeof x==='string'&&x.length<=120)showChatLine(safe(i),x);return}
  if(r.p){
+   if(t==='lmGift'&&r.id==='longmen'){cards97().longmen().gift(r,i,x);return}
    if(t==='poker'){if(!cards97().step(r,i,x))return}
    else if(t==='pSkip'){if(!cards97().skip(r,x))return}
    else return

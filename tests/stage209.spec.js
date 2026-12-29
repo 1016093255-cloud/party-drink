@@ -26,7 +26,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='../stage209.html?v=214#table';
+   frame.src='../stage209.html?v=215#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;

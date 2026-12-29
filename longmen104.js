@@ -6,8 +6,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const face=c=>c<36?suits[suit(c)]+ranks[c%9]:c<52?suits[(c-36)%4]+['10','J','Q','K'][Math.floor((c-36)/4)]:c===52?'小王':'大王';
  const straights=[[9,1,2,3,4],[1,2,3,4,5],[2,3,4,5,6],[3,4,5,6,7],[4,5,6,7,8]];
  const labels=['单张','对子','三条','顺子','同花','葫芦','同花顺','炸弹'];
- let chosen=[], displayed='', dealt='', memo, saved={extras:[],sips:1}, voice=true;
- function speak(text){if(!voice||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
+ let chosen=[], displayed='', previous, memo, saved={extras:[],sips:1}, voice=true;
+ function speak(text){if(!voice||document.hidden||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
  const rankText=r=>r===9?'A':String(r+1);
  const rangeText=rs=>{
   const unique=[...new Set(rs)].sort((a,b)=>a-b);
@@ -30,11 +30,11 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  }
  const counts=cards=>range(10).map(r=>cards.filter(c=>!wild(c)&&rank(c)===r).length);
  const bombLevel=(natural,wilds)=>natural===4?wilds+2:wilds-(3-natural);
- function bombs(hand,single){
+ function bombs(hand){
   const groups=counts(hand),j=hand.filter(wild),maxNatural=Math.max(...groups),target=maxNatural>=4?4:maxNatural>=3?3:maxNatural>=2?2:1;
   return groups.flatMap((n,r)=>{
    if(n!==target)return [];
-   if(!n||n<4&&(n+j.length<4||n===1&&!single))return [];
+   if(!n||n<4&&(n+j.length<4))return [];
    const cards=hand.filter(c=>wild(c)||rank(c)===r);
    return [{cards,kind:7,score:16*bombLevel(n,j.length)+r,blasts:bombLevel(n,j.length),natural:n===4&&j.length===0,naturalRank:r}]
   })
@@ -58,14 +58,14 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  function options(r){
   const p=r.p,hand=p.hands[r.turn],last=p.last;
   if(memo?.p===p&&memo.rev===p.rev)return memo.value;
-  const all=bombs(hand,p.single[r.turn]),pure=all.filter(b=>b.natural);
+  const all=bombs(hand);
   const next=r.seats[(r.seats.indexOf(r.turn)+1)%r.seats.length];
   
   const normal=[],reserved=[];
-  const bombRanks=new Set(all.map(b=>b.naturalRank));
-  const keep=(cards)=>!all.length||(!cards.some(wild)&&(all.length>1||!cards.some(c=>!wild(c)&&bombRanks.has(rank(c)))))&&
-   !cards.some(c=>!wild(c)&&counts(hand)[rank(c)]>=4&&cards.filter(x=>!wild(x)&&rank(x)===rank(c)).length<4)&&
-   (!all.length||pure.length>1||!cards.some(wild));
+  // A normal play must leave at least one maximal bomb intact and every pure four intact.
+  const groups=counts(hand);
+  const keep=cards=>!all.length||(!cards.some(c=>wild(c)||groups[rank(c)]===4)&&
+   all.some(b=>cards.every(c=>rank(c)!==b.naturalRank)));
   const highest=Math.max(...hand.filter(c=>!wild(c)&&keep([c])).map(c=>rank(c)*4+suit(c)));
   let could=false;
   function scan(cards,start,size){
@@ -73,7 +73,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
     if(!p.rev&&!cards.includes(1))return;
     const play=ordinary(cards);
     if(!play||!beats(play,last)||size===1&&p.hands[next].length===1&&Number.isFinite(highest)&&play.score!==highest)return;
-    could=true;
+    if(!cards.some(wild))could=true;
     if(keep(cards))normal.push({...play,cards});
     return
    }
@@ -83,13 +83,11 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   for(const b of all){
    if(!p.rev&&!b.cards.includes(1))continue;
    if(beats(b,last))reserved.push(b);
-   if(b.natural&&pure.length>1){
-    const a={...b,cards:b.cards.filter(c=>!wild(c)),score:32+b.score%16,blasts:2,naturalRank:b.naturalRank};
-    if(a.cards.length<b.cards.length&&beats(a,last)&& (p.rev||a.cards.includes(1)))reserved.push(a)
-   }
   }
-  const forceHigherPure=last?.kind===7&&last.blasts===2&&reserved.some(b=>b.naturalRank>last.naturalRank);
-  const value={plays:normal.concat(reserved),pass:!!last&&!normal.length&&!forceHigherPure};
+  const hard=reserved.some(b=>groups[b.naturalRank]===4&&
+   (last?.kind!==7||last.blasts<2||last.blasts===2&&b.naturalRank>last.naturalRank));
+  const forced=!!last&&!normal.length&&reserved.length>0&&(hard||could&&last.kind!==0);
+  const value={plays:normal.concat(reserved),forced,pass:!!last&&!normal.length&&!forced};
   memo={p,rev:p.rev,value};return value
  }
  function settings(online){
@@ -123,14 +121,14 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    const play=plays.find(a=>a.cards.length===m.k.length&&a.cards.every(c=>m.k.includes(c)));
    if(!play)return false;
    p.last=play;p.leader=i;p.passes=0;
-   speak(nm(i)+' 出了 '+playText(play));
+
    if(play.blasts){p.blasts+=play.blasts;p.by[i]+=play.blasts}
    p.hands[i]=p.hands[i].filter(c=>!play.cards.includes(c));
-   if(p.hands[i].length===1)speak(nm(i)+' 报单');
+   speak(nm(i)+' 出了 '+playText(play)+(p.hands[i].length===1?'，报单':!p.hands[i].length?'，出完牌':''));
    if(!p.hands[i].length){
     const peak=Math.max(...r.seats.map(j=>p.hands[j].length));
     const reverse=r.seats.length===4&&peak===1&&r.seats.filter(j=>j!==i).every(j=>p.hands[j].length===1);
-    r.done=true;r.out=nm(i)+' 出完手牌';speak(nm(i)+' 出完牌');
+    r.done=true;r.out=nm(i)+' 出完手牌';
     p.drinks=r.seats.map(j=>({i:j,sips:(reverse?j===i:p.hands[j].length===peak)?p.sips:0}));
     p.reverse=reverse
    }
@@ -143,42 +141,168 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const byType=new Map();
   for(const play of available?.plays||[])if(!byType.has(play.kind)||byType.get(play.kind).score>play.score)byType.set(play.kind,play);
   const arranged=[...byType.values()].sort((a,b)=>(b.kind===7?-1:b.cards.length)-(a.kind===7?-1:a.cards.length)||a.score-b.score);
-  const suggestion=arranged[0]?.cards||[];
-  if(displayed!==key){displayed=key;chosen=[...suggestion]}
-  const ordered=suggestion.concat(hand.filter(c=>!suggestion.includes(c)).sort((a,b)=>Number(wild(a))-Number(wild(b))||rank(a)-rank(b)||a-b));
-  // Deal the opening hand once for each room. Later plays must leave the remaining hand still.
-  const animate=dealt!==r.uid&&!r.done;dealt=r.uid;
-  const shortcuts='<div class="lmVoice110"><button class="lmVoiceButton" data-voice="toggle">🔊 语音 '+(voice?'开':'关')+'</button></div>'+arranged.map(play=>button('p97',labels[play.kind],'type:'+play.kind,'lmShortcut')).join('');
-  const color=c=>c===52||c<36&&[0,2].includes(suit(c))||c>=36&&c<52&&[0,2].includes((c-36)%4)?' red110':'';
-  const lmCardButton=(c,cls)=>{const joker=c>=52,logicalSuit=c<36?suit(c):(c-36)%4,src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+assetSuit[logicalSuit]+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp';return '<button class="'+cls+'" data-do="p97" data-v="pick:'+c+'"><img class="realCard97" src="'+src+'" alt="'+face(c)+'"></button>'};
-  const rows=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.hands[i].length===1?'🚨 报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</span></div>').join('');
-  return (r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'')+
-   '<section class="felt97 lmTable"><div class="head97"><b>💣 当局 '+p.blasts+' 炸</b><span>底牌 '+p.bottom+' 张</span></div><div class="result">'+rows+'</div>'+
-   (r.done?'': '<p><b>'+(mine?'轮到你':nm(r.turn)+' 出牌')+'</b></p>'+
-   help(p.last?labels[p.last.kind]+(p.last.blasts?' · '+p.last.blasts+' 炸':'')+' · '+p.last.cards.map(face).join(' '):p.rev?'自由出牌':'首手必须包含 ♦2')+
-   '<div class="lmCards'+(animate?' lmDeal110':'')+'">'+ordered.map((c,i)=>'<div style="--deal-delay:'+i*45+'ms">'+lmCardButton(c,'lmCard'+(chosen.includes(c)?' selected':'')+(wild(c)?' wild':'')+color(c))+'</div>').join('')+'</div>'+(shortcuts?'<div class="lmShortcuts" aria-label="按牌型选牌">'+shortcuts+'</div>':'')+
-   (mine?'<div class="lmActions">'+button('p97','出牌','lay')+button('p97','提示','hint')+(available.pass?button('p97','过','pass'):'')+'</div>'+help(available.pass?'可以选择过牌':'有牌必须接'):'') )+'</section>'
+
+  if(displayed!==key){displayed=key;chosen=[]}
+  const ordered=[...hand].sort((a,b)=>Number(wild(a))-Number(wild(b))||rank(a)-rank(b)||a-b);
+
+  const card=(c,cls)=>{const joker=c>=52,logicalSuit=c<36?suit(c):(c-36)%4,src=joker?'./cards/'+(c===53?'joker-red':'joker-black')+'.webp':'./cards/s'+assetSuit[logicalSuit]+'r'+(c<36?c%9:9+Math.floor((c-36)/4))+'.webp';return '<'+(cls?'button':'span')+' class="lmFace '+(cls||'')+'" data-card="'+c+'" '+(cls?'data-do="p97" data-v="pick:'+c+'" aria-pressed="'+chosen.includes(c)+'"':'')+'><img draggable="false" src="'+src+'" alt="'+face(c)+'"></'+(cls?'button':'span')+'>'};
+  const at=r.seats.indexOf(me),opponents=at<0?r.seats:r.seats.slice(at+1).concat(r.seats.slice(0,at));
+  const seat=i=>'<div class="lmSeat '+(i===r.turn&&!r.done?'active':'')+'" data-seat="'+i+'"><b>'+nm(i)+'</b><small>'+(p.hands[i].length===1?'报单':p.hands[i].length+' 张')+' · '+p.by[i]+' 炸</small></div>';
+  const last=p.last,played=last?'<div class="lmPile" style="--n:'+last.cards.length+'">'+last.cards.map(c=>card(c)).join('')+'</div><strong>'+nm(p.leader)+' · '+playText(last)+'</strong>':'<div class="lmPack"></div><strong>'+(p.rev?'自由出牌':'首手必须包含 ♦2')+'</strong>';
+  const status=mine?(available.forced?'必须出炸':available.pass?(available.plays.length?'可炸或过':'可以过牌'):'轮到你'):nm(r.turn)+' 出牌';
+  const end=r.done?'<div class="box totals98"><strong>'+(p.reverse?'三家报单，赢家自己喝':r.out)+'</strong><div class="result">'+p.drinks.map(d=>'<div><b>'+nm(d.i)+'</b><span>剩 '+p.hands[d.i].length+' 张</span><em>'+(d.sips?d.sips+' 口':'免杯')+'</em></div>').join('')+'</div></div>':'';
+  const act=(name,op,off=false)=>'<button data-do="p97" data-v="'+op+'" '+(off?'disabled':'')+'>'+name+'</button>';
+  const before=previous;
+  previous={uid:r.uid,rev:p.rev,leader:p.leader,last,rects:positions()};
+  const snapshot=previous;
+  queueMicrotask(()=>{if(previous===snapshot)mount(r,before,snapshot)});
+  return '<section class="lmBoard '+(r.done?'finished':'')+'"><div class="lmTop">'+button('home','‹ 大厅')+'<b>龙门锄大地</b>'+act(voice?'语音 开':'语音 关','toggle')+'<button data-tour="longmen">规则</button></div><div id="away96"></div>'+
+   '<div class="lmFelt"><div class="lmRivals">'+opponents.map(seat).join('')+'</div>'+
+   '<div class="lmCentre"><small>当局 '+p.blasts+' 炸　·　底牌 '+p.bottom+' 张</small>'+played+'</div>'+
+   (r.done?'':'<div class="lmStatus">'+seat(me)+'<strong role="status">'+status+'</strong><div class="lmBear"></div></div>')+'</div>'+
+   (r.done?'<div class="lmBear"></div>'+end:'<div class="lmTools">'+(mine?arranged.map(x=>act(labels[x.kind],'type:'+x.kind)).join(''):'等待出牌')+'</div>'+
+   '<div class="lmHand" style="--n:'+Math.max(2,hand.length)+'">'+ordered.map(c=>card(c,'inHand'+(wild(c)?' wild':''))).join('')+'</div>'+
+   '<div class="lmControls">'+act('过','pass',!available?.pass)+act('提示','hint',!available?.plays.length)+act('出牌','lay',!available?.plays.length)+'</div>')+'</section>'
+ }
+ const board=()=>document.querySelector('.lmBoard');
+ const positions=()=>new Map([...document.querySelectorAll('.lmHand button')].map(b=>[+b.dataset.card,b.getBoundingClientRect()]));
+ function paint(){
+  board()?.querySelectorAll('.lmHand button').forEach(b=>b.setAttribute('aria-pressed',chosen.includes(+b.dataset.card)));
+ }
+ function bindHand(el){
+  let drag;
+  const pick=e=>{
+   const list=[...el.children],x=e.clientX;
+   const end=Math.max(0,list.findLastIndex(b=>b.getBoundingClientRect().left<=x));
+   const next=new Set(drag.initial);
+   for(let i=Math.min(end,drag.at);i<=Math.max(end,drag.at);i++)
+    drag.remove?next.delete(+list[i].dataset.card):next.add(+list[i].dataset.card);
+   chosen=[...next];paint()
+  };
+  el.onpointerdown=e=>{
+   const b=e.target.closest('[data-card]');
+   if(!b||!e.isPrimary||e.button!==0)return;
+   drag={id:e.pointerId,initial:chosen,at:[...el.children].indexOf(b),remove:chosen.includes(+b.dataset.card)};
+   el.setPointerCapture(e.pointerId);pick(e)
+  };
+  el.onpointermove=e=>{if(drag?.id===e.pointerId)pick(e)};
+  el.onpointercancel=()=>{if(drag){chosen=drag.initial;paint();drag=null}};
+  el.onlostpointercapture=el.onpointerup=()=>{drag=null};
+  el.onclick=e=>{if(e.detail)e.stopPropagation()}
+ }
+ let audio;
+ function unlock(){
+  try{
+   if(!voice||!window.AudioContext)return;
+   audio??=new AudioContext();
+   if(audio.state==='suspended')audio.resume().catch(()=>{})
+  }catch{}
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('[data-do=start]')&&document.getElementById('lmSips'))unlock()
+ });
+ function sound(type){
+  if(!voice||!audio||audio.state!=='running')return;
+  const duration=type==='bomb'?.36:.075;
+  const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*duration),audio.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*(1-i/data.length)**3*.35;
+  const filter=audio.createBiquadFilter();filter.frequency.value=type==='bomb'?320:3400;
+  filter.connect(audio.destination);
+  for(let i=0;i<(type==='deal'?12:1);i++){
+   const src=audio.createBufferSource();src.buffer=buf;src.connect(filter);src.start(audio.currentTime+i*.1)
+  }
+ }
+ function mount(r,before,snap){
+  const el=board();if(!el)return;
+  const hand=el.querySelector('.lmHand'),bear=el.querySelector('.lmBear'),svg=document.querySelector('#bear95 svg');
+  if(bear&&svg){const copy=svg.cloneNode(true);copy.querySelectorAll('[id]').forEach(n=>n.id+='Table');copy.innerHTML=copy.innerHTML.replace(/#(plush95|clip95[\w-]+)/g,'#$1Table');bear.append(copy)}
+  if(hand&&me===r.turn)bindHand(hand);
+  el.onpointerdown=unlock;
+  if(r.done&&bear){
+   el.querySelector('.totals98').prepend(bear);
+   bear.classList.add(snap.leader===me?'won':'lost')
+  }
+  if(document.hidden||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const first=before?.uid!==r.uid;
+  if(!first&&before.rev===snap.rev)return;
+  const anim=(node,frames,duration,delay=0)=>node.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.75,.27,1)'});
+  const delta=(a,b)=>'translate('+(a.left+a.width/2-b.left-b.width/2)+'px,'+(a.top+a.height/2-b.top-b.height/2)+'px)';
+  const seat=i=>el.querySelector('[data-seat="'+i+'"]')?.getBoundingClientRect();
+  if(first&&r.p.rev===0&&hand){
+   const pack=el.querySelector('.lmPack'),src=pack.getBoundingClientRect();
+   anim(pack,[{transform:'rotate(-14deg)'},{transform:'rotate(12deg)'},{transform:'none'}],260);
+   for(const side of [-1,1]){
+    const half=document.createElement('i');half.className='lmBack';pack.append(half);
+    anim(half,[{transform:'none'},{transform:'translateX('+side*32+'px) rotate('+side*14+'deg)'},{transform:'none'}],260).onfinish=()=>half.remove()
+   }
+   sound('deal');
+   r.seats.forEach((i,j)=>{
+    const dest=seat(i);
+    for(let k=0;k<r.p.hands[i].length;k++){
+     const delay=220+(k*r.seats.length+j)*32;
+     if(i===me){
+      const b=hand.children[k],t=delta(src,b.getBoundingClientRect());
+      anim(b,[{transform:t+' rotate(-18deg) scale(.6)',opacity:0},{opacity:1,offset:.18},{transform:'none'}],320,delay);
+      anim(b.firstChild,[{transform:'rotateY(90deg)'},{transform:'none'}],145,delay+175)
+     }else{
+      const back=document.createElement('i');back.className='lmBack';pack.append(back);
+      anim(back,[{opacity:0},{opacity:1,offset:.15},{transform:delta(dest,src)+' rotate(22deg) scale(.48)',opacity:0}],300,delay).onfinish=()=>back.remove()
+     }
+    }
+   });
+   return
+  }
+  if(bear){
+   const alert=r.p.hands[me]?.length===1;
+   bear.title=alert?'报单':'';
+   if(!r.done&&alert)bear.insertAdjacentHTML('afterbegin','<b>报单</b>');
+   anim(bear,[{transform:'rotate(-8deg)'},{transform:'rotate(8deg)'},{transform:'none'}],520)
+  }
+  if(r.done){
+   const result=el.querySelector('.totals98');
+
+   result.querySelectorAll('.result>div').forEach((row,i)=>anim(row,[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],220,300+i*90))
+  }
+  if(first||snap.rev!==before.rev+1||!snap.last||snap.last===before.last)return;
+  const bomb=snap.last.kind===7;
+  sound(bomb?'bomb':'play');
+  el.querySelectorAll('.lmPile span').forEach((b,i)=>{
+   const src=snap.leader===me?snap.rects.get(+b.dataset.card):seat(snap.leader);
+   if(src)anim(b,[{transform:delta(src,b.getBoundingClientRect())+' scale(.68)',opacity:.25},{transform:'scale(1.08)',offset:.8},{transform:'none'}],270,i*16)
+  });
+  if(snap.leader===me)hand?.querySelectorAll('button').forEach(b=>{
+   const src=snap.rects.get(+b.dataset.card);
+   if(src)anim(b,[{transform:delta(src,b.getBoundingClientRect())},{transform:'none'}],240)
+  });
+  if([4,5,6].includes(snap.last.kind))anim(el.querySelector('.lmPile'),[{filter:'brightness(1)'},{filter:'brightness(1.32) drop-shadow(0 0 8px #ffcf68)'},{filter:'none'}],480,210);
+  if(bomb){
+   const centre=el.querySelector('.lmCentre');
+   for(let i=0;i<18;i++){
+    const spark=document.createElement('i');spark.className='lmSpark';centre.append(spark);
+    anim(spark,[{transform:'scale(.3)'},{opacity:1,offset:.25},{transform:'rotate('+i*20+'deg) translateX('+Math.min(145,72+snap.last.blasts*15)+'px)',opacity:0}],430,220).onfinish=()=>spark.remove()
+   }
+   anim(centre,[{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],145,230);
+   if(bear)anim(bear,[{transform:'scaleY(.65)'},{transform:'none'}],390,200)
+  }
  }
  function click(r,v){
-  if(r.turn!==me||r.done)return;
+
   const [op,k]=v.split(':');
-  if(op==='toggle'){voice=!voice;return render()}
+  if(op==='toggle'){voice=!voice;if(!voice)window.speechSynthesis?.cancel();board().querySelector('[data-v=toggle]').textContent=voice?'语音 开':'语音 关';return} if(r.turn!==me||r.done)return;
   if(op==='pick'){
    const c=Number(k);if(!r.p.hands[me].includes(c))return;
-   chosen=chosen.includes(c)?chosen.filter(i=>i!==c):chosen.concat(c);return render()
+   chosen=chosen.includes(c)?chosen.filter(i=>i!==c):chosen.concat(c);return paint()
   }
   const a=options(r);
   if(op==='type'){
    const candidates=a.plays.filter(x=>x.kind===Number(k)).sort((x,y)=>x.score-y.score);
    if(!candidates.length)return;
    const at=candidates.findIndex(x=>x.cards.length===chosen.length&&x.cards.every(c=>chosen.includes(c)));
-   chosen=candidates[(at+1)%candidates.length].cards;return render()
+   chosen=candidates[(at+1)%candidates.length].cards;return paint()
   }
-  if(op==='hint'){chosen=(a.plays.find(x=>x.kind!==7)||a.plays[0])?.cards||[];return render()}
-  if(op==='lay'&&!a.plays.some(x=>x.cards.length===chosen.length&&x.cards.every(c=>chosen.includes(c))))return showToast('这组牌不能出，请按提示检查牌型和保炸规则');
+  if(op==='hint'){chosen=(a.plays.find(x=>x.kind!==7)||a.plays[0])?.cards||[];return paint()}
+  if(op==='lay'&&!a.plays.some(x=>x.cards.length===chosen.length&&x.cards.every(c=>chosen.includes(c)))){board().querySelector('[role=status]').textContent=a.forced?'必须出炸':'请重新选牌';return}
   if(op==='lay'||op==='pass'&&a.pass)send('poker',{op,k:chosen,rev:r.p.rev},r)
  }
  return {settings,start,step,table,click,options,remember:r=>{saved={extras:r.p.extras,sips:r.p.sips}}}
 };
-
-

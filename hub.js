@@ -847,7 +847,7 @@ function render(){
     }else actions=(me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待庄家开启下一局'));
     actions+=button('home','回到大厅')
    }
-   hub.innerHTML=h+cards97().table(r)+(r.done?dock(actions):help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   hub.innerHTML=(id==='longmen'?'':h)+cards97().table(r)+(r.done?dock(actions):id==='longmen'?'':help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
    if(dealerGame&&r.done&&me===r.p.bank){
     const bar=hub.querySelector('.actionDock');
     bar.classList.add('dealerActions');

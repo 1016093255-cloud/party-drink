@@ -189,6 +189,8 @@ test('体验版龙门三端牌桌',async({page})=>{
  await click(0,'提示');await click(0,'出牌');
  await page.waitForTimeout(470);
  await expect(c.locator('.lmBlast b')).toHaveText('两炸2');
+ await expect(c.locator('.lmVfxCanvas')).toHaveCount(1);
+ expect(await c.evaluate(()=>window.__lmFx215Active)).toBeTruthy();
  await page.screenshot({path:'test-results/finishblast.jpg',scale:'css'});
  await expect(c.locator('.lmBlast')).toHaveCount(0);
  await page.setViewportSize({width:390,height:796});

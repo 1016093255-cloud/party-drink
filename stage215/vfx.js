@@ -4,15 +4,15 @@
  function play(fx,level,text){
   if(!A.complete){A.onload=()=>play(fx,level,text);return}
   const c=document.createElement('canvas'),d=devicePixelRatio||1,w=innerWidth,h=innerHeight;
-  c.width=w*d;c.height=h*d;c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:949;pointer-events:none';
-  const x=c.getContext('2d');x.scale(d,d);document.body.append(c);
+  c.className='lmVfxCanvas';c.width=w*d;c.height=h*d;c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:949;pointer-events:none';
+  const x=c.getContext('2d');x.scale(d,d);document.body.append(c);window.__lmFx215Active=true;
   const r=fx.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,start=performance.now(),dur=1500;
   function sprite(id,px,py,size,alpha=1,ang=0){
    x.save();x.globalAlpha=alpha;x.translate(px,py);x.rotate(ang);x.globalCompositeOperation='screen';
    const s=A.width/2;x.drawImage(A,(id%2)*s,Math.floor(id/2)*s,s,s,-size/2,-size/2,size,size);x.restore()
   }
   function frame(now){
-   const u=(now-start)/1000;if(u>1.55){c.remove();return}
+   const u=(now-start)/1000;if(u>1.55){c.remove();window.__lmFx215Active=false;return}
    x.clearRect(0,0,w,h);
    const fade=clamp((1.45-u)*4),scale=Math.min(innerWidth*.8,360)*(1+level*.05);
    x.save();x.translate(cx,cy);

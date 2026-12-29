@@ -735,3 +735,11 @@ body:not(:has(.lmBoard)) .lmFlight{display:none}
  42%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:1}
  100%{transform:translate(calc(var(--dx)*1.17),calc(var(--dy) + 32px)) rotate(calc(var(--rot) + 120deg)) scale(.45);opacity:0}
 }
+#hub .lmMenu.giving>div{grid-template-columns:repeat(6,1fr);gap:6px}
+#hub .lmMenu.giving [data-item]{grid-column:span 2;padding:0}
+#hub .lmMenu.giving [data-item]:nth-child(4){grid-column:2/span 2}
+.lmFlight.lmReaction{width:1px;height:1px;display:grid;place-items:center;color:#ffe07a}
+.lmReaction span{position:absolute;line-height:1}
+.lmReaction.poop{color:#bada68}
+.lmReaction.like:before{content:'';position:absolute;width:92px;height:92px;border-radius:50%;background:radial-gradient(#fffbc3,#ffb00055 48%,transparent 70%);animation:lmWave .72s both}
+@media(max-height:380px){.lmFlight.lmReaction{scale:.8}}

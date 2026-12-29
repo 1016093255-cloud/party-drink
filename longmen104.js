@@ -10,7 +10,8 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  const prefs={sound:true,motion:true,gifts:true};
  try{for(const k in prefs)prefs[k]=window.localStorage?.getItem('lm206.'+k)!=='off'}catch{}
  const moving=()=>prefs.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
- const props=['🍅','🍻','🌹','👍'];
+ const props=['🍅','🍻','🌹','👍','💩'];
+ const giftTypes=['tomato','cheers','rose','like','poop'];
  let nextGift=0;
 
  function speak(text){if(window.replayingTable||!voice||document.hidden||!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=1.05;window.speechSynthesis.speak(u)}
@@ -222,6 +223,22 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  });
  function sound(type,lag=0,tier=1){
   if(!prefs.sound||!audio||audio.state!=='running')return;
+  const hits={
+   cheers:[[.115,1540,1500,.065],[.12,2370,2320,.036],[.4,1490,1450,.043]],
+   rose:[[0,630,1660,.04],[.105,930,1980,.028]],
+   like:[[0,300,870,.1],[.08,510,1180,.065]],
+   poop:[[.05,200,48,.18],[.14,152,35,.13],[.23,115,47,.085]]
+  }[type];
+  if(hits){
+   for(const [delay,hz,end,volume] of hits){
+    const t=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+    osc.frequency.setValueAtTime(hz,t);osc.frequency.exponentialRampToValueAtTime(end,t+.13);
+    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(volume,t+.005);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.29);
+    osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.3)
+   }
+   return
+  }
   if(type==='splat'){
    // A short thump followed by a scattering of wet pops.
    for(const [delay,hz,level] of [[0,330,.19],[.035,760,.085],[.083,550,.06],[.124,860,.04]]){
@@ -258,18 +275,19 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const path=[{transform:'translate('+dx+'px,'+dy+'px) scale(.48) rotate(-40deg)'},
    {transform:'translate('+dx*.46+'px,'+(dy*.46-arc)+'px) scale(1.24) rotate(18deg)',offset:.54},
    {transform:'scale(1)'}];
-  item.animate(cls==='gift'?[...path.slice(0,2),{transform:'scale(1)',offset:.7},{transform:'scale(1.5)',opacity:0}]:path,
+  item.animate(path,
    {duration:ms,easing:'ease-in'}).onfinish=()=>{
     if(!item.isConnected)return;
     item.remove();
     onHit?.()
    }
  }
- function tomatoHit(uid,to){
+ function giftHit(uid,to,j){
   // The seat node may have been replaced by another play during flight.
   const seat=board()?.querySelector('[data-seat="'+to+'"]');
   if(!seat||previous?.uid!==uid||!prefs.gifts||document.hidden||!moving())return;
   const rect=seat.getBoundingClientRect();
+  if(j!==0)return celebrate(rect,to,j);
   const splat=document.createElement('div');
   splat.className='lmFlight lmSplat';
   splat.dataset.target=to;
@@ -299,19 +317,69 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   splat.onanimationend=e=>{if(e.target===splat)splat.remove()};
   setTimeout(()=>splat.remove(),1200)
  }
+ function celebrate(rect,to,j){
+  const type=giftTypes[j],fx=document.createElement('div');
+  fx.className='lmFlight lmReaction '+type;
+  fx.dataset.target=to;fx.setAttribute('aria-hidden','true');
+  fx.style.left=rect.left+rect.width/2+'px';
+  fx.style.top=rect.top+rect.height/2+'px';
+  document.body.append(fx);
+  const piece=(icon,size,frames,ms,delay=0)=>{
+   const part=document.createElement('span');
+   part.textContent=icon;part.style.fontSize=size+'px';fx.append(part);
+   part.animate(frames,{duration:ms,delay,easing:'ease-out',fill:'both'})
+  };
+  const scatter=(icons,count,radius)=>{
+   for(let k=0;k<count;k++){
+    const a=k*Math.PI*2/count,d=radius*(.8+k%3*.12);
+    const x=Math.cos(a)*d,y=Math.sin(a)*d*.8;
+    const pos=(m,drop)=>'translate('+x*m+'px,'+(y*m+drop)+'px) rotate('+k*33*m+'deg)';
+    piece(icons[k%icons.length],12+k%4*2,[
+     {transform:'scale(.2)',opacity:0},
+     {transform:pos(.76,-8),opacity:1,offset:.32},
+     {transform:pos(1,0),opacity:1,offset:.58},
+     {transform:pos(1.23,j===2?38:14),opacity:0}
+    ],750+k%4*50,80+k%3*25)
+   }
+  };
+  if(type==='cheers'){
+   for(const side of [-1,1]){
+    const cup=(x,angle)=>'translateX('+side*x+'px) rotate('+side*angle+'deg) scaleX('+side+')';
+    piece('🍺',43,[cup(37,12),cup(18,-22),cup(24,-4),cup(18,-16),cup(23,0)].map(transform=>({transform})),850)
+   }
+   scatter(['🫧','✦','🍺','✧'],12,61)
+  }else if(type==='rose'){
+   for(const side of [-1,1,0]){
+    piece('🌹',side?40:52,[{transform:'translateY(14px) scale(.18)',opacity:0},
+     {transform:'translateX('+side*20+'px) rotate('+side*32+'deg) scale(1.2)',opacity:1,offset:.48},
+     {transform:'translateX('+side*17+'px) rotate('+side*23+'deg)'}],660,side?90:0)
+   }
+   scatter(['🌸','💕','🌷'],13,68)
+  }else if(type==='like'){
+   scatter(['✨','⭐','👍'],12,63);
+   piece('👍',56,[{transform:'scale(.5) rotate(-25deg)'},{transform:'scale(1.42) rotate(8deg)'},{transform:'scale(.92)'},{transform:'translateY(-6px) scale(1.1)'}],620)
+  }else{
+   scatter(['🟤','💨','💩'],11,59);
+   piece('💩',55,[{transform:'scale(1)'},{transform:'translateY(12px) scale(1.55,.46)'},{transform:'translateY(-6px) scale(.92,1.16)'},{transform:'scale(1)'}],530);
+   for(const x of [-20,0,20])piece('〰',18,[{transform:'translate('+x+'px,-12px) rotate(90deg)',opacity:0},{opacity:1,offset:.36},{transform:'translate('+(x+7)+'px,-59px) rotate(110deg)',opacity:0}],710,230)
+  }
+  sound(type);
+  fx.animate([{opacity:1,offset:.73},{opacity:0}],{duration:1090}).onfinish=()=>fx.remove();
+  setTimeout(()=>fx.remove(),1400)
+ }
  function gift(r,i,x){
   const el=board();
   if(window.replayingTable||!el||previous?.uid!==r.uid||document.hidden||!prefs.gifts||!r.seats.includes(x?.to)||i===x.to||!Number.isInteger(x.j)||!props[x.j])return;
   const find=j=>el.querySelector('[data-seat="'+j+'"]');
   const a=find(i),b=find(x.to);if(!a||!b)return;
-  if(x.j===0&&moving()&&a.animate){
-   fly(a,b,props[0],'tomato',490,()=>tomatoHit(r.uid,x.to));
+  if(moving()&&a.animate){
+   fly(a,b,x.j===1?'🍺':props[x.j],giftTypes[x.j],490,()=>giftHit(r.uid,x.to,x.j));
    return
   }
   const tag=document.createElement('span');tag.className='lmGiftLabel';
   tag.textContent=props[x.j];tag.title=nm(i)+' 送给 '+nm(x.to);
   b.querySelector('.lmGiftLabel')?.remove();b.append(tag);
-  if(moving()&&a.animate){fly(a,b,props[x.j],'gift',770);tag.style.animationDelay='540ms'}
+
   setTimeout(()=>tag.remove(),1500);
   sound('gift')
  }
@@ -481,6 +549,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
   const give=op==='give';
   const items=give?props:['语音','音效','特效','互动'];
   const keys=['voice','sound','motion','gifts'];
+  box.classList.toggle('giving',give);
   box.innerHTML='<strong>'+(give?'送给 '+nm(to):'牌桌设置')+'</strong><div>'+items.map((v,j)=>{
    const on=j?prefs[keys[j]]:voice;
    return '<button data-item="'+j+'" '+(give?'':'aria-pressed="'+on+'"')+'>'+v+(give?'':on?' 开':' 关')+'</button>'

@@ -15,7 +15,7 @@ test('龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='./index.html?v=207#table';
+   frame.src='./index.html?v=208#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -71,6 +71,25 @@ test('龙门三端牌桌',async({page})=>{
  await click(0,'与水勇互动');await click(0,'🍅');
  await expect(c.locator('.lmFlight.tomato')).toHaveCount(1);
  await checkSplat(1,'tomato');
+ for(const [icon,type] of [['🍻','cheers'],['🌹','rose'],['👍','like'],['💩','poop']]){
+  if(type==='like')await page.setViewportSize({width:844,height:390});
+  await click(0,'与水勇互动');
+  await page.screenshot({path:'test-results/gifts.jpg',scale:'css'});
+  await click(0,icon);
+  await Promise.all(clients.map(async f=>{
+   const hit=f.locator('.lmReaction.'+type+'[data-target="1"]');
+   await hit.waitFor({state:'attached',timeout:2500});
+   expect(await hit.evaluate(el=>{
+    const a=el.getBoundingClientRect(),b=document.querySelector('[data-seat="1"]').getBoundingClientRect();
+    return Math.abs(a.left+a.width/2-b.left-b.width/2)<2&&Math.abs(a.top+a.height/2-b.top-b.height/2)<2&&el.children.length>=12
+   })).toBe(true)
+  }));
+  await page.waitForTimeout(290);
+  await page.screenshot({path:'test-results/'+type+'.jpg',scale:'css'});
+  await expect(c.locator('.lmReaction')).toHaveCount(0);
+ }
+ await page.setViewportSize({width:390,height:796});
+ await page.waitForTimeout(160);
  await expect(c.locator('.lmHand button')).toHaveCount(14);
  const first=await c.locator('.lmHand button').first().boundingBox();
  expect(first.height/first.width).toBeCloseTo(1.716,2);

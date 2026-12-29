@@ -15,7 +15,7 @@ test('龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='./index.html?v=206#table';
+   frame.src='./index.html?v=207#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -53,8 +53,24 @@ test('龙门三端牌桌',async({page})=>{
  await click(0,'特效 开');
  await expect(c.locator('.lmBoard')).toHaveClass(/still/);
  await click(0,'特效 关');await click(0,'音效 关');await click(0,'关闭');
+ async function checkSplat(target,shot){
+  await Promise.all(clients.map(async f=>{
+   const impact=f.locator('.lmSplat[data-target="'+target+'"]');
+   await f.waitForFunction(()=>document.querySelector('.lmSplat')!==null,null,{timeout:2500});
+   expect(await impact.evaluate(el=>{
+    const seat=document.querySelector('[data-seat="'+el.dataset.target+'"]').getBoundingClientRect();
+    const r=el.getBoundingClientRect();
+    return Math.abs(r.left+r.width/2-seat.left-seat.width/2)<2&&Math.abs(r.top+r.height/2-seat.top-seat.height/2)<2&&
+     el.querySelectorAll('i').length===20&&getComputedStyle(el).pointerEvents==='none'&&!document.querySelector('.lmFlight.tomato');
+   })).toBe(true)
+  }));
+  await page.waitForTimeout(145);
+  await page.screenshot({path:'test-results/'+shot+'.jpg',scale:'css'});
+  await Promise.all(clients.map(f=>expect(f.locator('.lmSplat')).toHaveCount(0)))
+ }
  await click(0,'与水勇互动');await click(0,'🍅');
- for(const f of clients)await expect(f.locator('[data-seat="1"] .lmGiftLabel')).toHaveText('🍅');
+ await expect(c.locator('.lmFlight.tomato')).toHaveCount(1);
+ await checkSplat(1,'tomato');
  await expect(c.locator('.lmHand button')).toHaveCount(14);
  const first=await c.locator('.lmHand button').first().boundingBox();
  expect(first.height/first.width).toBeCloseTo(1.716,2);
@@ -63,7 +79,11 @@ test('龙门三端牌桌',async({page})=>{
  await touch('touchStart',6);await touch('touchMove',29);await touch('touchEnd');
  await session.detach();
  await expect(c.locator('[aria-pressed=true]')).toHaveCount(2);
+ await page.setViewportSize({width:844,height:390});
+ await click(1,'与水哥互动');await click(1,'🍅');
  await click(0,'出牌');
+ await checkSplat(0,'tomato-wide');
+ await page.setViewportSize({width:390,height:796});
  for(const f of clients)await expect(f.locator('.lmPile img')).toHaveCount(2);
  await expect(clients[1].getByText('必须出炸')).toBeVisible();
  await click(1,'提示');await click(1,'出牌');
@@ -123,6 +143,10 @@ test('龙门三端牌桌',async({page})=>{
   f.applyMove({group:'hub',seat:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2,3],uid:'epic',score:[0,0,0,0],p:{hands:[[1,10,19,28,36,37,38,39],[11,12],[13,14],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0,0],passes:0,rev:0,sips:1}}})})
  }});
  await click(1,'设置');await click(1,'特效 开');await click(1,'关闭');
+ await click(0,'与水勇互动');await click(0,'🍅');
+ await expect(clients[1].locator('.lmGiftLabel')).toHaveText('🍅');
+ await expect(c.locator('.lmSplat')).toHaveCount(1);
+ await expect(clients[1].locator('.lmSplat')).toHaveCount(0);
  await click(0,'提示');await click(0,'出牌');
  await expect(c.locator('.lmBlast.epic b')).toHaveText('六炸2');
  await expect(clients[1].locator('.lmBlast')).toHaveCount(0);

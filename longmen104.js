@@ -222,17 +222,27 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  });
  function sound(type,lag=0,tier=1){
   if(!prefs.sound||!audio||audio.state!=='running')return;
+  if(type==='splat'){
+   // A short thump followed by a scattering of wet pops.
+   for(const [delay,hz,level] of [[0,330,.19],[.035,760,.085],[.083,550,.06],[.124,860,.04]]){
+    const t=audio.currentTime+delay,osc=audio.createOscillator(),gain=audio.createGain();
+    osc.frequency.setValueAtTime(hz,t);osc.frequency.exponentialRampToValueAtTime(hz*.22,t+.085);
+    gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(level,t+.004);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.105);
+    osc.connect(gain).connect(audio.destination);osc.start(t);osc.stop(t+.11)
+   }
+  }
   const duration=type==='bomb'?.43:type==='gift'?.14:type==='pick'?.03:.075;
   const buf=audio.createBuffer(1,Math.ceil(audio.sampleRate*duration),audio.sampleRate),data=buf.getChannelData(0);
   for(let i=0;i<data.length;i++)data[i]=(Math.random()-.5)*(1-i/data.length)**3*.35;
-  const filter=audio.createBiquadFilter();filter.frequency.value=type==='bomb'?400:type==='gift'?1500:type==='pick'?5200:3400;
+  const filter=audio.createBiquadFilter();filter.frequency.value=type==='bomb'?400:type==='splat'?980:type==='gift'?1500:type==='pick'?5200:3400;
   filter.connect(audio.destination);
   for(let i=0;i<(type==='deal'?12:type==='bomb'?Math.min(3,tier):1);i++){
    const src=audio.createBufferSource();src.buffer=buf;src.connect(filter);src.start(audio.currentTime+lag+i*.1)
   }
  }
- // Keep the burst outside the table DOM so a quick pass cannot cut it short.
- function fly(from,to,icon,cls,ms){
+ // Keep effects outside the table DOM so a quick pass cannot cut them short.
+ function fly(from,to,icon,cls,ms,onHit){
   const center=node=>{
    const b=node.getBoundingClientRect();
    return [b.left+b.width/2,b.top+b.height/2]
@@ -249,13 +259,55 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    {transform:'translate('+dx*.46+'px,'+(dy*.46-arc)+'px) scale(1.24) rotate(18deg)',offset:.54},
    {transform:'scale(1)'}];
   item.animate(cls==='gift'?[...path.slice(0,2),{transform:'scale(1)',offset:.7},{transform:'scale(1.5)',opacity:0}]:path,
-   {duration:ms,easing:'ease-in'}).onfinish=()=>item.remove();
+   {duration:ms,easing:'ease-in'}).onfinish=()=>{
+    if(!item.isConnected)return;
+    item.remove();
+    onHit?.()
+   }
+ }
+ function tomatoHit(uid,to){
+  // The seat node may have been replaced by another play during flight.
+  const seat=board()?.querySelector('[data-seat="'+to+'"]');
+  if(!seat||previous?.uid!==uid||!prefs.gifts||document.hidden||!moving())return;
+  const rect=seat.getBoundingClientRect();
+  const splat=document.createElement('div');
+  splat.className='lmFlight lmSplat';
+  splat.dataset.target=to;
+  splat.setAttribute('aria-hidden','true');
+  splat.style.left=rect.left+rect.width/2+'px';
+  splat.style.top=rect.top+rect.height/2+'px';
+  splat.innerHTML=`<svg viewBox="0 0 120 100">
+   <path fill="#cd1d12" stroke="#8b180f" stroke-width="2" d="M36 35Q42 33 31 14Q29 5 39 13Q55 39 62 20Q69 2 72 17Q68 37 90 24Q115 7 104 24Q79 43 99 43Q124 45 108 52Q82 56 94 69Q111 87 95 81Q74 65 73 79Q71 103 63 84Q59 62 44 81Q28 99 34 81Q48 60 22 70Q0 78 11 65Q36 49 18 47Q-3 39 10 35Q24 35 36 35Z"/>
+   <ellipse cx="60" cy="49" rx="33" ry="24" fill="#ff4222"/>
+   <path fill="#f22310" d="M28 49Q48 35 60 50Q79 31 92 46Q86 71 60 70Q34 69 28 49"/>
+   <path fill="none" stroke="#ffaf79" stroke-width="4" stroke-linecap="round" d="M35 40Q40 34 49 33M76 38L80 40"/>
+   <path fill="#559625" stroke="#345d13" stroke-width="1.5" d="M59 34L45 28L57 28L53 16L63 26L76 21L69 31L82 33L67 36L62 44Z"/>
+   <g fill="#ffe898"><ellipse cx="46" cy="53" rx="3" ry="1.8"/><ellipse cx="54" cy="60" rx="2" ry="3"/><ellipse cx="74" cy="53" rx="3.6" ry="2"/></g>
+  </svg>`;
+  for(let j=0;j<20;j++){
+   const bit=document.createElement('i');
+   const angle=(j*137.5)*Math.PI/180;
+   const distance=Math.min(94,innerHeight*.2,innerWidth*.22)*(.66+(j%4)*.13);
+   const dx=Math.cos(angle)*distance,dy=Math.sin(angle)*distance*.8;
+   bit.style.setProperty('--dx',dx+'px');bit.style.setProperty('--dy',dy+'px');
+   bit.style.setProperty('--rot',j*137.5+'deg');
+   bit.style.animationDuration=480+j%5*56+'ms';
+   splat.append(bit)
+  }
+  document.body.append(splat);
+  sound('splat');
+  splat.onanimationend=e=>{if(e.target===splat)splat.remove()};
+  setTimeout(()=>splat.remove(),1200)
  }
  function gift(r,i,x){
   const el=board();
   if(window.replayingTable||!el||previous?.uid!==r.uid||document.hidden||!prefs.gifts||!r.seats.includes(x?.to)||i===x.to||!Number.isInteger(x.j)||!props[x.j])return;
   const find=j=>el.querySelector('[data-seat="'+j+'"]');
   const a=find(i),b=find(x.to);if(!a||!b)return;
+  if(x.j===0&&moving()&&a.animate){
+   fly(a,b,props[0],'tomato',490,()=>tomatoHit(r.uid,x.to));
+   return
+  }
   const tag=document.createElement('span');tag.className='lmGiftLabel';
   tag.textContent=props[x.j];tag.title=nm(i)+' 送给 '+nm(x.to);
   b.querySelector('.lmGiftLabel')?.remove();b.append(tag);

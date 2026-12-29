@@ -721,3 +721,17 @@ body:not(:has(.lmBoard)) .lmFlight{display:none}
  #hub .lmBoard:not(.finished) .lmPile{--w:clamp(32px,8vh,48px)}
  #hub .lmBoard .lmSeat{padding-block:2px;font-size:12px}
 }
+/* Tomato impact stays centered on the recipient, independent of the hand controls. */
+.lmFlight.tomato{line-height:1}
+.lmFlight.lmSplat{width:clamp(75px,22vmin,115px);aspect-ratio:6/5;filter:drop-shadow(0 3px 3px #38120466);animation:lmSplatter .94s both}
+.lmSplat svg{display:block;width:100%;height:100%;animation:lmSquash .32s ease-out both}
+.lmSplat i{position:absolute;top:50%;left:50%;width:13%;height:8%;border-radius:40% 75% 65% 45%;background:#f53414;box-shadow:inset 0 2px #ff8760,0 1px #971406;animation:lmSpray ease-out both}
+.lmSplat i:nth-child(3n){width:7%;height:5%;background:#ffdc87;box-shadow:none}
+.lmSplat i:nth-child(4n){width:9%;height:10%;background:#e02009}
+@keyframes lmSplatter{0%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
+@keyframes lmSquash{0%{transform:scale(.45,.6)}32%{transform:scale(1.25,.87)}62%{transform:scale(.94,1.08)}100%{transform:scale(1)}}
+@keyframes lmSpray{
+ 0%{transform:translate(-50%,-50%) rotate(var(--rot)) scale(.5)}
+ 42%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:1}
+ 100%{transform:translate(calc(var(--dx)*1.17),calc(var(--dy) + 32px)) rotate(calc(var(--rot) + 120deg)) scale(.45);opacity:0}
+}

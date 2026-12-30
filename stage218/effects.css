@@ -1,0 +1,5 @@
+@media(prefers-reduced-motion:reduce){.lmBombFlight{display:none}}
+.lmVfxCanvas{overflow:hidden!important}.lmBlast{z-index:953!important}.lmBlast b{position:relative;z-index:3;color:#fff4ad!important;text-shadow:0 2px 0 #321400,0 0 2px #000,2px 2px 0 #000!important;filter:none!important}.lmBlast.lmNova .shock,.lmBlast.lmNova .fire,.lmBlast.lmNova .smoke,.lmBlast.lmNova .ember,.lmBlast.lmNova .lmRays,.lmBlast.lmNova .lmBolt,.lmBlast.lmNova .lmOrbit,.lmBlast.lmNova .lmCrown{display:none!important}
+.lmBlast .shock,.lmBlast .fire,.lmBlast .smoke,.lmBlast .ember{display:none!important}
+.lmBlast i{display:none!important}
+.lmBlast:before,.lmBlast:after{display:none!important}

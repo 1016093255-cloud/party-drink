@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "create-game-vfx": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "7efd7f27c26086362ae4a72275f28b2cb97769672ced91c2909cb3c0ad141be8",
+      "skillPath": "agent-skills/game-development/create-game-vfx/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
+    "optimize-web-animations": {
+      "commit": "e822e1e038c94172ed35ecf986c81249795bb7a8",
+      "computedHash": "6de055f884822f1117010d24e1e678f0cfd2d24e527abce0ea75bd34d3d48718",
+      "skillPath": "agent-skills/codex/optimize-web-animations/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

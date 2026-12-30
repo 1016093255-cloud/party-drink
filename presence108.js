@@ -32,7 +32,7 @@
     indicator.hidden = false;
     indicator.textContent = '在线人数连接中';
     const script = document.createElement('script');
-    script.src = './mqtt.min.js';
+    script.src = './mqtt.min.js?v=223';
     script.onerror = () => {
       started = false;
       indicator.textContent = '在线人数暂不可用';

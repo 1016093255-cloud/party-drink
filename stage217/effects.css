@@ -1,0 +1,3 @@
+@media(prefers-reduced-motion:reduce){.lmBombFlight{display:none}}
+
+.lmBlast.lmNova .shock,.lmBlast.lmNova .fire,.lmBlast.lmNova .smoke,.lmBlast.lmNova .ember,.lmBlast.lmNova .lmRays,.lmBlast.lmNova .lmBolt,.lmBlast.lmNova .lmOrbit,.lmBlast.lmNova .lmCrown{display:none!important}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'party-drink-ios-v221';
+const CACHE_NAME = 'party-drink-ios-v222';
 const ASSETS = ['./holdem111.js?v=221','./presence108.js?v=221','./bank110.js?v=221','./longmen104.js?v=221','./fish99.js?v=221','./poker97.js?v=221','./bear95.jpg','./room9.js?v=221','./hub.js?v=221','./hub.css?v=221','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./stage209.html?v=221','./stage221/vfx.js?v=221','./stage221/longmen.js?v=221','./stage221/effects.css?v=221','./index.html?v=221','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg','./dice/die1.webp','./dice/die2.webp','./dice/die3.webp','./dice/die4.webp','./dice/die5.webp','./dice/die6.webp', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

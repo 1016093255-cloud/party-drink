@@ -3,3 +3,4 @@
 .lmBlast .shock,.lmBlast .fire,.lmBlast .smoke,.lmBlast .ember{display:none!important}
 .lmBlast i{display:none!important}
 .lmBlast:before,.lmBlast:after{display:none!important}
+.lmBlast.epic:before{content:none!important;display:none!important;background:none!important}.lmBlast{animation:none!important;background:none!important}

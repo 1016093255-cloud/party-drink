@@ -1,0 +1,7 @@
+@media(prefers-reduced-motion:reduce){.lmBombFlight{display:none}}
+.lmFelt{position:relative!important;overflow:hidden!important}
+.lmBlast{position:absolute!important;left:50%!important;top:50%!important;translate:-50% -50%!important;z-index:953!important;animation:none!important;background:none!important}
+.lmBlast i,.lmBlast:before,.lmBlast:after{display:none!important;content:none!important}
+.lmBlast b{position:relative;z-index:3;color:#fff4ad!important;text-shadow:0 2px 0 #321400,0 0 2px #000,2px 2px 0 #000!important;filter:none!important}
+.lmVfxCanvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;overflow:hidden!important;z-index:950!important}
+.lmVersionStamp{position:absolute;right:5px;top:4px;z-index:999;color:#fff1a8;background:#25150caa;border:1px solid #ffd76a88;border-radius:4px;padding:1px 4px;font:700 9px/1 system-ui;pointer-events:none}

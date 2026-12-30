@@ -136,8 +136,8 @@
  const lmPreviewVersion=new URLSearchParams(location.search).get('v');
  if(lmPreviewVersion==='212')document.write('<link rel="stylesheet" href="stage212/effects.css"><script src="stage212/effects.js"><\/script>');
  if(lmPreviewVersion==='214')document.write('<link rel="stylesheet" href="stage212/effects.css"><link rel="stylesheet" href="stage214/effects.css"><script src="stage212/effects.js"><\/script>');
- if(['215','216','217','218','219'].includes(lmPreviewVersion))document.write('<link rel="stylesheet" href="stage212/effects.css"><link rel="stylesheet" href="stage214/effects.css"><link rel="stylesheet" href="stage215/effects.css"><link rel="stylesheet" href="stage219/effects.css"><script src="stage212/effects.js"><\/script><script src="stage'+lmPreviewVersion+'/vfx.js"><\/script>');
- if(['211','212','214','215','216','217','218','219'].includes(lmPreviewVersion))document.write('<link rel="stylesheet" href="stage211/motion.css">');
+ if(['215','216','217','218','219','220'].includes(lmPreviewVersion))document.write('<link rel="stylesheet" href="stage212/effects.css"><link rel="stylesheet" href="stage214/effects.css"><link rel="stylesheet" href="stage215/effects.css"><link rel="stylesheet" href="stage220/effects.css"><script src="stage212/effects.js"><\/script><script src="stage'+lmPreviewVersion+'/vfx.js"><\/script>');
+ if(['211','212','214','215','216','217','218','219','220'].includes(lmPreviewVersion))document.write('<link rel="stylesheet" href="stage211/motion.css">');
  if(['210','211','212','214','215','216','217'].includes(lmPreviewVersion)){
   document.write('<link rel="preload" href="stage210/back.svg" as="image"><link rel="stylesheet" href="stage210/table.css">');
  }
@@ -2499,8 +2499,9 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="stage209/room.js?v=215"></script><script src="fish99.js?v=208"></script><script>document.write('<script src="'+(['215','216','217','218','219'].includes(lmPreviewVersion)?'stage'+lmPreviewVersion+'/longmen.js?v='+lmPreviewVersion:lmPreviewVersion==='214'?'stage214/longmen.js?v=214':['211','212'].includes(lmPreviewVersion)?'stage211/longmen.js?v=212':'stage209/longmen.js?v=209')+'"><\/script>')</script><script src="bank110.js?v=208"></script><script src="holdem111.js?v=208"></script><script src="poker97.js?v=208"></script><script src="presence108.js?v=208"></script><script src="hub.js?v=208"></script></body>
+<script src="stage209/room.js?v=220"></script><script src="fish99.js?v=208"></script><script>document.write('<script src="'+(['215','216','217','218','219','220'].includes(lmPreviewVersion)?'stage'+lmPreviewVersion+'/longmen.js?v='+lmPreviewVersion:lmPreviewVersion==='214'?'stage214/longmen.js?v=214':['211','212'].includes(lmPreviewVersion)?'stage211/longmen.js?v=212':'stage209/longmen.js?v=209')+'"><\/script>')</script><script src="bank110.js?v=208"></script><script src="holdem111.js?v=208"></script><script src="poker97.js?v=208"></script><script src="presence108.js?v=208"></script><script src="hub.js?v=208"></script></body>
 </html>
+
 
 
 

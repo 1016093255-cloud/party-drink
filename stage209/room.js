@@ -113,7 +113,7 @@ const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
 const requestedVersion=new URLSearchParams(location.search).get('v');
-const previewVersion=['210','211','212','214','215','216','217','218','219'].includes(requestedVersion)?requestedVersion:'209';
+const previewVersion=['210','211','212','214','215','216','217','218','219','220'].includes(requestedVersion)?requestedVersion:'209';
 const url=()=>location.origin+location.pathname+'?v='+previewVersion+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{
  if(window.welcomePending){window.addEventListener('welcomeaccepted',openLobby,{once:true});return}
@@ -538,5 +538,6 @@ el('leave').onclick=()=>{
  setTimeout(()=>{attempt++;peer?.destroy();location.replace(location.href.split('#')[0]);location.reload()},180)
 };
 })();
+
 
 

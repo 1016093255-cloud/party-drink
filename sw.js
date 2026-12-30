@@ -1,5 +1,5 @@
-const CACHE_NAME = 'party-drink-ios-v208';
-const ASSETS = ['./holdem111.js?v=208','./presence108.js?v=208','./bank110.js?v=208','./longmen104.js?v=208','./fish99.js?v=208','./poker97.js?v=208','./bear95.jpg','./room9.js?v=208','./hub.js?v=208','./hub.css?v=208','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./index.html?v=208','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg','./dice/die1.webp','./dice/die2.webp','./dice/die3.webp','./dice/die4.webp','./dice/die5.webp','./dice/die6.webp', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'party-drink-ios-v221';
+const ASSETS = ['./holdem111.js?v=221','./presence108.js?v=221','./bank110.js?v=221','./longmen104.js?v=221','./fish99.js?v=221','./poker97.js?v=221','./bear95.jpg','./room9.js?v=221','./hub.js?v=221','./hub.css?v=221','./mqtt.min.js','./peer.js','./qr.js','./0.js','./1.js','./', './index.html','./stage209.html?v=221','./stage221/vfx.js?v=221','./stage221/longmen.js?v=221','./stage221/effects.css?v=221','./index.html?v=221','./fishdice/face0.jpg','./fishdice/face1.jpg','./fishdice/face2.jpg','./fishdice/face3.jpg','./fishdice/face4.jpg','./fishdice/face5.jpg','./dice/die1.webp','./dice/die2.webp','./dice/die3.webp','./dice/die4.webp','./dice/die5.webp','./dice/die6.webp', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -18,7 +18,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.open(CACHE_NAME).then(cache=>cache.match(event.request)).then(cached => cached || fetch(event.request).then(resp => {
+    caches.open(CACHE_NAME).then(cache=>cache.match(event.request)).then(cached => cached || fetch(event.request, {cache:'reload'}).then(resp => {
       if (resp && resp.status === 200 && resp.type === 'basic') {
         const clone = resp.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
@@ -27,6 +27,7 @@ self.addEventListener('fetch', event => {
     }).catch(() => caches.match('./index.html')))
   );
 });
+
 
 
 

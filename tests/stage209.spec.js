@@ -26,7 +26,7 @@ test('体验版龙门三端牌桌',async({page})=>{
    window.partyConfig={names,me,seed:12};
    const frame=document.createElement('iframe');
    frame.style='position:fixed;inset:0;width:100%;height:100%;border:none';
-   frame.src='../stage209.html?v=215#table';
+   frame.src='../stage209.html?v=216#table';
    window.playMove=a=>{
     const seat=window.actor;
     if(JSON.parse(a.value).t==='key')return;
@@ -191,6 +191,14 @@ test('体验版龙门三端牌桌',async({page})=>{
  await expect(c.locator('.lmBlast b')).toHaveText('两炸2');
  await expect(c.locator('.lmVfxCanvas')).toHaveCount(1);
  expect(await c.evaluate(()=>window.__lmFx215Active)).toBeTruthy();
+ const canvasPaint=await c.locator('.lmVfxCanvas').evaluate(el=>{
+  const ctx=el.getContext('2d'),d=ctx.getImageData(0,0,el.width,el.height).data;
+  let alpha=0;for(let i=3;i<d.length;i+=4)if(d[i]>8)alpha++;
+  return {width:el.width,height:el.height,alpha};
+ });
+ expect(canvasPaint.width).toBeGreaterThan(0);
+ expect(canvasPaint.height).toBeGreaterThan(0);
+ expect(canvasPaint.alpha).toBeGreaterThan(100);
  await page.screenshot({path:'test-results/finishblast.jpg',scale:'css'});
  await expect(c.locator('.lmBlast')).toHaveCount(0);
  await page.setViewportSize({width:390,height:796});

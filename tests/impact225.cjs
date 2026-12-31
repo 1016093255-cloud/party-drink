@@ -1,4 +1,4 @@
-// Run with node tests/impact224.cjs [base URL]. Only the parent transport is simulated.
+// Run with node tests/impact225.cjs [base URL]. Only the parent transport is simulated.
 const {webkit,devices}=require('@playwright/test');
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const base=process.argv[2]||'http://127.0.0.1:4283/';
@@ -10,15 +10,15 @@ const dir='test-results/'+(base.startsWith('https')?'online':'local')+'-webkit';
   const page=await browser.newPage({...devices['iPhone 13'],viewport:{width:390,height:844}});
   page.on('pageerror',e=>console.log('error',e.message));
   page.setDefaultTimeout(12000);
-  await page.route('**/fixture224.html',r=>r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><body></body>'}));
-  await page.goto(base+'fixture224.html');
+  await page.route('**/fixture225.html',r=>r.fulfill({contentType:'text/html',body:'<meta name="viewport" content="width=device-width,initial-scale=1"><body></body>'}));
+  await page.goto(base+'fixture225.html');
   await page.evaluate(async()=>{
    window.partyConfig={names:['水哥','水勇','水毛'],me:0,seed:12};
    window.canStartHub=window.partyPresent=()=>true;
    window.tableReady=()=>{};
    const el=document.createElement('iframe');
    el.style='position:fixed;inset:0;border:0;width:100%;height:100%';
-   el.src='./v224.html?v=224#table';
+   el.src='./v225.html?v=225#table';
    window.playMove=a=>{if(JSON.parse(a.value).t!=='key')el.contentWindow.applyMove({...a,seat:0})};
    await new Promise(r=>{el.onload=r;document.body.append(el)});
   });
@@ -28,8 +28,19 @@ const dir='test-results/'+(base.startsWith('https')?'online':'local')+'-webkit';
     const p={hands:[hand,[6,8],[15,16]],single:[],bottom:0,blasts:0,by:[0,0,0],passes:0,rev:1,sips:1};
     window.applyMove({group:'hub',seat:0,idx:0,value:JSON.stringify({t:'new',x:{id:'longmen',dealer:0,turn:0,seats:[0,1,2],uid:name,score:[0,0,0],p}})});
    },{name,hand});
-   await f.getByText('v224',{exact:true}).waitFor();
+   await f.getByText('v225',{exact:true}).waitFor();
    await page.waitForTimeout(2100);
+   if(name==='两炸5'){
+    for(const [j,label] of [[6,'水牛勇'],[7,'2027 新年快乐'],[8,'水鱼毛']]){
+     await f.evaluate(({j,name})=>window.applyMove({group:'hub',seat:1,idx:0,value:JSON.stringify({t:'lmGift',x:{j,to:0},r:name})}),{j,name});
+     await f.waitForSelector('.roomGift225[data-phase=hit]');
+     await page.waitForTimeout(j===7?265:85);
+     assert.equal(await f.locator('.giftWords225').innerText(),label);
+     await page.screenshot({path:dir+'-pet-'+j+'.png',scale:'css'});
+     await f.waitForSelector('.roomGift225',{state:'detached'});
+     assert.equal(await f.locator('.giftWords225').count(),0);
+    }
+   }
    for(const button of ['炸弹','出牌'])await f.getByRole('button',{name:button,exact:true}).click();
    await f.waitForFunction(()=>document.querySelector('.lmImpact223[data-phase=burst]'));
    await page.screenshot({path:dir+'-'+name+'.png',scale:'css'});

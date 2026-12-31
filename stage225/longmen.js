@@ -266,7 +266,6 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    royal:[[.24,580,1600,.04],[.38,1460,1480,.038],[.39,2190,2180,.025]],
    cheers:[[.115,1540,1500,.065],[.12,2370,2320,.036],[.4,1490,1450,.043]],
    rose:[[0,630,1660,.04],[.105,930,1980,.028]],
-   like:[[0,300,870,.1],[.08,510,1180,.065]],
    poop:[[.05,200,48,.18],[.14,152,35,.13],[.23,115,47,.085]]
   }[type];
   if(hits){
@@ -491,7 +490,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  function menu(r,op,to){
   const box=board().querySelector('.lmMenu');
   const give=op==='give';
-  const items=give?[0,1,5,2,3,4]:['语音','音效','特效','互动'];
+  const items=give?[0,1,5,2,6,7,8,4]:['语音','音效','特效','互动'];
   const keys=['voice','sound','motion','gifts'];
   box.classList.toggle('giving',give);
   box.innerHTML='<strong>'+(give?'送给 '+nm(to):'牌桌设置')+'</strong><div>'+items.map((v,j)=>{

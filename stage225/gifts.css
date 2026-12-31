@@ -1,0 +1,39 @@
+#hub .lmBoard .lmMenu.giving{
+ margin:auto;width:min(94vw,402px);padding:14px;text-align:center;border:2px solid #edc584;
+ background:linear-gradient(150deg,#34354e,#19192e);border-radius:20px;
+ box-shadow:inset 0 0 0 3px #77614d,0 12px 34px #05041188
+}
+#hub .lmMenu.giving strong{font-size:20px;text-shadow:0 2px 2px #311704}
+#hub .lmBoard .lmMenu.giving>div{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hub .lmBoard .lmMenu.giving [data-item]{
+ grid-column:auto;position:relative;grid-template-columns:minmax(0,1fr);display:grid;place-items:center;height:clamp(52px,12vh,88px);
+ background:radial-gradient(#42415b,#1d1e31 80%);border:1px solid #74738e;padding:4px
+}
+#hub .lmMenu.giving [data-item] img{width:100%;height:clamp(42px,12vh - 10px,72px);object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 3px #09081780)}
+#hub .lmMenu.giving [data-item]:active{background:#655042;transform:scale(.95)}
+#hub .lmBoard .lmMenu.giving .close{width:84%;height:40px;background:linear-gradient(#ffe8a5,#eba13f);color:#472810;font-size:17px;border:2px solid #facf81;box-shadow:0 3px #84502d}
+.roomGift225{position:fixed;z-index:10020;pointer-events:none;translate:-50% -50%}
+@media(max-height:380px){#hub .lmBoard .lmMenu.giving{padding:9px}#hub .lmBoard .lmMenu.giving .close{height:30px}}
+
+#hub .lmMenu.giving .pet img{height:clamp(34px,12vh - 23px,65px);align-self:start}
+#hub .lmMenu.giving .pet span{
+ position:absolute;right:3px;bottom:2px;pointer-events:none;white-space:nowrap;
+ padding:2px 5px;border-radius:7px;background:#552a19;color:#fff1b6;
+ border:1px solid #efb55c99;font:700 11px/1.05 system-ui
+}
+#hub .lmMenu.giving [data-item="7"] span{background:#8a1823}
+#hub .lmMenu.giving [data-item="8"] span{background:#093953;color:#affaff;border-color:#55ccef88}
+.giftWords225{
+ position:fixed;z-index:10021;pointer-events:none;white-space:nowrap;text-align:center;
+ font:1000 21px/1.45 system-ui,"Microsoft YaHei",sans-serif;
+ color:#fff1ae;filter:drop-shadow(0 2px 0 #150e14);-webkit-text-stroke:4px #19111b;
+ transform:translate(-50%,-50%)
+}
+.giftWords225:after{
+ position:absolute;inset:0;content:attr(data-words);-webkit-text-stroke:0;
+ background:linear-gradient(#fff 25%,#fff6cd 45%,#ffb82a 82%);
+ background-clip:text;-webkit-background-clip:text;color:transparent
+}
+.giftWords225.sheep{font-size:18px}
+.giftWords225.sheep:after{background-image:linear-gradient(#fff7da 25%,#ffdd56 53%,#ff672d 80%)}
+.giftWords225.fish:after{background-image:linear-gradient(#fff 30%,#bcfaff 50%,#4bc7ff 80%)}

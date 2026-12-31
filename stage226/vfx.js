@@ -7,7 +7,7 @@
     loading=new Promise(resolve=>{
       img.onload=()=>{atlas=img;resolve(true)};
       img.onerror=()=>{loading=null;resolve(false)};
-      img.src='stage223/impact.webp?v=232';
+      img.src='stage223/impact.webp?v=233';
     });
     return loading;
   }
@@ -17,7 +17,7 @@
     if(!felt.querySelector('.lmVersionStamp')){
       const stamp=document.createElement('span');
       stamp.className='lmVersionStamp';
-      stamp.textContent='v232';
+      stamp.textContent='v233';
       felt.append(stamp);
       preload();
     }

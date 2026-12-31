@@ -88,7 +88,7 @@
     observer.observe(ds,{attributes:true,subtree:true,attributeFilter:['data-ready']})
    }).catch(()=>{})
   });
-  return '<section class="fish227 maida229 lmFelt '+(p.opened?'mdOpening':'')+'"><span class="lmVersionStamp">v232</span>'+players+stage+'<div class="fishControls">'+controls+'</div></section>'+
+  return '<section class="fish227 maida229 lmFelt '+(p.opened?'mdOpening':'')+'"><span class="lmVersionStamp">v233</span>'+players+stage+'<div class="fishControls">'+controls+'</div></section>'+
    (p.opened?'<div class="box totals98 fishBill mdBill"></div>':'')
  }
  window.Maida229={render,gift:TablePlayers.gift,valid,halves}

@@ -677,6 +677,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='holdem'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='maida'&&uid===r.uid){Maida229.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
  if(!r||r.uid!==uid||r.done)return;
@@ -825,6 +826,10 @@ function refreshAway(){
    html+=button('pass96','跳过暂离玩家');
  if(missing.length&&(parent.canStartHub()||me===r.dealer))
    html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
+ if(r.id==='holdem'){
+  hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
+  html=missing.length&&(parent.canStartHub()||me===r.dealer)?button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局'):''
+ }
  box.innerHTML=html
 }
 window.refreshAway=refreshAway;

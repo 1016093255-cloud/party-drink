@@ -1,0 +1,80 @@
+/* All overrides belong to the hold'em table. */
+#hub:has(.txTable){max-width:680px;margin:auto;padding:6px 10px}
+#hub:has(.txTable)>.sub{margin:0}
+#hub:has(.txTable)>h2{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:21px}
+#hub:has(.txTable)>h2 .lmVersionStamp{position:static;color:#ffdb90;background:#584526;border-radius:12px;padding:2px 9px;font-size:12px}
+#hub:has(.txTable)>h2+p{margin:2px 0 6px;font-size:13px}
+body:has(.txTable) #chatDock128{inset:117px max(calc((100vw - 650px)/2),14px) auto auto!important;width:280px;max-width:90vw}
+body:has(.txTable) #chatDock128:has(#chatBody128[hidden]){width:auto;padding:0;border:0;box-shadow:none;background:transparent}
+body:has(.txTable) #chatToggle128{display:block;margin:0;border:1px solid #e0b86e;border-radius:20px;padding:0 12px;min-height:0;height:32px;font-size:13px}
+#hub .txTable.lmFelt{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ width:100%;min-height:calc(100dvh - 224px - env(safe-area-inset-bottom));padding:15px 13px;gap:9px;margin:5px auto;
+ color:#f4fff9;text-align:center;border-radius:25px;border:2px solid #c1a06a;
+ background:radial-gradient(ellipse at 48% 53%,#207768,#0d5147 63%,#08352f);
+ box-shadow:inset 0 0 40px #012826b0,inset 0 0 0 5px #10372f,inset 0 0 0 6px #b6a66e70
+}
+#hub .txTable:after,#hub .txTable>.lmVersionStamp{display:none}
+.txSeats{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+#hub .txSeats button{position:relative;display:grid;align-content:center;gap:2px;flex:0 0 calc((100% + 5px)/var(--cols) - 5px);min-width:0;
+ height:46px;border-radius:11px;border:1px solid #c1ebd442;background:#ffffff13;color:#effff8;padding:1px 2px;margin:0;font-size:13px;opacity:1}
+#hub .txSeats b{display:flex;align-items:center;line-height:18px;gap:2px;min-width:0;white-space:nowrap;justify-content:center}
+.txSeats b em{font:700 11px/15px system-ui;color:#fff7cb;border-radius:4px;background:#46371e80;padding:0 1px}
+.txSeats .txMe em:last-child{color:#b0ffec;background:#063c38}
+.txSeats b span,.txRows b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hub .txSeats small{font-size:11px;line-height:15px;color:#c6e6d9;white-space:nowrap}
+#hub .txSeats .txDealer{background:linear-gradient(130deg,#846131,#4a381b);border:2px solid #f1ce82;color:#ffe9b9}
+#hub .txSeats .txMe{border-color:#6ff0d0;background:#1d826f;box-shadow:inset 0 0 0 1px #7ff0d7}
+#hub .txSeats .txDealer.txMe{border-color:#ffce6a}
+#hub .txSeats .txOut{filter:grayscale(.85);opacity:.62}
+.txTurn:after{content:"";position:absolute;bottom:-3px;left:32%;right:32%;height:4px;background:#ffd477;border-radius:3px}
+.txAway:before{content:"暂离";position:absolute;right:-3px;top:-8px;border-radius:5px;color:white;background:#76495b;font-size:10px;line-height:14px;padding:0 2px}
+.txPot{display:flex;align-items:center;justify-content:center;gap:14px;color:#ffe7a3;font-size:18px}
+.txPot span{font-size:13px;background:#ffffff1f;color:#edfff8;padding:3px 12px;border-radius:20px}
+.txBoard,.txHand{display:flex;justify-content:center;gap:6px;width:100%;perspective:850px}
+.txCard{display:grid;place-items:center;position:relative;width:min(calc((100% - 24px)/5),82px);aspect-ratio:.7;border-radius:6px;box-shadow:0 4px 8px #001d1a80}
+.txHand .txCard{width:min(22vw,95px)}
+.txHand{gap:12px}
+#hub .txCard .lmBack,#hub .txCard .txFront{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;box-sizing:border-box;display:block}
+#hub .txCard .txFront{display:none;filter:brightness(1.09) contrast(1.09);background:ivory}
+#hub .txCard.txUp .lmBack{display:none}
+#hub .txCard.txUp .txFront{display:grid;place-items:center;font-size:19px}
+#hub .txCard .lmBack{border-width:2px}
+.txLabel{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;font-weight:700}
+.txStatus{color:#ffecb7;font-size:14px;line-height:20px}
+.txActions{display:grid;grid-template-columns:.9fr 1.13fr 1fr 1fr .9fr;gap:5px;width:100%}
+#hub .txActions button{background:linear-gradient(#ffcf77,#eda544);color:#42250b;min-width:0;height:48px;border:1px solid #ffe69d96;border-radius:11px;box-shadow:inset 0 -3px #38140124;margin:0;padding:0;font-size:clamp(12px,3.68vw,16px);white-space:nowrap;font-weight:800}
+#hub .txActions [data-v=fold]{background:#c94f4b;color:white}
+#hub .txActions [data-v=call]{background:#356b61;color:white}
+#hub .txActions [data-v=all]{background:#ffce39}
+#hub .txActions button:disabled{filter:grayscale(.68);opacity:.46;cursor:default}
+#hub .txTable.txDone{min-height:0;gap:6px;padding-block:13px}
+#hub .txDone .txSeats button{height:39px;gap:0}
+.txDone .txPot{font-size:15px}
+.txDone .txCard{width:min(16vw,63px)}
+.txDone .txHand .txCard{width:63px}
+.txDone .txLabel{font-size:13px;line-height:16px}
+#hub .txDone .txTitle{overflow:hidden;text-overflow:ellipsis;position:relative;transform:none;z-index:1;font-size:21px;max-width:100%;line-height:28px}
+.txDone:not(.txBusy) .txStatus,.txBusy .txTitle,.txBusy.txDone .txLabel,#hub .txBusy~.txBill,#hub .txBusy~.actionDock,#hub:has(.txTable) .actionSpace{display:none}
+.txDone:not(.txBusy) .txBest,#hub .txDone:not(.txBusy) .txWin{outline:2px solid #ffcf55;box-shadow:0 0 10px #ffc43b;animation:txGold .65s 3 alternate}
+@keyframes txGold{50%{box-shadow:0 0 15px #ffe56a;filter:brightness(1.15)}}
+#hub .txBill{margin:4px auto;text-align:center;padding:6px 9px;font-size:13px}
+.txRows{overflow:auto;max-height:74px;overscroll-behavior:contain;margin:3px 0}
+.txRows>div{display:grid;grid-template-columns:1fr 1.25fr 1.12fr .9fr .7fr;gap:3px;line-height:24px;white-space:nowrap;border-top:1px solid #ffffff12}
+.txPaid{color:#ffdc85}
+#hub .txBill .link101{height:32px;min-height:0;padding:2px;margin:3px 0 0}
+#hub:has(.txTable) .actionDock{position:static;transform:none;display:flex;align-items:center;justify-content:center;gap:5px;width:100%;margin:4px auto;padding:5px}
+#hub:has(.txTable) .actionDock button{flex:1;min-width:0;padding:5px 2px;margin:0;height:41px;min-height:0;font-size:14px}
+#hub:has(.txTable) #away96:not(:empty){text-align:right;height:30px}
+#hub:has(.txTable) #away96 button{margin:0;padding:2px 10px;min-height:0;height:28px;font-size:13px}
+#hub:has(.txDone)>h2+p{display:none}
+#hub:has(.txTable) #away96:not(:empty)~.txBill .txRows{max-height:45px}
+#hub .txTable .fishMenu{margin:auto;width:min(93vw,398px);padding:14px;text-align:center;color:#ffeac0;background:linear-gradient(150deg,#34354e,#19192e);border:2px solid #edc584;border-radius:20px}
+#hub .txTable .fishMenu .close{border-radius:12px}
+#hub .txTable .fishMenu>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hub .txTable .fishMenu [data-item]{grid-column:auto!important;border-radius:12px;position:relative;display:grid;place-items:center;height:84px;background:radial-gradient(#42415b,#1d1e31 80%);border:1px solid #74738e;padding:4px}
+@media(max-height:770px){
+ #hub .txTable.txDone{gap:4px}
+ .txDone .txHand .txCard{width:44px}
+ .txRows{max-height:49px}
+}

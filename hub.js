@@ -318,7 +318,7 @@ const back=document.createElement('button');back.id='hubBack';back.textContent='
 const tours=Object.fromEntries(`holdem|♠ 两张底牌|🃏 五张公共牌|🏆 比最佳五张|每人两张底牌，先从盲注左手开始操作。|可过牌、跟注、加注或弃牌。依次翻三张、一张、一张。|用七张里最佳五张比大小。同牌分底池。
 maida|🎲 选大小|🥂 选酒量|🏆 开盅|4–10 点为小，11–17 点为大。三颗相同为围骰。|买小或买大可选一口、半杯、一杯或两杯。买围骰为三杯。|押中庄家喝，未中自己喝。围骰时仅押围骰的闲家赢。
 yuxiexie|👑 轮流坐庄|🎲 选一个图案|🏆 逐家结算|第一局由房主坐庄，以后按座位轮换。|每位闲家锁定一个图案，庄家开三颗骰。|中几颗庄家记几口，没中闲家记一口。
-sangong|♠ 发三张|👑 比庄家|🏆 逐家结算|各看自己的三张牌。|全是 J、Q、K 算三公，其余按个位点数。|同牌型同点免杯，其他按桌规结算。
+sangong|♠ 自己看牌|👑 闲家比庄|🏆 按赢家赔付|点击或上拖单张牌，也可一键全开。闲家准备后，庄家同时亮牌。|A 算 1，10 和 J/Q/K 算 0，取总和个位。三张 J/Q/K 胜点数牌。点数相同或双方都是三公则平局。|经典翻倍按赢家牌型计算。0–8 点 1 口，爆九 2 口，混三公 3 口，同点大三公 4 口。基础模式固定 1 口，平局免喝。
 longmen|♦ 出牌方块|💣 变子组炸|🚨 报单|持有方块2的人首出，第一手必须带它。|所有10和启用的变子都能组炸，按炸数再按点数比较。|有普通牌能接就要接，保炸和接一炸有例外。剩牌最多者结算。
 shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
 cardbomb|本局炸弹 8|♠ 5 安全|💥 ♥ 8|从 A 至 K 随机指定一个危险点数。|轮到你时点翻一张，没踩雷就传给下一位。|四种花色都算，第一张撞中该点数的牌结束本局。
@@ -673,10 +673,11 @@ function receive({value,seat:i}){
    if(text)showChatLine(safe(i),text);
    return
  }
- if(t==='new'&&games[x.id]&&(x.dealer===i||(x.id==='maida'&&r?.id==='maida'&&uid===r.uid&&r.done&&i===r.p?.bank&&r.seats.includes(x.dealer)&&x.seats.includes(x.dealer)&&x.p?.bank===x.dealer))){
+ if(t==='new'&&games[x.id]&&(x.dealer===i||((x.id==='maida'||x.id==='sangong')&&r?.id===x.id&&uid===r.uid&&r.done&&i===r.p?.bank&&r.seats.includes(x.dealer)&&x.seats.includes(x.dealer)&&x.p?.bank===x.dealer))){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='sangong'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='holdem'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='maida'&&uid===r.uid){Maida229.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
@@ -685,7 +686,9 @@ function receive({value,seat:i}){
  if(t==='chat'){if(typeof x==='string'&&x.length<=120)showChatLine(safe(i),x);return}
  if(r.p){
    if(t==='lmGift'&&r.id==='longmen'){cards97().longmen().gift(r,i,x);return}
-   if(t==='poker'){if(!cards97().step(r,i,x))return}
+   if(t==='poker'){if(!cards97().step(r,i,x))return;
+    if(r.id==='sangong'&&x.op==='pick'&&view===uid&&Sangong234.refresh(r))return
+   }
    else if(t==='pSkip'){if(!cards97().skip(r,x))return}
    else return
  }
@@ -707,6 +710,7 @@ function receive({value,seat:i}){
  if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x.out||x;r.cups=r.id==='king'?[x.who]:[]}
  }
+ if(r?.done&&r.id==='sangong'&&board101.open)board101.close();
  if(r?.done)post101(r);
  if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
@@ -826,7 +830,7 @@ function refreshAway(){
    html+=button('pass96','跳过暂离玩家');
  if(missing.length&&(parent.canStartHub()||me===r.dealer))
    html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
- if(r.id==='holdem'){
+ if(r.id==='holdem'||r.id==='sangong'){
   hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
   html=missing.length&&(parent.canStartHub()||me===r.dealer)?button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局'):''
  }
@@ -855,6 +859,7 @@ function render(){
       '<button class="opt" data-do="maidaStart" disabled>新庄开局</button>'+go('again','继续开')+button('maidaChange','换庄'):
       help('等待庄家开启下一局');
     }else actions=(me===0?button('fishRules','改桌规'):'')+(lead?go('again','再来一局'):help('等待庄家开启下一局'));
+    if(id==='sangong'&&me===0)actions+=button('fishRules','改桌规');
     actions+=button('home','回到大厅')
    }
    hub.innerHTML=(id==='longmen'?'':h)+cards97().table(r)+(r.done?dock(actions):id==='longmen'?'':help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
@@ -863,7 +868,7 @@ function render(){
     const again=hub.querySelector('[data-do=again]');
     if(again)again.textContent='下一局';
    }
-   if(id==='maida'&&r.done&&me===r.p.bank)hub.querySelector('[data-do=again]').textContent='开启下一局';
+   if((id==='maida'||id==='sangong')&&r.done&&me===r.p.bank)hub.querySelector('[data-do=again]').textContent='开启下一局';
    if(dealerGame&&r.done&&me===r.p.bank){
     const bar=hub.querySelector('.actionDock');
     bar.classList.add('dealerActions');

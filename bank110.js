@@ -18,8 +18,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  function settings(id,online){
   if(id==='maida')return help('三粒骰子买大买小。4–10 为小，11–17 为大，围骰时大小都输，押围骰则赢三杯。先选酒量，庄家摇盅后开骰。');
   if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，三颗骰子直接展示并结算。中几颗庄家记几口，没中的闲家记 1 口，按座位轮庄。');
-  return help('三张 J、Q、K 组成三公，压过点数牌。其余牌相加取个位，A 算 1，10/J/Q/K 算 0。同牌型同点免杯。')+
-   (online&&me===0?'<label>输家口数 <select id="sgBase">'+range(4).map(i=>'<option value="'+i+'" '+(i===(saved[id]??1)?'selected':'')+'>'+(i?i+' 口':'只记分')+'</option>').join('')+'</select></label>':'');
+  return Sangong234.settings(online&&me===0,help)
  }
  function start(r){
   const {id,seats}=r,previous=lastBank[id];
@@ -29,14 +28,12 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   r.turn=bank;
   if(id==='yuxiexie')p.dice=range(3).map(()=>one(range(6)));
   else{
+   Sangong234.configure(p);
    const deck=shuffle(range(52));
    for(const i of seats)p.hands[i]=deck.splice(0,3)
   }
  }
- function points(cards){
-  const rs=cards.map(c=>c%13);
-  return rs.every(i=>i>=10)?10:rs.reduce((sum,i)=>sum+(i<9?i+1:0),0)%10
- }
+ const points=cards=>Sangong234.grade(cards).score;
  function shakeSound(){
   const sound=window.Sound;if(!sound||sound.muted)return;
   for(let n=0;n<24;n++)setTimeout(()=>sound.tone(130+Math.random()*150,.055,n%3?'triangle':'square',.035),n*82);
@@ -91,7 +88,8 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   const totals=Object.fromEntries(r.seats.map(j=>[j,0]));
   p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{
    const diff=points(p.hands[j])-points(p.hands[p.bank]);
-   const loser=diff>0?p.bank:diff<0?j:null,amount=diff?p.base:0;
+   const loser=diff>0?p.bank:diff<0?j:null;
+   const amount=diff?Sangong234.amount(p,diff>0?j:p.bank):0;
    if(loser!==null)totals[loser]+=amount;
    return {j,choice:0,hits:0,loser,amount}
   });
@@ -99,9 +97,6 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   r.done=true;p.rev++;lastBank[r.id]=p.bank;saved[r.id]=p.base;
   return true
  }
- const card=c=>'<span class="bankCard realBankCard107"><img class="realCard97" src="./cards/s'+Math.floor(c/13)+'r'+(c%13)+'.webp" alt="'+ranks[c%13]+'"></span>';
- const hand=(p,i)=>'<div class="bankCards">'+p.hands[i].map(card).join('')+'</div>';
- const level=a=>points(a)===10?'三公':points(a)+' 点';
  function die(i,visible,shown){
   if(!shown)return '<div class="dieReal105 dieBack105" aria-hidden="true"><span>?</span></div>';
   return '<div class="dieReal105 '+(visible?'revealed105':'covered105')+'" data-face="'+i+'"><img src="'+faceImage(i)+'" alt="'+faces[i]+'骰面"><b>'+faces[i]+'</b></div>'
@@ -111,19 +106,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   if(r.id==="yuxiexie")return FishTable227.render(r,{me,nm,faces,faceImage,choice,button,send});
   const p=r.p;
   if(r.id==='maida')return Maida229.render(r,{me,nm,button,send});
-  const fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
-  const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':'三颗骰子已开盅并完成结算')+'</div></div>':'';
-  const roster=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(i===p.bank?'👑 庄家':Object.hasOwn(p.picks,i)?'已锁定':'等待选择')+'</span></div>').join('');
-  const result=r.done?'<div class="box totals98 bankSettlement105"><strong>逐家结算</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><small>'+(fish?faceLabel(x.choice)+' · 中 '+x.hits+' 颗':level(p.hands[x.j]))+'</small><em>'+(x.amount?nm(x.loser)+' '+x.amount+' 口':'免杯')+'</em></div>').join('')+'</div><strong>本局累计</strong><div class="result">'+p.drinks.map(x=>'<div><b>'+nm(x.i)+'</b><em>'+x.sips+' 口</em></div>').join('')+'</div></div>':'';
-  let controls='';
-  if(!r.done){
-   if(me===p.bank){
-    controls=fish?(!all?help('等全部闲家选择图案'):!p.shaken?button('p97','摇盅','shake','go'):!p.opened?button('p97','开盅','open','go'):help('等待结算')):(all?button('p97','同时亮牌','reveal','go'):help('等全部闲家准备亮牌'));
-   }else controls=locked?help('已选择 '+faceLabel(p.picks[me])):(fish?'<div class="bankChoices">'+faces.map((label,i)=>choice(label,i)).join('')+'</div>':button('p97','准备亮牌','pick:0','go'));
-  }
-  const cards=!fish?(r.done?r.seats:[me]).filter(i=>p.hands[i]).map(i=>'<div><b>'+nm(i)+' · '+level(p.hands[i])+'</b>'+hand(p,i)+'</div>').join(''):'';
-  const next=r.seats[(r.seats.indexOf(p.bank)+1)%r.seats.length];
-  return '<section class="felt97 bank105 '+(!fish&&!r.done&&p.rev===0?'deal97':'')+'"><div class="head97"><b>'+nm(p.bank)+' 坐庄</b><span>'+(r.done?'下一庄 '+nm(next):fish?'🎲 三颗骰':'♠ 三张牌')+'</span></div><div class="result">'+roster+'</div>'+reveal+cards+controls+'</section>'+result
+  return Sangong234.render(r,{me,nm,button,send})
  }
  function click(r,v){
   const [op,k,mm]=v.split(':');

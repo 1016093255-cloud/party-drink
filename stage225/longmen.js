@@ -302,7 +302,10 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
  // Keep effects outside the table DOM so a quick pass cannot cut them short.
  function gift(r,i,x){
   const el=board();
-  if(window.replayingTable||!el||previous?.uid!==r.uid||document.hidden||!prefs.gifts||!r.seats.includes(x?.to)||i===x.to||!Number.isInteger(x.j)||!props[x.j])return;
+  // A fresh relay repair can arrive before the live packet. The room already
+  // deduplicates moves. Never run old gestures during a full iframe replay.
+  if(window.replayingTable&&(!Number.isSafeInteger(x?.sentAt)||x.sentAt<performance.timeOrigin||Math.abs(Date.now()-x.sentAt)>7500))return;
+  if(!el||previous?.uid!==r.uid||document.hidden||!prefs.gifts||!r.seats.includes(x?.to)||i===x.to||!Number.isInteger(x.j)||!props[x.j])return;
   const find=j=>el.querySelector('[data-seat="'+j+'"]');
   const a=find(i),b=find(x.to);if(!a||!b)return;
   window.roomGifts.play(props[x.j],a,()=>previous?.uid===r.uid&&prefs.gifts&&board()?.querySelector('[data-seat="'+x.to+'"]'),
@@ -507,7 +510,7 @@ window.makeLongmen104=({me,nm,shuffle,range,send,button,help,render})=>{
    if(give){
     if(!prefs.gifts){box.querySelector('strong').textContent='请先在设置中开启互动';return}
     if(Date.now()<nextGift){box.querySelector('strong').textContent='稍等一下再送';return}
-    nextGift=Date.now()+1600;box.close();send('lmGift',{to,j},r);return
+    nextGift=Date.now()+1600;box.close();send('lmGift',{to,j,sentAt:Date.now()},r);return
    }
    if(!j)return click(r,'toggle');
    const key=keys[j];prefs[key]=!prefs[key];

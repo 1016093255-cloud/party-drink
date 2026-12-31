@@ -32,9 +32,15 @@ const dir='test-results/'+(base.startsWith('https')?'online':'local')+'-webkit';
    await page.waitForTimeout(2100);
    if(name==='两炸5'){
     for(const [j,label] of [[6,'水牛勇'],[7,'2027 新年快乐'],[8,'水鱼毛']]){
-     await f.evaluate(({j,name})=>window.applyMove({group:'hub',seat:1,idx:0,value:JSON.stringify({t:'lmGift',x:{j,to:0},r:name})}),{j,name});
+     await f.evaluate(({j,name})=>{
+      const send=sentAt=>window.applyMove({group:'hub',seat:1,idx:0,value:JSON.stringify({t:'lmGift',x:{j,to:0,sentAt},r:name})});
+      window.replayingTable=true;
+      try{send(Date.now()-12000);if(j===7)send(Date.now())}finally{window.replayingTable=false}
+      if(j!==7)send(Date.now());
+     },{j,name});
      await f.waitForSelector('.roomGift225[data-phase=hit]');
      await page.waitForTimeout(j===7?265:85);
+     assert.equal(await f.locator('.roomGift225').count(),1);
      assert.equal(await f.locator('.giftWords225').innerText(),label);
      await page.screenshot({path:dir+'-pet-'+j+'.png',scale:'css'});
      await f.waitForSelector('.roomGift225',{state:'detached'});

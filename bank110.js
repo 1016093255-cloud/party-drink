@@ -16,7 +16,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   '<circle cx="31" cy="30" r="23"/><circle cx="31" cy="30" r="14"/><circle cx="24" cy="24" r="3"/><circle cx="38" cy="24" r="3"/><circle cx="24" cy="36" r="3"/><circle cx="38" cy="36" r="3"/>'
  ];
  function settings(id,online){
-  if(id==='maida')return help('三粒骰子买大买小。4–10 为小，11–17 为大，围骰庄家通杀。闲家选择大小和 1–5 倍，确认后等待庄家开骰。');
+  if(id==='maida')return help('三粒骰子买大买小。4–10 为小，11–17 为大，围骰时大小都输，押围骰则赢三杯。先选酒量，庄家摇盅后开骰。');
   if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，三颗骰子直接展示并结算。中几颗庄家记几口，没中的闲家记 1 口，按座位轮庄。');
   return help('三张 J、Q、K 组成三公，压过点数牌。其余牌相加取个位，A 算 1，10/J/Q/K 算 0。同牌型同点免杯。')+
    (online&&me===0?'<label>输家口数 <select id="sgBase">'+range(4).map(i=>'<option value="'+i+'" '+(i===(saved[id]??1)?'selected':'')+'>'+(i?i+' 口':'只记分')+'</option>').join('')+'</select></label>':'');
@@ -57,10 +57,21 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   const p=r.p;
   if(r.id==='maida'){
    if(!m||r.done||!r.seats.includes(i))return false;
-   if(m.op==='bet'&&i!==p.bank&&!p.bets[i]&&['big','small','triple'].includes(m.k?.choice)&&Number.isInteger(m.k?.mult)&&m.k.mult>=1&&m.k.mult<=5){p.bets[i]=m.k;p.rev++;return true}
+   if(m.op==='bet'&&i!==p.bank&&!p.bets[i]&&Maida229.valid(m.k)){
+    p.bets[i]={choice:m.k.choice,tier:m.k.tier};p.rev++;return true
+   }
    const all=r.seats.every(j=>j===p.bank||p.bets[j]);
    if(m.op==='shake'&&i===p.bank&&!p.shaken){p.shaken=true;p.rev++;return true}
-   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened&&Array.isArray(m.dice)&&m.dice.length===3&&m.dice.every(x=>Number.isInteger(Number(x))&&Number(x)>=1&&Number(x)<=6)){p.dice=m.dice.map(Number);p.opened=true;const sum=p.dice.reduce((a,b)=>a+b,0),triple=p.dice.every(x=>x===p.dice[0]),big=!triple&&sum>=11;const totals=Object.fromEntries(r.seats.map(j=>[j,0]));p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{const b=p.bets[j],win=triple?b.choice==='triple':b.choice===(big?'big':'small'),amount=triple&&b.choice==='triple'?5:b.mult;totals[win?p.bank:j]+=amount;return {j,win,amount}});p.drinks=r.seats.map(j=>({i:j,sips:totals[j]}));p.triple=triple;p.sum=sum;r.done=true;p.rev++;lastBank[r.id]=p.bank;return true}
+   if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened&&Array.isArray(m.dice)&&m.dice.length===3&&m.dice.every(x=>Number.isInteger(Number(x))&&Number(x)>=1&&Number(x)<=6)){p.dice=m.dice.map(Number);p.opened=true;const sum=p.dice.reduce((a,b)=>a+b,0),triple=p.dice.every(x=>x===p.dice[0]),big=!triple&&sum>=11;
+    const totals=Object.fromEntries(r.seats.map(j=>[j,{i:j,sips:0,halves:0}]));
+    p.rows=r.seats.filter(j=>j!==p.bank).map(j=>{
+     const b=p.bets[j],win=triple?b.choice==='triple':b.choice===(big?'big':'small');
+     const drink=totals[win?p.bank:j];
+     if(b.tier==='sip')drink.sips++;
+     else drink.halves+=Maida229.halves[b.tier];
+     return {j,win,tier:b.tier}
+    });
+    p.drinks=Object.values(totals);p.triple=triple;p.sum=sum;r.done=true;p.rev++;lastBank[r.id]=p.bank;return true}
    return false
   }
   const fish=r.id==='yuxiexie';
@@ -99,7 +110,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  function table(r){
   if(r.id==="yuxiexie")return FishTable227.render(r,{me,nm,faces,faceImage,choice,button,send});
   const p=r.p;
-  if(r.id==='maida'){const all=r.seats.every(i=>i===p.bank||p.bets[i]);const dice=p.opened?p.dice.map(i=>'<img class="dieReal105" src="./dice/die'+i+'.webp" alt="'+i+'点">').join(''):'<div class="diceCupReal105 '+(p.shaken?'shaking105':'')+'"><span>'+(p.shaken?'摇骰中':'骰盅')+'</span></div>';const bets=r.seats.filter(i=>i!==p.bank).map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.bets[i]?(p.bets[i].choice==='big'?'买大':p.bets[i].choice==='triple'?'买围骰':'买小')+' · '+p.bets[i].mult+' 倍':'等待下注')+'</span></div>').join('');const controls=!r.done?(me===p.bank?(!p.shaken?button('p97','摇骰','shake','go'):all?button('p97','开骰','open','go'):help('已摇骰，等待闲家下注')):p.bets[me]?help('已确认下注，等待庄家开骰'):'<div class="betChoices"><div class="betSide betSmall"><b>买小</b>'+[1,2,3,4,5].map(m=>button('p97','买小 '+m+'倍','bet:small:'+m,'go')).join('')+'</div><div class="betSide betBig"><b>买大</b>'+[1,2,3,4,5].map(m=>button('p97','买大 '+m+'倍','bet:big:'+m,'go')).join('')+'</div><div class="betTriple">'+button('p97','买围骰 · 5倍','bet:triple:5','go')+'</div></div>'):'';const result=r.done?'<div class="box totals98"><strong>'+(p.triple?'围骰 · 庄家通杀':p.sum+' 点 · '+(p.sum>=11?'大':'小'))+'</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><em>'+(x.win?'庄家喝 '+x.amount+' 口':'自己喝 '+x.amount+' 口')+'</em></div>').join('')+'</div>':'';return '<section class="felt97 bank105"><div class="head97"><b>'+nm(p.bank)+' 坐庄</b><span>🎲 买大买小</span></div><div class="result">'+bets+'</div><div class="maidaShakeTable178">'+dice+'</div>'+(p.opened?'<div class="maidaOutcome176 '+(p.triple?'triple':'')+'">'+(p.triple?'围骰':p.sum>=11?'大':'小')+'</div>':'')+controls+'</section>'+result}
+  if(r.id==='maida')return Maida229.render(r,{me,nm,button,send});
   const fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));
   const reveal=fish?'<div class="diceTable105 '+(p.shaken&&!p.opened?'shaking105 ':'')+(p.opened?'opened105':'')+'"><div class="diceCupReal105"><span>龙门骰盅</span><i></i></div><div class="bankDice105">'+p.dice.map((i,n)=>die(i,p.opened&&n<p.revealIndex,p.opened)).join('')+'</div><div class="diceHint105">'+(!p.shaken?'等待庄家摇盅':!p.opened?'庄家已摇盅，等待开盅':'三颗骰子已开盅并完成结算')+'</div></div>':'';
   const roster=r.seats.map(i=>'<div><b>'+nm(i)+'</b><span>'+(i===p.bank?'👑 庄家':Object.hasOwn(p.picks,i)?'已锁定':'等待选择')+'</span></div>').join('');
@@ -116,7 +127,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  }
  function click(r,v){
   const [op,k,mm]=v.split(':');
-  if(op==='bet')return send('poker',{op,k:{choice:k,mult:Number(mm)}},r);
+  if(r.id==='maida'&&op==='bet')return send('poker',{op,k:{choice:k,tier:mm}},r);
   if(['pick','reveal','shake','revealDie'].includes(op))send('poker',{op,k:Number(k)},r); if(op==='open')send('poker',{op,dice:range(3).map(()=>one(range(6))+1)},r)
  }
  return {settings,start,step,table,click}

@@ -55,7 +55,7 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 3 mind 🔮 猜透你的心 2 随机一位主角公开答案，其他人猜主角会怎么选。
 3 date 🌃 午夜碰头 2 选个地点秘密赴约，揭晓各地点的人数，看看谁落单。
 5 holdem ♠ 德州扑克 2 两张底牌配五张公共牌，比最佳五张。
-5 maida 🎲 买大买小 2 三粒骰子买大买小。闲家选大小和倍数，庄家开骰.
+5 maida 🎲 买大买小 2 闲家选大小或围骰及酒量，庄家摇盅开骰。
 5 yuxiexie 🦀 鱼虾蟹 2 闲家各选一个图案，庄家开盅逐家结算。
 5 sangong 🃏 三公 2 每人三张牌，闲家逐一和庄家比大小。
 5 longmen ♠️ 龙门锄大地 3 方块2首出，变子组炸，按龙门规则接牌。
@@ -315,6 +315,7 @@ const hub=document.createElement('section');hub.id='hub';document.querySelector(
 const back=document.createElement('button');back.id='hubBack';back.textContent='‹ 游戏大厅';$('online').before(back);
 // Each guide is local: opening one never creates a room or sends a game move.
 const tours=Object.fromEntries(`holdem|♠ 两张底牌|🃏 五张公共牌|🏆 比最佳五张|每人两张底牌，先从盲注左手开始操作。|可过牌、跟注、加注或弃牌。依次翻三张、一张、一张。|用七张里最佳五张比大小。同牌分底池。
+maida|🎲 选大小|🥂 选酒量|🏆 开盅|4–10 点为小，11–17 点为大。三颗相同为围骰。|买小或买大可选一口、半杯、一杯或两杯。买围骰为三杯。|押中庄家喝，未中自己喝。围骰时仅押围骰的闲家赢。
 yuxiexie|👑 轮流坐庄|🎲 选一个图案|🏆 逐家结算|第一局由房主坐庄，以后按座位轮换。|每位闲家锁定一个图案，庄家开三颗骰。|中几颗庄家记几口，没中闲家记一口。
 sangong|♠ 发三张|👑 比庄家|🏆 逐家结算|各看自己的三张牌。|全是 J、Q、K 算三公，其余按个位点数。|同牌型同点免杯，其他按桌规结算。
 longmen|♦ 出牌方块|💣 变子组炸|🚨 报单|持有方块2的人首出，第一手必须带它。|所有10和启用的变子都能组炸，按炸数再按点数比较。|有普通牌能接就要接，保炸和接一炸有例外。剩牌最多者结算。
@@ -675,6 +676,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='maida'&&uid===r.uid){Maida229.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
  if(!r||r.uid!==uid||r.done)return;
  if(!r.seats.includes(i))return;

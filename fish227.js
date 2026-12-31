@@ -61,7 +61,7 @@
     }
    }
   });
-  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v227</span><div class="fishPlayers">${players}</div>${stage}<div class="fishControls">${controls}</div></section>${result}`
+  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v228</span><div class="fishPlayers">${players}</div>${stage}<div class="fishControls">${controls}</div></section>${result}`
  }
  window.FishTable227={render,gift}
 })();

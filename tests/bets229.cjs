@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 global.window=global;
 global.DiceStage={preload(){}};
-require('../maida229.js');require('../bank110.js');
+require('../shared/players/players.js');require('../maida229.js');require('../bank110.js');
 let msg,count=0;
 const bank=makeBank105({send:(t,x)=>{assert.equal(t,'poker');msg=JSON.parse(JSON.stringify(x))}});
 for(const choice of ['big','small','triple']){

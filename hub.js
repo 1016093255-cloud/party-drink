@@ -153,9 +153,10 @@ for(const [id,anchor] of Object.entries(places100)){
 const posted101=new Set();
 let serial101=0;
 function credit101(entries){
- for(const [i,value] of entries){
+ for(const [i,value,halves] of entries){
   const p=state.players[i];
   if(p&&Number.isSafeInteger(value)&&value>0)p.sips=(p.sips||0)+value
+  if(p&&Number.isSafeInteger(halves)&&halves>0)p.halves=(p.halves||0)+halves
  }
  saveState();renderPlayersUI()
 }
@@ -166,7 +167,7 @@ function post101(r){
   const p=r.p;
   return credit101(p.rows.map(row=>[row.diff>0?p.bank:row.j,row.diff?row.mult*p.opts.base:0]))
  }
- if(r.p)return credit101((r.p.drinks||[]).map(d=>[d.i,d.sips]));
+ if(r.p)return credit101((r.p.drinks||[]).map(d=>[d.i,d.sips,r.id==='maida'?d.halves:0]));
  if(r.cfg100)credit101(r.seats.filter(i=>r.cups?.includes(i)).map(i=>[i,r.cfg100.base*r.cfg100.mult]))
 }
 function classicCredit101(id,h){
@@ -209,16 +210,16 @@ window.reset101=()=>{
   h.posted=true;h.pending=false
  }
  document.querySelectorAll('.check101').forEach(el=>el.replaceWith('已清零'));
- state.players.forEach(p=>p.sips=0);
- saveState();renderPlayersUI();if(!window.replayingTable)showToast('累计口数已清零')
+ state.players.forEach(p=>{p.sips=0;p.halves=0});
+ saveState();renderPlayersUI();if(!window.replayingTable)showToast('口数和杯量已清零')
 };
 const board101=document.createElement('dialog');
-board101.id='board101';board101.setAttribute('aria-label','累计口数榜');
+board101.id='board101';board101.setAttribute('aria-label','房间累计榜');
 document.body.append(board101);
 window.update101=()=>{
  if(!board101.open)return;
  const top=board101.scrollTop;
- board101.innerHTML='<header><b>🏆 累计口数榜</b><button data-close101>关闭</button></header><p>按游戏规则累计，不代表实际饮酒量。'+(online?'本房间有效。':'保存在本机。')+'</p>'+$('scoreboardList').innerHTML+
+ board101.innerHTML='<header><b>🏆 房间累计榜</b><button data-close101>关闭</button></header><p>按游戏规则累计，不代表实际饮酒量。'+(online?'本房间有效。':'保存在本机。')+'</p>'+$('scoreboardList').innerHTML+
  (me===0?'<footer><span>可用 − / ＋ 修正口数</span><button data-clear101>一键清零</button></footer>':'<p>仅房主可调整或清零</p>');
  board101.scrollTop=top
 };
@@ -857,6 +858,7 @@ function render(){
     const again=hub.querySelector('[data-do=again]');
     if(again)again.textContent='下一局';
    }
+   if(id==='maida'&&r.done&&me===r.p.bank)hub.querySelector('[data-do=again]').textContent='开启下一局';
    if(dealerGame&&r.done&&me===r.p.bank){
     const bar=hub.querySelector('.actionDock');
     bar.classList.add('dealerActions');

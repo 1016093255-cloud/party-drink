@@ -1,5 +1,5 @@
 (()=>{
- const lid='shared/dice/assets/cup-lid.webp?v=229',tray='shared/dice/assets/tray.webp?v=229';
+ const lid='shared/dice/assets/cup-lid.webp?v=230',tray='shared/dice/assets/tray.webp?v=230';
  const cache=new Map(),escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
  // Six local axes: +Y, +Z, +X, -Z, -X, -Y. A pose map is shared by every roll.
  const N=288, maps=[], inks=new Map(), prepared=new Map();
@@ -82,9 +82,12 @@
   g.putImageData(img,0,0);
   canvas.dataset.ready='true'
  }
- function cube(faces,labels,v,i){
+ function cube(faces,labels,v,i,standard){
   const ring=[1,2,3,4].map((_,j)=>1+(j+i)%4);
-  const sides=[0,...ring,5].map(offset=>(v+offset)%6);
+  // +Y, +Z, +X, -Z, -X, -Y. Rotate a right-handed die about its vertical axis.
+  const neighbours=[[1,2],[2,0],[0,1],[1,0],[0,2],[2,1]];
+  const [front,right]=neighbours[v],belt=[front,right,5-front,5-right];
+  const sides=standard?[v,...ring.map(n=>belt[n-1]),5-v]:[0,...ring,5].map(offset=>(v+offset)%6);
   const urls=escape(JSON.stringify(sides.map(k=>faces[k])));
   return `<canvas class="dsCube" role="img" aria-label="${escape(labels[v])}" data-slot="${i}" data-sources="${urls}" width="${N}" height="${N}"></canvas>`
  }
@@ -98,11 +101,11 @@
  }
  if(location.hash==='#table')for(let i=0;i<3;i++)setTimeout(()=>pose(i),120+i*90);
  // Values index the supplied textures. Never put covered results in the DOM.
- function render({faces,labels,values,phase,matched=[],dimMiss=false,words='',repeat=false}){
+ function render({faces,labels,standard=false,values,phase,matched=[],dimMiss=false,words='',repeat=false}){
   preload(faces);
   const open=phase==='open',shake=phase==='shake';
   const dice=open?values.map((v,i)=>`<div class="dsDie ${i===1?'rear':''} ${matched.includes(i)?'hit':dimMiss?'miss':''}" style="--i:${i}">
-   ${cube(faces,labels,v,i)}</div>`).join(''):'';
+   ${cube(faces,labels,v,i,standard)}</div>`).join(''):'';
   return `<div class="ds227" data-phase="${phase}">
    <img class="dsTray" src="${tray}" alt="">
    ${repeat&&open?'<i class="dsWave"></i>':''}${dice}

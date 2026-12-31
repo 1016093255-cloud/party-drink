@@ -1,0 +1,56 @@
+#hub .fish227 .plMany{display:grid;grid-template-columns:1fr 1fr 1.13fr;gap:5px;height:73px;overflow:hidden;padding-right:0;padding-top:13px}
+#hub .fish227 .plMany button,#hub .fish227 .plCount{min-width:0;line-height:1.3;padding:5px 3px;display:grid;align-content:center;gap:3px}
+#hub .fish227 .plMany b,.plPanel b{display:flex;justify-content:center;white-space:nowrap;gap:3px}
+.plMany b span,.plPanel b span{min-width:0;text-overflow:ellipsis;overflow:hidden}
+#hub .fish227 .plMany .isBank{border-color:#f8c469;background:linear-gradient(135deg,#664d2f,#30291f);color:#ffdfa6}
+#hub .fish227 .plMany .plMore{border-color:#91d7c5;background:#072e2c;color:#e6fff5}
+#hub .fish227:has(.plMany) .lmVersionStamp{top:3px;right:12px}
+.plWait{position:absolute;top:87px;left:14px;color:#ffe29e;font-size:12px}
+.plCount{font-size:14px}
+.plCenter{position:absolute;left:50%;top:50%;width:2px;height:2px;pointer-events:none}
+.plNotices{position:absolute;top:92px;left:3%;right:3%;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:10}
+.plNotices span{padding:5px 12px;border:1px solid #efcb78;border-radius:18px;background:#151427eb;color:#ffe5ae;font-weight:bold;font-size:14px;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#hub .fish227 .plPanel{margin:auto;padding:15px;width:min(94vw,420px);max-height:90dvh;overflow:auto;background:linear-gradient(150deg,#283247,#121426);color:#ffe5ae;border:2px solid #e6bb76;border-radius:22px;font-size:18px}
+.plPanel::backdrop{background:#06091dbb}
+.plPanel>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+#hub .plPanel button{display:grid;gap:3px;border-radius:13px;padding:9px 4px;background:#103f39;color:#fff2d7;border:1px solid #749e93;min-width:0;font-size:15px}
+#hub .plPanel button.isBank{background:#503d29;border-color:#f5c773}
+#hub .plPanel button:disabled{opacity:1;border-color:#ffe1a2}
+#hub .plPanel small{color:#ffd588}
+#hub .plPanel .close{width:100%;background:#ffd38c;color:#361e28;font-weight:bold}
+.mdBank{color:#ffdf99;font-weight:bold;margin:2px auto}
+.mdDetail summary{cursor:pointer;color:#c4e6e1;padding:4px}
+#hub .mdDetail .fishRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:96px}
+#hub .mdDetail .fishRows>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1px 3px;background:#ffffff0a;border-radius:8px;padding:3px 7px;font-size:13px;line-height:19px}
+.mdDetail .fishRows em{flex-basis:100%}
+#hub:has(.plMany) .actionDock button{padding:4px;font-size:13px}
+#hub:has(.plMany) .actionDock [data-do=maidaStart]:disabled,#hub:has(.plMany) .actionDock:has([data-do=maidaStart]:disabled) small{display:none}
+#hub:has(.plMany) .actionDock:has([data-do=maidaStart]:disabled){grid-template-columns:1.3fr 1fr 1fr}
+#hub:has(.plMany) .actionDock [data-do=again]{white-space:nowrap}
+#hub:has(.plMany) .fishBill:not(.mdBill) .fishRows{max-height:55px}
+#hub:has(.plMany) .fishBill:not(.mdBill) .fishTotals{max-height:30px}
+#hub:has(.plMany):has(.fishBill)>h2{display:none}
+#board101 .rank101 article{padding:3px 0}
+#board101 .rank101 article i{height:2px;margin-top:3px}
+#board101 .rank101 article button{padding:3px 9px}
+#board101 .rank101 section{padding:7px 12px;margin:4px auto}
+#board101 .rank101 section b{font-size:14px}
+#board101 .rank101 strong{white-space:nowrap}
+#board101 .rank101 article b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#board101 header,#board101 footer{z-index:2}
+@media(max-height:760px){
+ #hub:has(.plMany) .actionDock small{display:none}
+ #hub:has(.plMany) .mdBill{padding:2px 8px}
+ #hub .mdDetail .fishRows{max-height:44px}
+}
+
+#board101{max-height:92dvh}
+#board101 header,#board101 footer{padding:8px 0}
+#board101 .rank101 article i[style="width:0%"]{display:none}
+#hub .fish227 .plBar:not(.plMany) button b{display:flex;justify-content:center;gap:3px}
+#hub .fish227 .plBar button b span{overflow:hidden;text-overflow:ellipsis}
+#hub .fish227 .plNotices span{font-size:13px;padding:3px 9px}
+#hub .fish227 .plNotices span:nth-last-child(n+4){display:none}
+#hub:has(.plMany) .mdDetail .fishRows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;line-height:19px}
+#hub:has(.plMany) .mdDetail .fishRows em{grid-column:1/-1}
+#hub:has(.plMany) .mdDetail .fishRows{max-height:min(98px,12.5vh)}

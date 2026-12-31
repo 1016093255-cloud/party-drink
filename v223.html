@@ -17,11 +17,11 @@
   <link rel="preload" as="image" href="fishdice/face3.jpg">
   <link rel="preload" as="image" href="fishdice/face4.jpg">
   <link rel="preload" as="image" href="fishdice/face5.jpg">
-  <link rel="preload" as="image" href="shared/dice/assets/cup-lid.webp?v=229">
-  <link rel="preload" as="image" href="shared/dice/assets/tray.webp?v=229">
-  <title>v229 · 今晚喝点啥 · 派对喝酒游戏神器</title>
-  <script src="0.js?v=229"></script>
-  <script src="1.js?v=229"></script>
+  <link rel="preload" as="image" href="shared/dice/assets/cup-lid.webp?v=230">
+  <link rel="preload" as="image" href="shared/dice/assets/tray.webp?v=230">
+  <title>v230 · 今晚喝点啥 · 派对喝酒游戏神器</title>
+  <script src="0.js?v=230"></script>
+  <script src="1.js?v=230"></script>
   <style>
 
 
@@ -139,12 +139,12 @@
         linear-gradient(135deg, #312e81 0%, #701a75 55%, #9f1239 100%);
     }
   </style>
-<link rel="stylesheet" href="hub.css?v=229">
-<link rel="stylesheet" href="stage211/motion.css?v=229">
-<link rel="stylesheet" href="stage223/effects.css?v=229">
-<link rel="stylesheet" href="stage225/gifts.css?v=229">
-<script src="stage226/gifts.js?v=229"></script>
-<script src="stage226/vfx.js?v=229"></script></head>
+<link rel="stylesheet" href="hub.css?v=230">
+<link rel="stylesheet" href="stage211/motion.css?v=230">
+<link rel="stylesheet" href="stage223/effects.css?v=230">
+<link rel="stylesheet" href="stage225/gifts.css?v=230">
+<script src="stage226/gifts.js?v=230"></script>
+<script src="stage226/vfx.js?v=230"></script></head>
 <body class="flex flex-col">
 <dialog id="welcome106" aria-labelledby="welcome106-title" aria-describedby="welcome106-copy">
   <div class="welcome106-icon" aria-hidden="true">🥤</div>
@@ -555,7 +555,7 @@
       <div class="glass rounded-3xl p-5 space-y-4">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">🏆 累计口数榜</h2>
+            <h2 class="text-base sm:text-lg font-extrabold">🏆 累计榜</h2>
             <p class="text-xs text-white/60">所有游戏按游戏规则自动累计，非实际饮酒量</p>
           </div>
           <div class="flex gap-2">
@@ -1510,7 +1510,7 @@ const STORAGE_KEY = 'party_drink_game_v1';
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-400 to-pink-500 text-slate-950 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
               <span class="text-sm font-semibold truncate">${escapeHtml(p.name)}</span>
-              <span class="text-[11px] text-amber-300 shrink-0">${p.sips||0} 口</span>
+              <span class="text-[11px] text-amber-300 shrink-0">${TablePlayers.format(p.sips,p.halves)}</span>
             </div>
             <button data-del-player="${p.id}" type="button" class="text-xs text-rose-300 hover:text-rose-200 px-2 py-1">删除</button>
           </div>
@@ -1533,18 +1533,20 @@ const STORAGE_KEY = 'party_drink_game_v1';
     }
 
     function renderScoreboard() {
-      const sorted=state.players.map((p,seat)=>({...p,seat,sips:p.sips||0})).sort((a,b)=>b.sips-a.sips);
+      const sorted=state.players.map((p,seat)=>({...p,seat,sips:p.sips||0}));
+      const cups=sorted.reduce((n,p)=>n+(p.halves||0),0);
+      if(!cups)sorted.sort((a,b)=>b.sips-a.sips);
       const peak=sorted[0]?.sips||0,total=sorted.reduce((a,p)=>a+p.sips,0);
       let rank=0;
-      const rows=sorted.map(({name,seat,sips,drinks},i)=>{
+      const rows=sorted.map(({name,seat,sips,drinks,halves},i)=>{
         if(!i||sorted[i-1].sips!==sips)rank=i+1;
-        const medal=sips&&rank<=3?['👑','🥈','🥉'][rank-1]:'#'+rank;
+        const medal=cups?String(seat+1).padStart(2,"0"):sips&&rank<=3?['👑','🥈','🥉'][rank-1]:'#'+rank;
         const control=d=>!table||table.me===0?'<button data-seat="'+seat+'" data-adjust101="'+d+'" aria-label="'+escapeHtml(name)+(d>0?'加':'减')+'一口">'+(d>0?'＋':'−')+'</button>':'';
-        return '<article><div><b>'+medal+' '+escapeHtml(name)+'</b>'+control(-1)+'<strong>'+sips+' 口</strong>'+control(1)+'</div><i style="width:'+(peak?100*sips/peak:0)+'%"></i>'+(drinks?'<small>旧记录 '+escapeHtml(String(drinks))+' 杯 · 未折算</small>':'')+'</article>'
+        return '<article><div><b>'+medal+' '+escapeHtml(name)+'</b>'+control(-1)+'<strong>'+TablePlayers.format(sips,halves)+'</strong>'+control(1)+'</div><i style="width:'+(!cups&&peak?100*sips/peak:0)+'%"></i>'+(drinks?'<small>旧记录 '+escapeHtml(String(drinks))+' 杯 · 未折算</small>':'')+'</article>'
       }).join('');
       const leaders=sorted.filter(p=>p.sips===peak);
       $('scoreboardList').innerHTML='<div class="rank101">'+(sorted.length?
-       '<section>全桌累计 '+total+' 口 · '+sorted.length+' 人<b>'+(peak?(leaders.length>1?'并列最高':'累计最高')+' · '+leaders.map(p=>escapeHtml(p.name)).join('、')+' · '+peak+' 口':'等待首局结算')+'</b></section>'+rows:'暂无玩家，请先添加昵称')+'</div>';
+       '<section>全桌累计 '+TablePlayers.format(total,cups)+' · '+sorted.length+' 人<b>'+(cups?'按座位显示 · 口和杯分别累计':peak?(leaders.length>1?'并列最高':'累计最高')+' · '+leaders.map(p=>escapeHtml(p.name)).join('、')+' · '+peak+' 口':'等待首局结算')+'</b></section>'+rows:'暂无玩家，请先添加昵称')+'</div>';
       window.update101?.()
     }
 
@@ -2502,23 +2504,25 @@ document.querySelectorAll('#online,.nn-seat-btn,#nnNameEditor,#scoreAddPlayerBtn
       renderNiuNiu();
     });
   </script>
-<script src="stage226/room.js?v=229"></script>
-<script src="fish99.js?v=229"></script>
-<script src="stage225/longmen.js?v=229"></script>
-<link rel="stylesheet" href="shared/dice/dice-stage.css?v=229">
-<script src="shared/dice/dice-audio.js?v=229"></script>
-<script src="shared/dice/dice-stage.js?v=229"></script>
-<link rel="stylesheet" href="fish227.css?v=229">
-<script src="fish227.js?v=229"></script>
-<link rel="stylesheet" href="maida229.css?v=229">
-<script src="maida229.js?v=229"></script>
-<script src="bank110.js?v=229"></script>
-<script src="holdem111.js?v=229"></script>
-<script src="poker97.js?v=229"></script>
-<script src="presence108.js?v=229"></script>
-<script src="hub.js?v=229"></script>
+<script src="stage226/room.js?v=230"></script>
+<script src="fish99.js?v=230"></script>
+<script src="stage225/longmen.js?v=230"></script>
+<link rel="stylesheet" href="shared/dice/dice-stage.css?v=230">
+<script src="shared/dice/dice-audio.js?v=230"></script>
+<script src="shared/dice/dice-stage.js?v=230"></script>
+<link rel="stylesheet" href="fish227.css?v=230">
+<link rel="stylesheet" href="shared/players/players.css?v=230">
+<script src="shared/players/players.js?v=230"></script>
+<script src="fish227.js?v=230"></script>
+<link rel="stylesheet" href="maida229.css?v=230">
+<script src="maida229.js?v=230"></script>
+<script src="bank110.js?v=230"></script>
+<script src="holdem111.js?v=230"></script>
+<script src="poker97.js?v=230"></script>
+<script src="presence108.js?v=230"></script>
+<script src="hub.js?v=230"></script>
 <script>
 if (window===parent && 'serviceWorker' in navigator)
- navigator.serviceWorker.register('./sw.js?v=229',{updateViaCache:'none'}).catch(console.warn);
+ navigator.serviceWorker.register('./sw.js?v=230',{updateViaCache:'none'}).catch(console.warn);
 </script></body>
 </html>

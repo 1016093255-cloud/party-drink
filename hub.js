@@ -675,6 +675,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
  if(!r||r.uid!==uid||r.done)return;
  if(!r.seats.includes(i))return;
  if(t==='chat'){if(typeof x==='string'&&x.length<=120)showChatLine(safe(i),x);return}
@@ -849,6 +850,11 @@ function render(){
     actions+=button('home','回到大厅')
    }
    hub.innerHTML=(id==='longmen'?'':h)+cards97().table(r)+(r.done?dock(actions):id==='longmen'?'':help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   if(id==='yuxiexie'){
+    hub.querySelector('h2').textContent='鱼虾蟹';
+    const again=hub.querySelector('[data-do=again]');
+    if(again)again.textContent='下一局';
+   }
    if(dealerGame&&r.done&&me===r.p.bank){
     const bar=hub.querySelector('.actionDock');
     bar.classList.add('dealerActions');

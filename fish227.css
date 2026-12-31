@@ -1,0 +1,43 @@
+#hub:has(.fish227){max-width:640px;margin:auto;padding:6px 10px 10px}
+#hub:has(.fish227)>h2{font-size:21px;margin:4px 0}
+#hub:has(.fish227)>.sub{margin:0;padding-right:60px}
+#hub:has(.fish227)>h2+p,#hub:has(.fish227)>.actionSpace{display:none}
+#hub .fish227.lmFelt{position:relative;display:block;flex:none;overflow:hidden;margin:6px auto;padding:10px;border-radius:24px;border:2px solid #bc9358;background:radial-gradient(ellipse,#217563,#124941 76%,#103332);box-shadow:inset 0 0 32px #001c20ab;text-align:center;color:#fff7df}
+.fishPlayers{display:flex;gap:6px;overflow:auto;padding-right:34px}
+#hub .fishPlayers button{min-width:86px;flex:1;display:grid;gap:2px;background:#072f2da1;color:#fff6dc;border:1px solid #ffdf9155;border-radius:13px;padding:5px;font-size:14px;opacity:1}
+.fishPlayers b,.fishRows b,.fishRows em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fishPlayers small{color:#ffdf91;font-size:12px}
+#hub .fishControls{margin:9px 0 2px;font-size:15px}
+#hub .fishControls>.go{width:80%;margin:0;padding:10px}
+#hub .fishPicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#hub .fishPicks .fishChoice105{display:grid;place-items:center;gap:4px;margin:0;padding:5px;min-height:0;border:1px solid #cfad70;background:linear-gradient(#123c34,#092926);color:#fff2bf;border-radius:14px;font-size:15px}
+#hub .fishPicks img{width:100%;height:clamp(56px,9vh,84px);object-fit:contain;border-radius:8px}
+#hub .fishBill{padding:9px 12px;margin:6px auto;text-align:center;font-size:14px}
+.fishRows,.fishTotals{max-height:11vh;overflow:auto;margin:4px auto}
+.fishRows>div{display:grid;grid-template-columns:1fr 1.1fr 1.35fr;padding:4px 0}
+.fishRows em{color:#ffdc91;font-style:normal}
+.fishTotals{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.fishTotals span{padding:3px 9px;background:#ffffff10;border-radius:8px}
+#hub:has(.fish227) .actionDock{position:static;transform:none;margin:4px auto;padding:6px;width:100%}
+body:has(.fish227) #chatDock128{inset:71px 6px auto auto!important;width:auto;max-width:90vw;padding:0;border-radius:18px}
+body:has(.fish227) #chatToggle128{font-size:12px;padding:6px}
+#hub .fish227 .fishMenu{margin:auto;width:min(93vw,398px);padding:14px;text-align:center;color:#ffeac0;background:linear-gradient(150deg,#34354e,#19192e);border:2px solid #edc584;border-radius:20px}
+#hub .fish227 .lmMenu.fishMenu>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hub .fish227 .lmMenu.fishMenu [data-item]{grid-column:auto!important;border-radius:12px;position:relative;display:grid;place-items:center;height:84px;background:radial-gradient(#42415b,#1d1e31 80%);border:1px solid #74738e;padding:4px}
+.fishMenu::backdrop{background:#040e17a0}
+
+#hub .fish227:after{content:none}
+#hub:has(.fish227) .actionDock button{min-height:40px;height:42px;padding:5px}
+#hub:has(.fish227) .actionDock{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+#hub:has(.fish227) .fishBill .link101{padding:5px;min-height:34px;height:34px}
+#hub .fish227 .fishPlayers{padding-top:8px}
+#hub .fish227 .lmVersionStamp{top:5px;right:4px}
+#hub .fish227 .fishControls:empty{display:none}
+#hub .fish227 .fishMenu .close{border-radius:12px}
+#hub .fish227 .fishMenu [data-item] img{max-width:100%}
+@media(max-height:770px){
+ #hub:has(.fish227)>h2{display:none}
+ #hub:has(.fish227) .fishPlayers{padding-top:3px}
+ #hub:has(.fish227) .fishBill{padding:5px}
+ #hub:has(.fish227) .fishRows>div{padding:2px}
+}

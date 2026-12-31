@@ -71,7 +71,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
   }
   if(fish){
    const all=r.seats.every(j=>j===p.bank||Object.hasOwn(p.picks,j));
-   if(m.op==='shake'&&i===p.bank&&!p.shaken){p.shaken=true;shakeSound();p.rev++;return true}
+   if(m.op==='shake'&&i===p.bank&&!p.shaken){p.shaken=true;p.rev++;return true}
    if(m.op==='open'&&i===p.bank&&all&&p.shaken&&!p.opened){p.opened=true;p.revealIndex=p.dice.length;return finishFish(r)}
    if(m.op==='revealDie'&&i===p.bank&&p.opened&&!r.done){p.revealIndex=p.dice.length;return finishFish(r)}
    return false
@@ -97,6 +97,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  }
  const choice=(label,i)=>'<button class="opt fishChoice105" data-do="p97" data-v="pick:'+i+'"><img src="'+faceImage(i)+'" alt="'+label+'"><span>'+label+'</span></button>';
  function table(r){
+  if(r.id==="yuxiexie")return FishTable227.render(r,{me,nm,faces,faceImage,choice,button,send});
   const p=r.p;
   if(r.id==='maida'){const all=r.seats.every(i=>i===p.bank||p.bets[i]);const dice=p.opened?p.dice.map(i=>'<img class="dieReal105" src="./dice/die'+i+'.webp" alt="'+i+'点">').join(''):'<div class="diceCupReal105 '+(p.shaken?'shaking105':'')+'"><span>'+(p.shaken?'摇骰中':'骰盅')+'</span></div>';const bets=r.seats.filter(i=>i!==p.bank).map(i=>'<div><b>'+nm(i)+'</b><span>'+(p.bets[i]?(p.bets[i].choice==='big'?'买大':p.bets[i].choice==='triple'?'买围骰':'买小')+' · '+p.bets[i].mult+' 倍':'等待下注')+'</span></div>').join('');const controls=!r.done?(me===p.bank?(!p.shaken?button('p97','摇骰','shake','go'):all?button('p97','开骰','open','go'):help('已摇骰，等待闲家下注')):p.bets[me]?help('已确认下注，等待庄家开骰'):'<div class="betChoices"><div class="betSide betSmall"><b>买小</b>'+[1,2,3,4,5].map(m=>button('p97','买小 '+m+'倍','bet:small:'+m,'go')).join('')+'</div><div class="betSide betBig"><b>买大</b>'+[1,2,3,4,5].map(m=>button('p97','买大 '+m+'倍','bet:big:'+m,'go')).join('')+'</div><div class="betTriple">'+button('p97','买围骰 · 5倍','bet:triple:5','go')+'</div></div>'):'';const result=r.done?'<div class="box totals98"><strong>'+(p.triple?'围骰 · 庄家通杀':p.sum+' 点 · '+(p.sum>=11?'大':'小'))+'</strong><div class="result">'+p.rows.map(x=>'<div><b>'+nm(x.j)+'</b><em>'+(x.win?'庄家喝 '+x.amount+' 口':'自己喝 '+x.amount+' 口')+'</em></div>').join('')+'</div>':'';return '<section class="felt97 bank105"><div class="head97"><b>'+nm(p.bank)+' 坐庄</b><span>🎲 买大买小</span></div><div class="result">'+bets+'</div><div class="maidaShakeTable178">'+dice+'</div>'+(p.opened?'<div class="maidaOutcome176 '+(p.triple?'triple':'')+'">'+(p.triple?'围骰':p.sum>=11?'大':'小')+'</div>':'')+controls+'</section>'+result}
   const fish=r.id==='yuxiexie',locked=Object.hasOwn(p.picks,me),all=r.seats.every(i=>i===p.bank||Object.hasOwn(p.picks,i));

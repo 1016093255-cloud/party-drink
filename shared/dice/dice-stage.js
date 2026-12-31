@@ -1,5 +1,5 @@
 (()=>{
- const lid='shared/dice/assets/cup-lid.webp?v=231',tray='shared/dice/assets/tray.webp?v=231';
+ const lid='shared/dice/assets/cup-lid.webp?v=232',tray='shared/dice/assets/tray.webp?v=232';
  const cache=new Map(),escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
  // Six local axes: +Y, +Z, +X, -Z, -X, -Y. A pose map is shared by every roll.
  const N=288, maps=[], inks=new Map(), prepared=new Map();
@@ -25,6 +25,38 @@
    for(let k=0;k<3;k++)data[p+k]=Math.max(0,(data[p+k]-base)*1.17+base+4)
   }
   return data
+ }
+ // Reuse the dice ink mask, restoring the original aspect ratio for flat cards.
+ const prints=new Map();
+ async function cardPrint(src){
+  await prepared.get(src);
+  if(prints.has(src))return prints.get(src);
+  const data=inks.get(src),im=cache.get(src);
+  if(!data||!im)return src;
+  const mask=document.createElement('canvas');mask.width=mask.height=N;
+  const pixels=new ImageData(new Uint8ClampedArray(data),N,N);
+  const rows=new Uint16Array(N),cols=new Uint16Array(N);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+   const p=4*(y*N+x)+3;
+   pixels.data[p]=255*clamp((data[p]-55)/200);
+   if(data[p]>155){rows[y]++;cols[x]++}
+  }
+  mask.getContext('2d').putImageData(pixels,0,0);
+  // Ignore isolated pencil marks in the paper margins.
+  function bounds(counts){
+   let lo=0,hi=N-1;
+   while(lo<hi&&counts[lo]<5)lo++;
+   while(hi>lo&&counts[hi]<5)hi--;
+   return [Math.max(0,lo-2),Math.min(N,hi+3)]
+  }
+  const [x,r]=bounds(cols),[y,b]=bounds(rows);
+  const w=(r-x)*im.naturalWidth,h=(b-y)*im.naturalHeight;
+  const scale=Math.min(300/w,188/h);
+  const out=document.createElement('canvas');out.width=306;out.height=194;
+  const ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';
+  ctx.drawImage(mask,x,y,r-x,b-y,(306-w*scale)/2,191-h*scale,w*scale,h*scale);
+  const url=out.toDataURL();
+  prints.set(src,url);return url
  }
  function pose(slot){
   if(maps[slot])return maps[slot];
@@ -130,5 +162,5 @@
   }
   if(phase==='open'){DiceAudio.play('lift');if(win)DiceAudio.play('win')}
  }
- window.DiceStage={render,mount,preload}
+ window.DiceStage={render,mount,preload,cardPrint}
 })();

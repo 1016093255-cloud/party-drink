@@ -41,3 +41,16 @@ body:has(.fish227) #chatToggle128{font-size:12px;padding:6px}
  #hub:has(.fish227) .fishBill{padding:5px}
  #hub:has(.fish227) .fishRows>div{padding:2px}
 }
+
+body:has(.fish227) #chatDock128:has(#chatBody128[hidden]){background:transparent;border:0;box-shadow:none}
+body:has(.fish227) #chatDock128:has(#chatBody128[hidden]) #chatToggle128{
+ display:block;box-sizing:border-box;width:68px;min-width:0;height:32px;min-height:0;padding:0;margin:0;
+ border:1px solid #dbb874;border-radius:18px;line-height:30px
+}
+#hub .fish227 .fishPicks button.fishChoice105{
+ display:grid;grid-template-columns:100%;grid-template-rows:auto 20px;justify-items:center;
+ border:1px solid #b79962;background:linear-gradient(155deg,#f2e8d1,#e2d3b4)!important;
+ box-shadow:inset 0 1px #fff8,0 2px 4px #00201f55;border-radius:13px
+}
+#hub .fish227 .fishPicks button.fishChoice105 span{line-height:20px;font-size:14px;font-weight:700;color:#422e1b}
+#hub .fish227 .fishPicks img{width:100%;object-fit:contain;border-radius:0;mix-blend-mode:normal}

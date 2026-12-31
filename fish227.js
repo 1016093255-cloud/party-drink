@@ -32,12 +32,19 @@
    const board=document.querySelector('.fish227');
    if(!board||active.uid!==r.uid||board.dataset.bound)return;
    board.dataset.bound="1";
+   board.querySelectorAll('.fishPicks img').forEach((img,i)=>{
+    img.style.visibility='hidden';
+    DiceStage.cardPrint(pictures[i]).then(src=>{
+     if(img.isConnected)img.src=src
+    }).catch(()=>{/* Keep the original image if Canvas export is unavailable. */})
+     .finally(()=>img.style.visibility='')
+   });
    const ds=board.querySelector('.ds227'),open=board.querySelector('[data-v=open]');
    if(open&&shaking)open.disabled=true;
    DiceStage.mount(ds,animate,!bank&&matched.length>0,1110-(now-active.started));
    TablePlayers.bind(board,r,{nm,send});
   });
-  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v231</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
+  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v232</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
  }
  window.FishTable227={render,gift:TablePlayers.gift}
 })();

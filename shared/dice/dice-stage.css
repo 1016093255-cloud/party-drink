@@ -33,3 +33,26 @@
 .dsWave{position:absolute;inset:68px 65px 38px;border:4px solid #ffde6d;border-radius:50%;box-shadow:0 0 15px #ffc327,inset 0 0 12px #ffc327;animation:dsShock .75s .38s both}
 @keyframes dsShock{from{opacity:0;transform:scale(.35)}25%{opacity:1}to{opacity:0;transform:scale(1.65)}}
 .dsStill *,.dsStill *:after{animation-duration:.001s!important;animation-delay:0s!important}
+
+/* Keep the closed cup sizing independent of the result tray. */
+.fish227 .ds227[data-phase=open]{
+ --plate:min(238px,68vw);--cube:calc(var(--plate)*.344);
+ height:calc(var(--plate)*.60 + 45px);margin:6px auto 0;animation:seatClose .36s ease-out both
+}
+@media(min-height:775px){
+ .fish227:not(:has(.plBar button:nth-child(7))) .ds227[data-phase=open]{--plate:min(254px,70vw)}
+ .fish227:not(:has(.plBar button:nth-child(5))) .ds227[data-phase=open]{--plate:min(268px,72vw)}
+}
+@media(max-height:774px){
+ .fish227 .ds227[data-phase=open]{--plate:min(204px,62vw)}
+}
+.fish227 .ds227.dsStill{animation:none}
+.fish227 .ds227[data-phase=open] .dsTray{width:var(--plate);bottom:0;animation:seatZoom .36s ease-out both}
+.fish227 .ds227[data-phase=open] .dsLid{transform-origin:50% 100%;animation:seatLift .36s ease-out both}
+.fish227 .ds227 .dsDie{
+ width:var(--cube);height:var(--cube);bottom:calc(var(--plate)*.167);
+ left:calc(50% - var(--cube)*.5 + (var(--i) - 1)*var(--plate)*.218);z-index:2
+}
+.fish227 .ds227 .dsDie.rear{bottom:calc(var(--plate)*.235);z-index:1}
+.fish227 .ds227 .dsWords{top:2px;font-size:24px;white-space:nowrap;z-index:3}
+.fish227 .dsWave{inset:60px 28% 23px}

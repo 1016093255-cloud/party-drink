@@ -63,7 +63,7 @@
   const phase=p.opened?'open':!p.shaken?'idle':remaining>0?'shake':'ready';
   const animate=live&&active.phase!==phase;
   active.phase=phase;
-  const players=TablePlayers.render(r,{me,nm,status:i=>p.bets[i]?label(p.bets[i]):'等待下注',locked:i=>!!p.bets[i],verb:'下注'});
+  const players=TablePlayers.render(r,{me,nm,status:i=>p.bets[i]?label(p.bets[i]).replace('买','').replace('围骰','围').replace(' · ','·'):'待押',locked:i=>!!p.bets[i],verb:'下注'});
   const stage=DiceStage.render({faces,labels,standard:true,values:p.dice.map(v=>v-1),phase});
   const controls=p.opened?'':bank?(!p.shaken?button('p97','摇盅','shake','go'):all?button('p97','开盅','open','go'):'等待闲家下注'):
    p.bets[me]?'已确认 · '+label(p.bets[me]):betting(button);
@@ -88,7 +88,7 @@
     observer.observe(ds,{attributes:true,subtree:true,attributeFilter:['data-ready']})
    }).catch(()=>{})
   });
-  return '<section class="fish227 maida229 lmFelt '+(p.opened?'mdOpening':'')+'"><span class="lmVersionStamp">v230</span>'+players+stage+'<div class="fishControls">'+controls+'</div></section>'+
+  return '<section class="fish227 maida229 lmFelt '+(p.opened?'mdOpening':'')+'"><span class="lmVersionStamp">v231</span>'+players+stage+'<div class="fishControls">'+controls+'</div></section>'+
    (p.opened?'<div class="box totals98 fishBill mdBill"></div>':'')
  }
  window.Maida229={render,gift:TablePlayers.gift,valid,halves}

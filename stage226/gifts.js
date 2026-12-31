@@ -7,7 +7,7 @@
  function load(key){
   if(ready[key])return ready[key];
   const img=images[key]=new Image();
-  img.src=key==='atlas'?'stage223/impact.webp?v=230':'stage225/assets/'+key+'.webp?v=230';
+  img.src=key==='atlas'?'stage223/impact.webp?v=231':'stage225/assets/'+key+'.webp?v=231';
   return ready[key]=img.decode().then(()=>true).catch(()=>{delete ready[key];return false});
  }
  function preload(){

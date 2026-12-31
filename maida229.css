@@ -1,4 +1,4 @@
-#hub .maida229 .fishPlayers button{min-width:95px;font-size:14px}
+#hub .maida229 .fishPlayers button{font-size:14px}
 .maida229 .fishPlayers b{display:flex;align-items:center;justify-content:center;gap:3px}
 .maida229 .fishPlayers b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .maida229 .fishPlayers small{white-space:nowrap;font-size:12px}
@@ -6,7 +6,7 @@
 .mdRow{display:grid;grid-template-columns:50px repeat(4,minmax(0,1fr));gap:5px;align-items:center}
 .mdRow b{color:#aff5e2;font-size:16px}
 .mdRow.big b{color:#ffe3ac}
-#hub .maida229 .mdBet{font-size:16px;font-weight:800;line-height:1.25;min-height:48px;padding:4px 0;margin:0;border-radius:12px;border:1px solid #cdffea;color:#123834;background:linear-gradient(#e4fff3,#9be5d2);box-shadow:inset 0 -3px #003e3229,0 2px 4px #001a1d73}
+#hub .maida229 .mdBet{font-size:16px;font-weight:800;line-height:1.25;min-height:clamp(44px,7dvh,58px);padding:4px 0;margin:0;border-radius:12px;border:1px solid #cdffea;color:#123834;background:linear-gradient(#e4fff3,#9be5d2);box-shadow:inset 0 -3px #003e3229,0 2px 4px #001a1d73}
 #hub .maida229 .big .mdBet{background:linear-gradient(#fff3d8,#ffcf91);border-color:#ffebba;color:#532713}
 #hub .maida229 .mdTriple{background:linear-gradient(115deg,#ffe399,#ffad62);border-color:#ffdfa0;color:#492312;letter-spacing:1px}
 #hub .maida229 .mdBet:active{transform:translateY(2px)}

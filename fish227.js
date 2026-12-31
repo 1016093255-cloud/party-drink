@@ -25,7 +25,7 @@
    words=bank?(combo||'庄家')+' · '+total+' 口':matched.length>1?combo+' · '+matched.length+' 口':matched.length?'中 1 颗':(combo?combo+' · ':'')+'未中'
   }
   const stage=DiceStage.render({faces:faces.map((_,i)=>faceImage(i)),labels:faces,values:p.dice,phase,matched,dimMiss:!bank||matched.length>0,words,repeat});
-  const players=TablePlayers.render(r,{me,nm,status:i=>locked(i)?i===me||r.done?'已选'+faces[p.picks[i]]:'已锁定':'选择中',locked,verb:'选择'});
+  const players=TablePlayers.render(r,{me,nm,status:i=>locked(i)?faces[p.picks[i]]:'待选',locked,verb:'选择'});
   const controls=r.done?'':bank?!all?'等待闲家选择图案':button('p97',p.shaken?'开盅':'摇盅',p.shaken?'open':'shake','go'):locked(me)?'已锁定 · '+faces[p.picks[me]]:'<div class="fishPicks">'+faces.map(choice).join('')+'</div>';
   const result=!r.done?'':`<div class="box totals98 fishBill"><strong>逐家结算</strong><div class="fishRows">${p.rows.map(x=>`<div><b>${nm(x.j)}</b><span>${faces[x.choice]} · 中 ${x.hits} 颗</span><em>${nm(x.loser)} ${x.amount} 口</em></div>`).join('')}</div><strong>本轮喝口</strong><div class="fishTotals">${p.drinks.map(x=>'<span>'+nm(x.i)+' '+x.sips+' 口</span>').join('')}</div></div>`;
   queueMicrotask(()=>{
@@ -37,7 +37,7 @@
    DiceStage.mount(ds,animate,!bank&&matched.length>0,1110-(now-active.started));
    TablePlayers.bind(board,r,{nm,send});
   });
-  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v230</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
+  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v231</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
  }
  window.FishTable227={render,gift:TablePlayers.gift}
 })();

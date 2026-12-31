@@ -1,23 +1,66 @@
-#hub .fish227 .plMany{display:grid;grid-template-columns:1fr 1fr 1.13fr;gap:5px;height:73px;overflow:hidden;padding-right:0;padding-top:13px}
-#hub .fish227 .plMany button,#hub .fish227 .plCount{min-width:0;line-height:1.3;padding:5px 3px;display:grid;align-content:center;gap:3px}
-#hub .fish227 .plMany b,.plPanel b{display:flex;justify-content:center;white-space:nowrap;gap:3px}
-.plMany b span,.plPanel b span{min-width:0;text-overflow:ellipsis;overflow:hidden}
-#hub .fish227 .plMany .isBank{border-color:#f8c469;background:linear-gradient(135deg,#664d2f,#30291f);color:#ffdfa6}
-#hub .fish227 .plMany .plMore{border-color:#91d7c5;background:#072e2c;color:#e6fff5}
-#hub .fish227:has(.plMany) .lmVersionStamp{top:3px;right:12px}
-.plWait{position:absolute;top:87px;left:14px;color:#ffe29e;font-size:12px}
-.plCount{font-size:14px}
-.plCenter{position:absolute;left:50%;top:50%;width:2px;height:2px;pointer-events:none}
-.plNotices{position:absolute;top:92px;left:3%;right:3%;pointer-events:none;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;z-index:10}
-.plNotices span{padding:5px 12px;border:1px solid #efcb78;border-radius:18px;background:#151427eb;color:#ffe5ae;font-weight:bold;font-size:14px;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-#hub .fish227 .plPanel{margin:auto;padding:15px;width:min(94vw,420px);max-height:90dvh;overflow:auto;background:linear-gradient(150deg,#283247,#121426);color:#ffe5ae;border:2px solid #e6bb76;border-radius:22px;font-size:18px}
-.plPanel::backdrop{background:#06091dbb}
-.plPanel>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-#hub .plPanel button{display:grid;gap:3px;border-radius:13px;padding:9px 4px;background:#103f39;color:#fff2d7;border:1px solid #749e93;min-width:0;font-size:15px}
-#hub .plPanel button.isBank{background:#503d29;border-color:#f5c773}
-#hub .plPanel button:disabled{opacity:1;border-color:#ffe1a2}
-#hub .plPanel small{color:#ffd588}
-#hub .plPanel .close{width:100%;background:#ffd38c;color:#361e28;font-weight:bold}
+#hub:has(.fish227)>h2{display:flex;align-items:center;gap:6px}
+#hub:has(.fish227)>h2 .lmVersionStamp{position:static;margin-left:auto;font-size:12px;color:#ffdb90;border:1px solid #c19c62;border-radius:5px;background:#201809;padding:2px 6px;line-height:1.15}
+#hub:has(.fish227)>.sub{padding-right:83px}
+body:has(.fish227) #chatDock128{right:max(18px,env(safe-area-inset-right))!important}
+#hub .fish227.lmFelt{display:flex;flex-direction:column;--size:280px;--row:56px}
+#hub .fish227:has([data-count="5"],[data-count="6"]){--size:255px;--row:49px}
+#hub .fish227:has([data-count="7"],[data-count="8"]){--size:240px;--row:44px}
+#hub .fish227:has([data-count="9"],[data-count="10"]){--size:230px;--row:40px}
+#hub .fish227 .plBar{display:flex;flex-wrap:wrap;justify-content:center;position:relative;gap:6px;overflow:visible;padding:0;--seat:calc((100% - 18px)/4)}
+#hub .fish227 .plBar:is([data-count="5"],[data-count="6"]){--seat:calc((100% - 12px)/3)}
+#hub .fish227 .plBar button{min-width:0;align-content:center;line-height:1.2}
+#hub .fish227 .plMany button{flex:0 0 var(--seat);height:var(--row);padding:2px;gap:1px;border-color:#abebd54d;color:#fff}
+/* Seats nine and ten flank the lid without adding a third row above it. */
+#hub .fish227 .plMany button:nth-child(n+9){position:absolute;top:calc(100% + 33px);left:0;width:var(--seat)}
+#hub .fish227 .plMany button:nth-child(10){left:auto;right:0}
+.plBar b{display:flex;justify-content:center;gap:3px;white-space:nowrap}
+.plBar b span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#hub .fish227 .plMany small{color:#c5e4db}
+#hub .fish227 .plMany button:disabled{border-color:#6ae3c8;background:#12745e99}
+#hub .fish227 .plMany button.isBank{border-color:#f8c469;background:linear-gradient(135deg,#664d2f,#30291f);color:#ffdfa6}
+#hub .fish227 .plMany .isBank small{color:inherit}
+.fish227 .dsHint:not([data-progress=""])::after{content:" · " attr(data-progress);color:#ffe19c;letter-spacing:0}
+#hub .fish227:not(:has([data-phase=open])){min-height:calc(100dvh - 188px - env(safe-area-inset-bottom))}
+#hub .fish227 .lmVersionStamp{display:none}
+#hub .fish227 .fishPicks .fishChoice105{padding:4px!important;gap:2px}
+#hub .fish227 .fishPicks img{height:clamp(48px,calc(45dvh - 163px - var(--size)*.55),66px)}
+#hub .fish227:has(.plMany) .fishPicks img{height:clamp(48px,calc(45dvh - 172px - var(--size)*.55),63px)}
+#hub .fish227:has([data-count="4"]) .fishPicks img{height:56px}
+#hub .fish227:has(.plBar button:nth-child(9)) .ds227:not([data-phase=open]){margin:12px auto 0}
+#hub .fish227:has(.plBar button:nth-child(9)) .fishControls:not(:empty){margin:auto 0}
+#hub .fish227:has(.plBar button:nth-child(9)) .fishControls:has(.mdBets,.fishPicks){margin:auto 0 0}
+#hub .fish227:not(.maida229):has(.plBar button:nth-child(9)) .dsWords{font-size:19px}
+#hub .fish227 .fishControls{margin:6px 0 0}
+.fish227 .ds227{--tray:min(var(--size),78vw,calc(100dvh - 501px));margin:auto;height:calc(var(--tray) + 40px);z-index:1}
+.fish227 .ds227 .dsTray{width:var(--tray);bottom:23px}
+.fish227 .ds227 .dsLid{width:calc(var(--tray)*.61);bottom:calc(23px + var(--tray)*.18);z-index:4}
+.fish227 .ds227[data-phase=shake] .dsLid{animation-name:seatShake,dsLand;--swing:21px;--tilt:7deg}
+.fish227:has(.plBar button:nth-child(9)) .ds227[data-phase=shake] .dsLid{--swing:7px;--tilt:3deg}
+@keyframes seatShake{
+ 10%,36%,62%,86%{transform:translate(calc(-50% - var(--swing)),-4%) rotate(calc(-1 * var(--tilt)))}
+ 23%,49%,75%{transform:translate(calc(-50% + var(--swing)),-3%) rotate(var(--tilt))}
+}
+/* Only resize the stage and tray. dsFall still controls the reveal gate. */
+.fish227 .ds227[data-phase=open]{height:156px;margin:6px auto 0;animation:seatClose .36s ease-out both}
+.fish227 .ds227.dsStill{animation:none}
+.fish227 .ds227[data-phase=open] .dsTray{width:190px;bottom:0;animation:seatZoom .36s ease-out both}
+.fish227 .ds227[data-phase=open] .dsLid{transform-origin:50% 100%;animation:seatLift .36s ease-out both}
+@keyframes seatClose{from{height:calc(var(--tray) + 40px)}}
+@keyframes seatZoom{from{width:var(--tray);bottom:23px}}
+@keyframes seatLift{
+ 0%{opacity:1}
+ 38%{opacity:.8;transform:translate(-44%,-4%) rotate(6deg) scale(.64)}
+ 100%{opacity:0;transform:translate(-17%,-18%) rotate(22deg) scale(.24)}
+}
+.fish227 .ds227 .dsDie{width:54px;height:54px;left:calc(50% - 27px + (var(--i) - 1)*43px);bottom:31px}
+.fish227 .ds227 .dsDie.rear{bottom:50px}
+.fish227 .ds227 .dsWords{top:2px;font-size:24px;white-space:nowrap}
+.fish227 .dsWave{inset:60px 28% 23px}
+@media(max-height:760px){
+ .fish227 .ds227{--tray:min(var(--size),70vw)}
+ #hub .fish227.lmFelt{--size:min(210px,32vh);--row:38px}
+ #hub .fish227.maida229 .mdBet{min-height:43px}
+}
 .mdBank{color:#ffdf99;font-weight:bold;margin:2px auto}
 .mdDetail summary{cursor:pointer;color:#c4e6e1;padding:4px}
 #hub .mdDetail .fishRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:96px}
@@ -29,7 +72,6 @@
 #hub:has(.plMany) .actionDock [data-do=again]{white-space:nowrap}
 #hub:has(.plMany) .fishBill:not(.mdBill) .fishRows{max-height:55px}
 #hub:has(.plMany) .fishBill:not(.mdBill) .fishTotals{max-height:30px}
-#hub:has(.plMany):has(.fishBill)>h2{display:none}
 #board101 .rank101 article{padding:3px 0}
 #board101 .rank101 article i{height:2px;margin-top:3px}
 #board101 .rank101 article button{padding:3px 9px}
@@ -47,10 +89,6 @@
 #board101{max-height:92dvh}
 #board101 header,#board101 footer{padding:8px 0}
 #board101 .rank101 article i[style="width:0%"]{display:none}
-#hub .fish227 .plBar:not(.plMany) button b{display:flex;justify-content:center;gap:3px}
-#hub .fish227 .plBar button b span{overflow:hidden;text-overflow:ellipsis}
-#hub .fish227 .plNotices span{font-size:13px;padding:3px 9px}
-#hub .fish227 .plNotices span:nth-last-child(n+4){display:none}
 #hub:has(.plMany) .mdDetail .fishRows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;line-height:19px}
 #hub:has(.plMany) .mdDetail .fishRows em{grid-column:1/-1}
 #hub:has(.plMany) .mdDetail .fishRows{max-height:min(98px,12.5vh)}

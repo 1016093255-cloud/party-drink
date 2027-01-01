@@ -1,0 +1,50 @@
+body:has(.gfTable){background:radial-gradient(ellipse at center,#12493d,#091c1b 82%)!important}
+#hub .gfTable .txSeats button{height:44px;padding-inline:1px}
+#hub .gfTable .txSeats .gfTurn{border:2px solid #78ffe3;box-shadow:0 0 10px #72f7d44f;background:#207e6d}
+#hub .gfTable .txSeats .gfAll{background:#6b4b27;color:#ffdf97}
+#hub .gfTable .txSeats .txDealer.gfTurn{border-color:#fcd081;box-shadow:0 0 0 2px #8ff9db}
+.gfPool,.gfBadge{display:inline-block;background:#082e28aa;padding:6px 15px;color:#ffebae;border:1px solid #c2c18760;border-radius:20px;font-weight:700}
+.gfPool{font-size:15px}
+.gfPrivate,.gfGroup,.gfBottom{width:100%;min-width:0}
+.gfGroup{--cw:min(24vw,116px,13dvh)}
+.gfGroup strong{display:block;line-height:26px;margin:0 auto 12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#fff}
+.gfBadge{padding:0 9px;font-size:14px;line-height:22px;background:#564623;color:#ffe4a1}
+.gfK3,.gfK4,.gfK5{color:#492305;background:linear-gradient(#fff3ba,#edac42)}
+.gfK4,.gfK5{color:#ffed9c;background:linear-gradient(#b74a22,#811b11);border-color:#ffc14b}
+.gfGroup .sgCard{position:relative;display:block;width:var(--cw);height:calc(var(--cw)*1.43);border-radius:8px;overflow:hidden;box-shadow:0 5px 10px #001f1a88}
+#hub .gfTable .gfLook{display:inline-block;width:auto;height:36px;min-height:0;padding:3px 16px;margin:14px 0 0;background:#082b28a8;border:1px solid #a2dbbc85;border-radius:21px;color:#ddf6e9;font-size:14px}
+.gfHint{font-size:13px;line-height:24px;margin-bottom:6px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gfKeys{display:flex;gap:6px}
+#hub .gfKeys button{flex:1;min-width:0;padding:0;margin:0;height:48px;min-height:0;font-size:clamp(12px,3.65vw,16px);white-space:nowrap;font-weight:bold;border-radius:13px;border:1px solid #ffe8b598;color:#462500;background:linear-gradient(#ffe38b,#e8a43c)}
+#hub .gfKeys [data-v=fold]{background:linear-gradient(#f48170,#bf3c38);color:white}
+#hub .gfKeys [data-v=call]{background:linear-gradient(#a6f8db,#52cea9);color:#093d32}
+#hub .gfKeys [data-v=duel]{background:linear-gradient(#357478,#20474d);color:white;border:2px solid #85eddb}
+#hub .gfKeys button:disabled{opacity:.5;filter:grayscale(.65)}
+#hub .gfTable.txBusy~.actionDock,#hub .gfTable.txBusy~.gfBill{display:none!important}
+#hub .gfTable.txDone{gap:4px;padding-block:11px}
+#hub .gfTable.txDone .txSeats button{height:38px}
+.gfTable.txDone .gfGroup{--cw:min(15vw,67px,7dvh)}
+.gfTable.txDone:not(:has(.gfMine)) .gfGroup{--cw:min(22vw,90px)}
+.gfTable.txDone .gfGroup strong{margin-bottom:4px;font-size:14px;line-height:21px}
+.gfTable.txDone .gfBadge{font-size:13px;line-height:19px}
+#hub .gfTable .txTitle{display:block;margin:3px auto;animation:sgPop .32s ease-out}
+#hub .gfBill{background:#101b24;border:1px solid #a6adad42;border-radius:15px;line-height:19px;padding:4px 8px}
+.gfBill strong,.gfRows b:last-child{color:#ffda88}
+.gfRows{overflow:auto;max-height:82px;overscroll-behavior:contain;margin-top:3px}
+.gfRows>div{display:grid;align-items:center;grid-template-columns:1fr 26% 17% 19% 18%;border-top:1px solid #ffffff22;height:41px;font-size:12px}
+.gfRows b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.gfRows .gfBadge{padding:0 4px;font-size:12px}
+#hub .gfRows .sgMini .lmBack{font-size:9px}
+#hub #away96:not(:empty)~.gfBill .gfRows{max-height:41px}
+#hub .gfPicker{margin:auto;padding:16px}
+#hub .gfPicker button{min-height:42px;font-size:15px}
+.gfDuel{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);display:grid;gap:10px;min-width:65%;padding:15px;border-radius:18px;border:1px solid #f4ca77;color:#ffe6a5;background:#0b2426fa;z-index:8;box-shadow:0 8px 28px #0008}
+.gfDuel .sgMini{--cw:44px;gap:7px}
+@media(max-height:755px){
+ .gfTable.txDone .gfGroup{--cw:45px}
+ .gfRows{max-height:49px}
+}
+
+#hub .gfTable .gfGroup strong{color:#f9fffb}
+#hub .gfTable .txSeats .txDealer.gfTurn{background:linear-gradient(130deg,#836132,#513819)}
+#hub .gfTable.txDone .txSeats .txWin{outline:2px solid #ffcf55;box-shadow:0 0 10px #ffc43b;animation:txGold .65s 3 alternate}

@@ -44,7 +44,7 @@
    DiceStage.mount(ds,animate,!bank&&matched.length>0,1110-(now-active.started));
    TablePlayers.bind(board,r,{nm,send});
   });
-  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v236</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
+  return `<section class="fish227 lmFelt"><span class="lmVersionStamp">v237</span>${players}${stage}<div class="fishControls">${controls}</div></section>${result}`
  }
  window.FishTable227={render,gift:TablePlayers.gift}
 })();

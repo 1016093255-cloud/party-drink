@@ -110,7 +110,7 @@
   const bank=human(p)?p.bank:-1;
   const seats=r.seats.map(i=>'<button data-player="'+i+'" class="'+(i===bank?'txDealer chairNow ':'')+(i===me?'txMe':'')+'" '+(i===me?'disabled':'')+'><b><span>'+nm(i)+'</span>'+(i===bank?'<em>庄</em>':'')+(i===me?'<em>我</em>':'')+'</b><small>发牌中</small></button>').join('');
   const group=(side,count)=>'<div class="bjGroup '+side+'"><strong>发牌中</strong><div class="sgHand">'+slots(count)+'</div></div>';
-  return '<section class="txTable lmFelt bjTable txBusy"><span class="lmVersionStamp">v236</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats+'</div>'+
+  return '<section class="txTable lmFelt bjTable txBusy"><span class="lmVersionStamp">v237</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats+'</div>'+
    group('bjHouse',2)+(bank===me?'':group('bjMine',p.hands[me]?.length||0))+
    '<div class="bjFoot"><div role="status">发牌中…</div><div class="bjKeys">'+
    [['hit','要牌'],['stand','停牌'],['double','双倍 ×2']].slice(0,bank===me?2:3).map(([op,label])=>button('p97',label,op).replace('<button','<button disabled')).join('')+

@@ -18,7 +18,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    let flush=a.every(c=>suit(c)===suit(a[0])),straight=x===y+1&&y===z+1||x===13&&y===2&&z===1;
    let kind=x===z?5:straight&&flush?4:flush?3:straight?2:x===y||y===z?1:0;
    let tie=kind===1?[y,x===y?z:x]:straight?[x===13&&z===1?2:x]:h;
-   return {name:['散牌','对子','顺子','同花','同花顺','豹子'][kind],score:range(3).reduce((s,i)=>s*16+(tie[i]||0),kind)}
+   return {kind,name:['散牌','对子','顺子','金花','顺金','豹子'][kind],score:range(3).reduce((s,i)=>s*16+(tie[i]||0),kind)}
  }
  // Rule values are part of the deal. Every client settles from the same snapshot.
  const saved=new Map();
@@ -29,7 +29,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  const specs={
    cardbomb:[field('bomb','炸弹点数',0,['每局随机',...ranks]),field('shown','点数公开',1,['踩中再揭晓','开局公布']),mult('hit','踩中炸弹'),mult('first','首张踩中')],
    twentyone:[field('house','坐庄方式',0,['真人坐庄','系统庄家']),field('mode','赔付模式',0,['经典翻倍','基础 1 口']),field('stand','庄家停牌点数',17,range(20).map(i=>i+' 点')),field('tie','普通同点',0,['平局','庄家赢','玩家赢'])],
-   golden:[field('limit','行动上限',3,range(6).map(i=>'人数 × '+i+' 次')),field('tie','比牌同点同型',0,['发起者输','被挑战者输']),mult('fold','主动弃牌'),mult('duel','比牌出局'),mult('loss','摊牌落败')],
+   golden:[field('mode','玩法模式',0,['经典加倍翻倍','基础 1 分 / 1 口']),field('limit','行动上限',3,range(6).map(i=>'人数 × '+i+' 次')),field('tie','比牌同点同型',0,['发起者输','被挑战者输'])],
    bluff:[cards,field('max','最多盖几张',4,range(5).map(i=>i+' 张')),field('who','结算对象',0,['剩牌最多者','除赢家外所有人','曾收牌者（赢家除外）']),mult('loss','普通落败'),mult('caught','吹牛被抓'),mult('wrong','质疑失败')],
    indian:[field('swap','允许盲换',1,['不能换牌','可换一次']),field('ace','A 的大小',1,['A 最小','A 最大']),field('who','结算对象',0,['最低点','非最高点']),mult('loss','保留后输'),mult('changed','换牌后输')],
    chain:[field('first','首发花色',0,['黑桃 ♠','红桃 ♥','方块 ♦','梅花 ♣']),field('center','接龙起点',6,ranks),field('who','结算对象',0,['剩牌最多者','除赢家外所有人']),mult('loss','普通剩牌'),mult('most','剩牌最多')],
@@ -37,7 +37,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  };
  const limits={stand:15,limit:1,max:1,count:1};
  function fields(id){
-   return (id==='twentyone'?specs[id]:[base,...specs[id]]).map(f=>({...f,min:f.key==='count'&&id==='bluff'?3:limits[f.key]||0}))
+   return (id==='twentyone'||id==='golden'?specs[id]:[base,...specs[id]]).map(f=>({...f,min:f.key==='count'&&id==='bluff'?3:limits[f.key]||0}))
  }
  function config(id,source=saved.get(id)){
    return Object.fromEntries(fields(id).map(({key,initial,labels,min})=>{
@@ -49,9 +49,10 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
     fields(id).map(f=>'<div>'+f.title+'<b>'+f.labels[o[f.key]]+'</b></div>').join('')+help(notes(id))+'</details>'
  }
  function notes(id){
-   return ({cardbomb:'第一张命中只用首张倍数。',twentyone:'玩家爆点直接输。庄家爆点时未爆的玩家都赢。',golden:'按实际出局方式结算，跟分不增加口数。',bluff:'按最终名次筛选，再按收牌原因取最高特殊倍数，重复不累计。并列最多一起算。',indian:'并列最低一起算，全员同点免杯。',chain:'剩牌最多含并列，其他非赢家用普通倍数。',pyramid:'最高分并列一起算，零分免杯。命中塔尖用塔尖倍数。'})[id]
+   return ({cardbomb:'第一张命中只用首张倍数。',twentyone:'玩家爆点直接输。庄家爆点时未爆的玩家都赢。',bluff:'按最终名次筛选，再按收牌原因取最高特殊倍数，重复不累计。并列最多一起算。',indian:'并列最低一起算，全员同点免杯。',chain:'剩牌最多含并列，其他非赢家用普通倍数。',pyramid:'最高分并列一起算，零分免杯。命中塔尖用塔尖倍数。'})[id]
  }
  function settings(id,online){
+   if(id==='golden')return Golden237.settings(fields(id),config(id),online&&me===0,help);
    if(id==='twentyone')return Twenty235.settings(fields(id),config(id),online&&me===0,help);
    const o=config(id);
    if(!online||me!==0)return summary(id,o)+help('房主可在联机开局前修改，以开局后显示的桌规为准。');
@@ -77,11 +78,6 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
      if(id==='cardbomb'){
        if(i===r.turn)set(p.rev===0?'首张踩中':'踩中炸弹',p.rev===0?o.first:o.hit);
        else set('未踩中')
-     }else if(id==='golden'){
-       if(p.winners.includes(i))set('获胜');
-       else if(p.folds.includes(i))set('主动弃牌',o.fold);
-       else if(p.fold.includes(i))set('比牌出局',o.duel);
-       else set('摊牌落败',o.loss)
      }else if(id==='indian'){
        const lost=o.who?v<hi:v===lo&&lo!==hi;
        if(lost)set(p.vault[i]==='swap'?'换牌后输':'保留后输',p.vault[i]==='swap'?o.changed:o.loss);
@@ -121,6 +117,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    const p=r.p={opts,folds:[],faults:{},peak:[],deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:Number.isInteger(r.dealer)?r.dealer:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
    const count={twentyone:2,golden:3,bluff:opts.count,indian:1,pyramid:opts.count}[id]||0;
    for(let i of seats){p.hands[i]=deck.splice(0,id==='twentyone'&&!opts.house&&i===p.bank?0:count);p.points[i]=id==='golden'?1:0}
+   if(id==='golden'){p.seen={};p.unit=1}
    if(id==='chain'){
      for(let k=0;deck.length;k++)p.hands[seats[k%seats.length]].push(deck.pop());
      seats.forEach(i=>p.hands[i].sort((a,b)=>a-b));
@@ -133,6 +130,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  function step(r,i,m){
    let p=r.p,{id,seats}=r;
    if(!p||r.done||!m||!seats.includes(i))return false;
+   if(id==='golden')return Golden237.step(r,i,m,golden);
    if(id==='twentyone')return Twenty235.step(r,i,m);
    if(id==='holdem')return holdem().step(r,i,m);
    if(isBank(id))return bank().step(r,i,m);
@@ -156,28 +154,6 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    }else if(id==='cardbomb'){
      if(op!=='draw'||!p.deck.length)return false;
      let c=p.deck.pop();p.open=[c];p.status=safe(i)+' 翻出 '+face(c);if(rank(c)===p.bomb)end('💥 '+safe(i)+' 翻到了炸弹牌',[p.status]);else next()
-   }else if(id==='golden'){
-     if(!['call','fold','duel'].includes(op))return false;
-     let loser=null;
-     if(op==='duel'){
-       if(!p.active.includes(k)||i===k)return false;
-       const diff=golden(h).score-golden(p.hands[k]).score;loser=diff>0||diff===0&&p.opts.tie?k:i;
-       p.status=safe(i)+' 与 '+safe(k)+' 比牌，'+safe(loser)+' 出局'
-     }else{
-       if(op==='fold'){loser=i;p.folds.push(i)}
-       p.status=safe(i)+(loser===null?' 跟 1 分':' 弃牌')
-     }
-     if(op!=='fold')p.points[i]++;
-     if(loser!==null){p.active=p.active.filter(j=>j!==loser);p.fold.push(loser)}
-     if(p.active.length===1||p.rev+1>=p.opts.limit*seats.length){
-       const value=j=>golden(p.hands[j]).score;
-       let wins=p.active.filter(j=>value(j)===Math.max(...p.active.map(value)));
-       p.winners=wins;let pool=seats.reduce((n,j)=>n+p.points[j],0);
-       end('🏆 '+wins.map(safe).join('、')+' · '+pool+' 分'+(wins.length>1?'平分':''),seats.map(j=>{
-         let net=(wins.includes(j)?pool/wins.length:0)-p.points[j];
-         return safe(j)+'　'+(p.fold.includes(j)?'出局':golden(p.hands[j]).name)+'　'+(net>0?'+':'')+Number(net.toFixed(2))+' 分'
-       }))
-     }else next()
    }else if(id==='bluff'){
      if(op==='lay'&&!p.last){
        if(!Array.isArray(k)||!k.length||k.length>p.opts.max||new Set(k).size!==k.length||!k.every(c=>h.includes(c)))return false;
@@ -229,6 +205,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  }
  const row=a=>'<div class="row97">'+a.map(card).join('')+'</div>';
  function table(r){
+   if(r.id==='golden')return Golden237.table(r,{me,nm,send,button,golden,present});
    if(r.id==='twentyone')return Twenty235.table(r,{me,nm,send,button});
    if(r.id==='holdem')return holdem().table(r);
    if(isBank(r.id))return bank().table(r);
@@ -242,7 +219,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    const play=(op,title,k)=>btn(op,title,k,'go');
    const canSee=j=>done||id==='indian'&&j!==me;
    const status=j=>parallel?(p.vault[j]!=null?'已选':'选择中'):id==='pyramid'?p.points[j]+' 点':
-     id==='golden'?(p.active.includes(j)?p.points[j]+' 分':'出局'):p.hands[j].length?p.hands[j].length+' 张':'';
+     p.hands[j].length?p.hands[j].length+' 张':'';
    const seat=j=>'<div class="seat97 '+(!done&&!parallel&&j===r.turn?'active97':'')+'"><b>'+nm(j)+(j===me?' · 我':'')+'</b><small>'+status(j)+'</small>'+
     (id==='indian'?card(canSee(j)?p.hands[j][0]:null):'')+'</div>';
    let center='',action='',hint=done?'结算完成':parallel?'各自选择 · '+Object.keys(p.vault).length+'/'+seats.length:mine?'到你了':'轮到 '+safe(r.turn);
@@ -250,11 +227,6 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    if(id==='cardbomb'){
      center='炸弹点数 · '+(done||p.opts.shown?ranks[p.bomb]:'？')+center+'剩余 '+p.deck.length+' 张';
      if(mine)action=play('draw','翻一张')
-   }
-   if(id==='golden'){
-     center='桌面 '+seats.reduce((n,j)=>n+p.points[j],0)+' 分 · '+Math.max(0,p.opts.limit*seats.length-p.rev)+' 步后摊牌';
-     if(!done&&p.active.includes(me))action=btn('look',uncovered?'收起手牌':'查看手牌');
-     if(mine)action+='<div class="line">'+play('call','跟 1 分')+btn('fold','弃牌')+'</div>'+help('选择一人比牌 · 1 分')+'<div class="line">'+p.active.filter(j=>j!==me).map(j=>btn('duel',safe(j),j)).join('')+'</div>'
    }
    if(id==='indian'){
      center='你的牌 · '+(done?face(own[0]):'？');
@@ -275,11 +247,10 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    }
    let hand='';
    if(!done&&own.length&&id!=='indian'){
-     const hidden=id==='golden'&&!uncovered;
      const use=mine&&(id==='chain'||id==='bluff'&&!p.last);
      let legal=id==='chain'?(p.rev?playables(p,me):[p.first]):own;
-     hand='<div class="hand97"><strong>我的手牌'+(id==='golden'&&uncovered?' · '+golden(own).name:'')+'</strong><div class="row97">'+own.map((c,k)=>{
-       if(!use)return card(hidden?null:c,k);
+     hand='<div class="hand97"><strong>我的手牌'+'</strong><div class="row97">'+own.map((c,k)=>{
+       if(!use)return card(c,k);
        return '<button class="choose97 '+(chosen.includes(c)?'selected97':'')+'" data-do="p97" data-v="'+(id==='chain'?'place':'pick')+':'+c+'" '+(legal.includes(c)?'':'disabled')+'>'+card(c,k)+'</button>'
      }).join('')+'</div></div>'
    }
@@ -293,6 +264,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
     (done?'<div class="box"><strong>本轮结果</strong><div class="result">'+esc(r.out)+'</div>'+action+'</div>':pinned?'<div class="actionSpace"></div><div class="actionDock pokerDock97">'+action+'</div>':'<div class="action97">'+action+'</div>')
  }
  function click(r,v){
+   if(r?.id==='golden')return Golden237.action(r,v);
    if(r?.id==='holdem'&&r.p&&!r.done)return holdem().click(r,v);
    if(isBank(r?.id)&&r.p&&!r.done)return bank().click(r,v);
    if(!r?.p||r.done)return;
@@ -334,7 +306,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    return step(r,i,{rev:m.rev,op,k})
  }
  const conceal=()=>{if(uncovered){uncovered=false;return true}};
- return {holdem,isBank,bank,longmen,settings,remember,start,table,click,step,skip,away,conceal,fish}
+ return {golden,holdem,isBank,bank,longmen,settings,remember,start,table,click,step,skip,away,conceal,fish}
 };
 
 

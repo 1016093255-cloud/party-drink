@@ -323,7 +323,7 @@ longmen|♦ 出牌方块|💣 变子组炸|🚨 报单|持有方块2的人首出
 shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
 cardbomb|本局炸弹 8|♠ 5 安全|💥 ♥ 8|从 A 至 K 随机指定一个危险点数。|轮到你时点翻一张，没踩雷就传给下一位。|四种花色都算，第一张撞中该点数的牌结束本局。
 twentyone|真人坐庄|双倍 ×2|黑杰克 › 五小龙 › 普通|两副牌，A 算 1 或 11。闲家先行动，庄家再掀暗牌，自由要牌或停牌。系统庄家可选，默认软 17 停。|闲家起手可双倍，补一张即停。起手 A 配 10 或公牌为黑杰克。五张不爆为五小龙。爆点先输。|经典按赢家牌型，普通 1 口、黑杰克 2 口、五小龙 3 口。双倍至少 2 口，取高不叠加。基础固定 1 口。平局免喝，真人庄家逐家结算。
-golden|♠ 9 ♠ 10 ♠ J|跟分 / 弃牌 / 比牌|同花顺|可先看自己的手牌。豹子大于同花顺、同花、顺子、对子、散牌。|每次跟或比加 1 分，比牌输者出局，同牌型比点数，完全相同发起者出局。|A23 为最小顺子，QKA 最大。最后赢家分桌面积分，分数仅本局有效。
+golden|闷 1 分 · 看 2 分|加倍 / 全下 / 比牌|金花 ×2 · 顺金 ×3 · 豹子 ×4|每人先投 1 分。经典模式闷牌跟注或比牌 1 分，看牌后 2 分，收起仍按已看计。加倍翻番，全下封顶 20 分（含底注）。|豹子 ＞ 顺金 ＞ 金花 ＞ 顺子 ＞ 对子 ＞ 散牌。QKA 最大，A23 最小，235 无特例。比牌完全相同默认发起者输。|默认步数为人数乘 3，全部全下或步数用完摊牌，最高牌并列平分底池。除赢家外按赢家牌型记 1 至 4 口。基础模式跟或比 1 分，输家 1 口。
 bluff|声称两张 A|相信 / 质疑|翻开验牌|每人五张。报 A 的人可盖下任意一至四张，真假自选。|下家相信就接着报 2。质疑时只查上一手，有假则出牌者收整堆，否则质疑者收。|质疑赢家继续报下个点数。最后一手也要经下家确认或查验。
 indian|只看别人|保留 / 盲换|A 最大|每人头顶一张牌，只有自己的看不见。|比较其他人的牌，再决定是否换牌，不能看替换牌。|所有人决定后统一翻牌。A 最大，2 最小，同点并列。
 chain|♠ 7 开局|♠ 6 或 ♠ 8|先出完获胜|整副牌分完，持黑桃 7 的人先出。|点高亮的牌，同花色必须紧挨两端，也能打出其他 7。|A 是下界，K 是上界。无牌可接自动跳过，可能连续出牌。
@@ -511,7 +511,7 @@ const present=i=>parent.partyPresent?.(i)??true;
 const nextSeat=(seats,i)=>seats[(seats.indexOf(i)+1)%seats.length];
 const turns=['balloon','memory','croc','wire','bombpass'];
 // A settlement keeps its original dealer. Only the next deal follows the transfer.
-const hasChair=r=>!!r?.p&&(['maida','yuxiexie','sangong','holdem'].includes(r.id)||r.id==='twentyone'&&r.p.opts.house===0);
+const hasChair=r=>!!r?.p&&(['maida','yuxiexie','sangong','holdem','golden'].includes(r.id)||r.id==='twentyone'&&r.p.opts.house===0);
 window.chairTable236=()=>hasChair(round);
 const dealtBy=r=>r.id==='holdem'?r.p.dealer:r.p.bank;
 const chair=r=>r.nextChair??dealtBy(r);
@@ -522,7 +522,7 @@ function handoffBar(r){
  const bar=hub.querySelector('.actionDock');
  if(!bar)return;
  const id=chair(r),mine=id===me;
- const admin=mine&&me===0&&['twentyone','sangong','holdem'].includes(r.id);
+ const admin=mine&&me===0&&['twentyone','sangong','holdem','golden'].includes(r.id);
  const actions=mine?go('again','开启下一局')+button('chairChange','换庄')+(admin?button('fishRules','改桌规'):''):
   '<span class="chairWait">等待庄家 '+nm(id)+' 开启下一局</span>';
  bar.classList.add('chairBar');
@@ -750,7 +750,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
- if(t==='lmGift'&&r?.id==='twentyone'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
+ if(t==='lmGift'&&(r?.id==='twentyone'||r?.id==='golden')&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='sangong'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='holdem'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='maida'&&uid===r.uid){Maida229.gift(r,i,x);return}
@@ -761,6 +761,7 @@ function receive({value,seat:i}){
  if(r.p){
    if(t==='lmGift'&&r.id==='longmen'){cards97().longmen().gift(r,i,x);return}
    if(t==='poker'){if(!cards97().step(r,i,x))return;
+    if(r.id==='golden'&&x.op==='look'&&view===uid&&Golden237.seen(r,i))return
     if(r.id==='sangong'&&x.op==='pick'&&view===uid&&Sangong234.refresh(r))return
    }
    else if(t==='pSkip'){if(!cards97().skip(r,x))return}
@@ -784,7 +785,7 @@ function receive({value,seat:i}){
  if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x.out||x;r.cups=r.id==='king'?[x.who]:[]}
  }
- if(r?.done&&(r.id==='sangong'||r.id==='twentyone')&&board101.open)board101.close();
+ if(r?.done&&(r.id==='sangong'||r.id==='twentyone'||r.id==='golden')&&board101.open)board101.close();
  if(r?.done)post101(r);
  if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
@@ -905,7 +906,7 @@ function refreshAway(){
    html+=button('pass96','跳过暂离玩家');
  if(missing.length&&(parent.canStartHub()||me===r.dealer))
    html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
- if(r.id==='twentyone')hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
+ if(r.id==='twentyone'||r.id==='golden')hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
  if(r.id==='holdem'||r.id==='sangong'){
   hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
   html=missing.length&&(parent.canStartHub()||me===r.dealer)?button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局'):''
@@ -932,7 +933,7 @@ function render(){
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
    let actions='';
-   const dealerGame=['shuiyu','golden'].includes(id);
+   const dealerGame=['shuiyu'].includes(id);
    if(r.done){
     if(hasChair(r))actions='';
     else if(dealerGame){
@@ -947,6 +948,7 @@ function render(){
    if(id==='twentyone'){
     Twenty235.header(hub,r);
    }
+   if(id==='golden')Golden237.header(hub,r);
    if(id==='yuxiexie'){
     hub.querySelector('h2').textContent='鱼虾蟹';
    }
@@ -1070,7 +1072,7 @@ hub.onclick=async e=>{
   if(round?.id===v&&(!round.done||hasChair(round)&&chair(round)!==me)){view=round.uid;return render()}
   return details(v)
  }
- if(r?.p&&['shuiyu','golden'].includes(r.id)&&['maidaChange','maidaStart','again'].includes(op)){
+ if(r?.p&&['shuiyu'].includes(r.id)&&['maidaChange','maidaStart','again'].includes(op)){
   if(!r.done||me!==r.p.bank)return;
   if(op==='again')return begin(r.id,r.mode,r,true,me);
   const eligible=j=>j!==me&&r.seats.includes(j)&&present(j);

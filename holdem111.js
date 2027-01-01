@@ -166,7 +166,7 @@ window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
   const msg=me===r.turn?'轮到我': '等待 '+nm(r.turn);
   queueMicrotask(()=>mount(r,hand,msg));
   return '<section class="txTable lmFelt txBusy '+(r.done?'txDone':'')+'" data-rev="'+p.rev+'">'+
-   '<span class="lmVersionStamp">v237</span><div class="plBar txSeats" style="--cols:'+cols+'">'+r.seats.map(i=>seat(r,i)).join('')+'</div>'+
+   '<span class="lmVersionStamp">v238</span><div class="plBar txSeats" style="--cols:'+cols+'">'+r.seats.map(i=>seat(r,i)).join('')+'</div>'+
    '<div class="txPot"><b>🪙 底池 '+pot+' 分</b><span>'+streets[p.street]+(p.street?'圈':'')+'</span></div>'+
    '<div class="txBoard">'+row(range(5))+'</div>'+
    (r.done?'<strong class="giftWords225 txTitle" data-words="'+title+'">'+title+'</strong>':'')+

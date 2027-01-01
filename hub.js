@@ -340,7 +340,7 @@ traitor|🎭 偷看身份|秘密行动|🔎 投票|只有一人收到秘密任�
 king|👑 国王|3 号哼首歌|🎤 揭晓 3 号|查看自己是国王还是持有号码。|国王选号并点一项挑战。|发起人揭晓号码对应的人，挑战可以拒绝。
 secret|🫧 一件趣事|随机抽出一条|🕵 猜作者|每人写一件愿意公开的小故事。|抽中一条后，全桌阅读。|选出你认为的作者，再看正确答案。
 heart|💌 秘密选择|小林 ⇄ 小雨|💕 双向心动|各自点选一人，也可以跳过。|例如小林选小雨，小雨也选小林。|只展示双向组合，单向选择不会出现在名单中。
-croc|🐊 12 颗牙|🦷 选 5 号|咔嚓！|轮到你时，从没被拔掉的牙齿里选一颗。|安全就交给下一人，拔过的不能再选。|拔到隐藏的坏牙就中招，立即结算。
+croc|12 颗牙|按下 5 号|咔嚓！|轮到你时，从没被拔掉的牙齿里选一颗。|安全就交给下一人，拔过的不能再选。|拔到隐藏的坏牙就中招，立即结算。
 balloon|🎈 开始充气|＋ 2 下|🎉 砰！|每人轮流选择充气一到三下。|每次充气都会累加，气球会越来越大。|达到隐藏上限时气球爆开，最后操作的人中招。
 wire|🧨 12 根线|✂ 剪 7 号|💥 引爆|只有一根是引爆线。|按顺序点一根还没剪断的线。|剪到安全线就换人，剪中引爆线就结束。
 rps|✊ ✌️ 🖐|石头胜剪刀|🏆 最后赢家|各自选一个手势，提交后一起揭晓。|只有两种手势时淘汰输家，否则重来。|晋级的人继续出拳，直到剩一人。
@@ -465,7 +465,7 @@ function loveStage(id,r){
 }
 function reveal95(id){
  if(rules[id])return loveStage(id,round);
- if(['wire','bombpass','balloon','croc','memory'].includes(id))return burst(id);
+ if(['wire','bombpass','balloon','memory'].includes(id))return burst(id);
  return '<div class="medal95" aria-hidden="true">'+games[id].icon+'</div>'
 }
 
@@ -491,6 +491,7 @@ let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
  document.body.classList.remove('home95');
+ if(id==='croc')Croc238.preload();
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
  hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
@@ -719,6 +720,7 @@ function act(r,x,i){
  r.beforeSize=r.size;r.size+=x;r.log=safe(i)+' 充了 '+x+' 下';if(r.size>=r.limit)end('🎈 第 '+r.limit+' 下爆了，'+safe(i)+' 中招！');else next()
  }
  if(['croc','wire'].includes(r.id)&&range(r.cfg100.timing).includes(x)&&!r.used.includes(x)){
+ if(r.id==='croc'&&x!==r.trap)r.score[i]++;
  r.used.push(x);if(x===r.trap)end('第 '+(x+1)+' 号！'+safe(i)+' 中招了');else next()
  }
  if(r.id==='memory'){
@@ -750,6 +752,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='croc'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&(r?.id==='twentyone'||r?.id==='golden')&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='sangong'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='holdem'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -890,7 +893,7 @@ function runDerby(r){
  Promise.all(runs).then(finish,finish)
 }
 function burst(id){
- const icon={wire:'💥',bombpass:'💥',balloon:'🎉',croc:'🐊',memory:'🏆'}[id];
+ const icon={wire:'💥',bombpass:'💥',balloon:'🎉',memory:'🏆'}[id];
  return icon?'<div class="burst" aria-hidden="true">'+icon+range(14).map(i=>'<i style="--angle:'+i*360/14+'deg;background:'+silks[i%6]+'"></i>').join('')+'</div>':''
 }
 
@@ -929,6 +932,11 @@ function render(){
  queueMicrotask(refreshAway);
  if(!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
+ }
+ if(id==='croc'){
+   const header=h.slice(0,h.indexOf('<h2>'))+'<h2>鳄鱼拔牙</h2>'+help('轮流按一颗牙，按到坏牙会被咬中！每人 1 口')+'<div id="away96"></div>';
+   const actions=()=>dock((lead?go('again','开启下一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
+   Croc238.table(hub,r,{header,actions,me,nm,send,addLink101});return
  }
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
@@ -970,7 +978,7 @@ function render(){
  addLink101(hub.querySelector('.bill100'));if(racing)runDerby(r);
  return
  }
- if(['balloon','memory','croc','wire','bombpass'].includes(id)){
+ if(['balloon','memory','wire','bombpass'].includes(id)){
  let mine=r.turn===me;
  h+='<div class="box"><strong>'+(mine?'轮到你了':'轮到 '+nm(r.turn))+'</strong>'+help(r.log);
  if(id==='bombpass'){
@@ -984,7 +992,7 @@ function render(){
  let mem=id==='memory';
  h+='<div class="board">'+range(mem?16:r.cfg100.timing).map(k=>{
  let used=r.used.includes(k),face=mem&&r.up.includes(k);
- let val=used?'✓':face?Array.from('🍓🍋🍏🍉🍇🍒🥝🥭')[r.faces[k]]:mem?'？':id==='wire'?['🔴','🟢','🟡','🔵'][k%4]+(k+1):'🦷'+(k+1);
+ let val=used?'✓':face?Array.from('🍓🍋🍏🍉🍇🍒🥝🥭')[r.faces[k]]:mem?'？':['🔴','🟢','🟡','🔵'][k%4]+(k+1);
  const wire=id==='wire'&&!used;
  const cls=used?'spent94':face?'face94':wire?'cut94':'';
  const style=wire?' style="--wire:'+['#ff567e','#45e1ac','#ffca56','#588eff'][k%4]+'"':'';

@@ -91,7 +91,7 @@
   if(live?.r===r&&!live.board.isConnected){local.open=false;local.ready=false}
   const state={r,...ctx,local,rev:p.rev};
   queueMicrotask(()=>{if(state.rev===p.rev)mount(state)});
-  return '<section class="txTable lmFelt gfTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v237</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+cards+'</div>'+
+  return '<section class="txTable lmFelt gfTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v238</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+cards+'</div>'+
    (done?group('gfWinner','摊牌中'):'<div class="gfPool">底池 '+pool(r)+' 分 · 剩 '+remaining(r)+' 步摊牌</div>')+
    (p.hands[me]&&winner!==me?'<div class="gfPrivate">'+group('gfMine','我的手牌')+(done?'':button('p97','查看手牌','look','gfLook'))+'</div>':'')+
    (done?'<strong class="giftWords225 txTitle"></strong>':'<div class="gfBottom"><div class="gfHint"></div><div class="gfKeys">'+keys+'</div></div>')+

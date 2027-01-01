@@ -33,7 +33,7 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/237/relay
  await host.click('#begin');
  await Promise.all(pages.map(p=>p.waitForSelector('#partyFrame')));
  const frames=pages.map(p=>p.frameLocator('#partyFrame'));
- await host.waitForFunction(n=>document.querySelector('#partyInfo').textContent.endsWith('已操作 '+n)||document.querySelector('#partyInfo').textContent.includes('已同步'),n,{timeout:50000});await host.waitForTimeout(1600);
+ await host.waitForFunction(n=>document.querySelector('#partyInfo').textContent.endsWith('已操作 '+n),n,{timeout:50000});await host.waitForTimeout(1600);
  const at=(i,s)=>frames[i].locator(s);
  const shot=(i,label)=>pages[i].screenshot({path:dir+mode+n+'-'+label+'.png',scale:'css'});
  const every=fn=>Promise.all(pages.map((p,i)=>fn(i)));

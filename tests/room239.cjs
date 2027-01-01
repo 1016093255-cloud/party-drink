@@ -2,7 +2,7 @@
 const {webkit,devices}=require('@playwright/test'),assert=require('node:assert/strict');
 const n=Number(process.argv[3]);
 const direct=process.argv.includes('--direct');
-const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay/',mode=base.startsWith('https')?'online':'local';
+const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239.1/relay/',mode=base.startsWith('https')?'online':'local';
 (async()=>{
  require('node:fs').mkdirSync(dir,{recursive:true});
  const b=await webkit.launch({executablePath:process.env.CHROME_BIN||webkit.executablePath()});
@@ -16,11 +16,11 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay
   p.on('pageerror',e=>{errs.push(e.message);console.log(e.message)});
   p.on('response',r=>{if(r.status()>=400)console.log('HTTP',r.status(),r.url().split('#')[0])});
   await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async s=>window.invite=s,readText:async()=>window.invite}}));
-  await p.route('**/v239.html*',async route=>{
+  await p.route('**/v239.1.html*',async route=>{
    if(route.request().frame().parentFrame())await new Promise(ok=>setTimeout(ok,i*500));
    await route.continue()
   });
-  await p.goto(i?invite:base+'v239.html',{waitUntil:'domcontentloaded'});
+  await p.goto(i?invite:base+'v239.1.html',{waitUntil:'domcontentloaded'});
   await p.click('#welcome106-yes');if(!i)await p.click('#online');
   await p.fill('#nick',['水哥','水勇','水毛','阿杰','小鹿','老陈','阿珍','小林','小满','大熊'][i]);await p.click(direct?(i?'#joinRoom':'#createRoom'):'#relay');
   for(let k=0;k<4;k++){
@@ -29,7 +29,7 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay
   }
   if(!i){
    await p.click('#invite');invite=await p.evaluate(()=>navigator.clipboard.readText());
-   assert(invite.startsWith(base+'v239.html?v=239#'+(direct?'room=':'join=')));
+   assert(invite.startsWith(base+'v239.1.html?v=239.1#'+(direct?'room=':'join=')));
   }
   console.log('joined',i);
  }
@@ -56,7 +56,7 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay
      m.x.turn=0;
      // Fixture only. End a three-stroke turn on stroke 1, 2 or 3.
      const target=n===10?11:n===6?12:10;
-     m.x.uid=Math.ceil((target-7)*4294967296/18).toString(16).padStart(8,'0')+m.x.uid.slice(8);
+     m.x.uid=Math.ceil((target-7)*4294967296/(n===10?18:n===4?30:42)).toString(16).padStart(8,'0')+m.x.uid.slice(8);
      a={...a,value:JSON.stringify(m)}
     }
    }
@@ -66,6 +66,9 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay
  await at(0,'[data-do=cat][data-v="2"]').click();
  await at(0,'[data-do=pick][data-v=balloon]').click();
  await at(0,'#bpPay').waitFor();
+ assert.equal(await at(0,'#bpRange').inputValue(),'8');
+ const range=n===10?'0':n===4?'4':'8';
+ await at(0,'#bpRange').selectOption(range);
  await shot(0,'rules');
  if(n===4){
   await at(0,'[data-tour=balloon]').click();await at(0,'[data-change=next]').click();await at(0,'[data-change=next]').click();
@@ -114,6 +117,7 @@ const base=process.argv[2]||'http://127.0.0.1:4283/',dir='test-results/239/relay
  await at(0,'#board101 button').first().click();
  await at(0,'[data-do=again]').click();
  await every(i=>at(i,'.bpTable:not(.txDone):not(.bpLoading)').waitFor());
+ await every(async i=>assert((await at(i,'#hub>h2+p').innerText()).includes('7～'+(24+3*Number(range)))));
  console.log('PASS',n);
  assert.deepEqual(errs,[]);
  }catch(e){for(let i=0;i<Math.min(2,pages.length);i++)await pages[i].screenshot({path:dir+'err'+n+'-'+i+'.png',scale:'css'});throw e}

@@ -7,15 +7,19 @@
    cache.set(k,a);a.decode?.().catch(()=>cache.delete(k))
   }
  }
- const mode=()=>Number(document.querySelector('#bpPay')?.value||0)+Number(document.querySelector('#bpRisk')?.value||0);
+ // Keep the original low bits for scoring and blind mode. Old rounds have range bits 0.
+ const ranges=[24,36,48];
+ const maximum=m=>ranges[(m&12)>>2]??48;
+ const mode=()=>Number(document.querySelector('#bpRange')?.value??8)+Number(document.querySelector('#bpPay')?.value||0)+Number(document.querySelector('#bpRisk')?.value||0);
  const pay=m=>m&1?'固定 1 口':'充 3 下爆 2 口';
  const risk=m=>m&2?'盲炸刺激版':'压力表预警';
- const subtitle=m=>'每次充 1~3 下 · '+pay(m)+' · '+risk(m);
+ const subtitle=m=>'7～'+maximum(m)+' 下 · '+pay(m)+' · '+risk(m);
  function settings(){
-  return '<fieldset class="bpRules"><legend>改桌规</legend><label>连充爆击<select id="bpPay"><option value="0">充 3 下爆 2 口</option><option value="1">固定 1 口</option></select></label><label>预警模式<select id="bpRisk"><option value="0">压力表预警</option><option value="2">盲炸刺激版</option></select></label></fieldset>'
+  return '<fieldset class="bpRules"><legend>改桌规</legend><label>爆炸范围<select id="bpRange"><option value="0">快速局 · 7～24 下</option><option value="4">标准局 · 7～36 下</option><option value="8" selected>持久局 · 7～48 下</option></select></label><label>连充爆击<select id="bpPay"><option value="0">充 3 下爆 2 口</option><option value="1">固定 1 口</option></select></label><label>预警模式<select id="bpRisk"><option value="0">压力表预警</option><option value="2">盲炸刺激版</option></select></label></fieldset>'
  }
  function preview(base,r){
   const m=r?.id==='balloon'?r.mode:mode(),p=base.slice();
+  p[3]+='本局会在第 7～'+maximum(m)+' 下之间随机爆裂。';
   p[1]=risk(m);p[2]=pay(m);
   p[4]=m&2?'表盘封闭，只显示已充次数。没有危险提示，气球仍会逐下变大。':'指针根据已充次数分段前进。红区有心跳提示，进入红区前也可能爆。';
   p[5]=(m&1?'无论选几下，撑爆者只喝 1 口。':'选充 3 下时，哪怕第 1 下就爆也喝 2 口。选充 1 或 2 下撑爆只喝 1 口。')+'爆裂即停止，其他人免喝。';
@@ -23,7 +27,7 @@
  }
  // The first 32 random UUID bits are shared by every replay. No separate limit field.
  function pump(r,i,x){
-  const stop=7+Math.floor(parseInt(r.uid.slice(0,8),16)*18/4294967296);
+  const stop=7+Math.floor(parseInt(r.uid.slice(0,8),16)*(maximum(r.mode)-6)/4294967296);
   r.size=Math.min(r.size+x,stop);
   r.score[i]=x;
   if(r.size!==stop)return false;
@@ -76,7 +80,7 @@
   if(!b||b.dataset.round!==r.uid){
    preload();
    document.getElementById('chatBody128').hidden=true;
-   hub.innerHTML=header+'<section class="txTable lmFelt bpTable bpLoading'+(n<=5?' bpLarge':'')+(blind?' bpBlind':'')+'"><span class="lmVersionStamp">v239</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'"></div><strong class="bpBadge" role="status"></strong>'+machine()+'<div class="bpKeys">'+[1,2,3].map(k=>'<button disabled data-do="air" data-v="'+(k-1)+'">充 '+k+' 下'+(k===3&&!(r.mode&1)?'<small>爆2口</small>':'')+'</button>').join('')+'</div><div class="bpWait"></div></section><div class="bpNotice">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
+   hub.innerHTML=header+'<section class="txTable lmFelt bpTable bpLoading'+(n<=5?' bpLarge':'')+(blind?' bpBlind':'')+'"><span class="lmVersionStamp">v239.1</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'"></div><strong class="bpBadge" role="status"></strong>'+machine()+'<div class="bpKeys">'+[1,2,3].map(k=>'<button disabled data-do="air" data-v="'+(k-1)+'">充 '+k+' 下'+(k===3&&!(r.mode&1)?'<small>爆2口</small>':'')+'</button>').join('')+'</div><div class="bpWait"></div></section><div class="bpNotice">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
    b=hub.querySelector('.bpTable');b.dataset.round=r.uid;
    TablePlayers.bind(b,r,{nm,send});
    b.count=0;
@@ -104,12 +108,19 @@
    q('.bpWait').innerHTML=busy?nm(actor)+' 充气中…':'轮到 '+nm(turn)+' 充气中…';
    b.querySelectorAll('[data-do=air]').forEach(k=>k.disabled=!mine)
   }
+  // Scale from the public range, independently of this round's hidden burst.
+  const max=maximum(r.mode),warning=Math.round(max*9/24);
+  const high=x=>!blind&&x>=warning;
   function gauge(x){
-   const danger=!blind&&x>=9;
+   const danger=high(x);
    b.classList.toggle('bpHot',danger);
    q('.bpBadge').textContent=(blind?'盲炸中 · ':'')+'已充 '+x+' 下'+(danger?' · 随时会爆！':'');
-   q('.bpBall').style.transform='scale('+(1-.49*Math.exp(-x/7))+')';
-   if(!blind)q('.bp-pointer').style.transform='rotate('+(-122+252*(1-Math.exp(-x/7)))+'deg)'
+   const progress=x/max;
+   const stretch=1-Math.exp(-progress*24/7);
+   // Reserve some growth for the final strokes of longer rounds.
+   const linear=(max-24)/80;
+   q('.bpBall').style.transform='scale('+(.51+.49*(stretch*(1-linear)+progress*linear))+')';
+   if(!blind)q('.bp-pointer').style.transform='rotate('+(-122+252*(1-Math.exp(-x*8/(7*(warning-1)))))+'deg)'
   }
   const sleep=ms=>new Promise(ok=>setTimeout(ok,ms));
   const fire=el=>{el.classList.remove('bpMove');void el.offsetWidth;el.classList.add('bpMove')};
@@ -131,7 +142,7 @@
    if(!b.isConnected)return;
    if(!done){
     seats(turn,false);controls(r.size!==size);
-    if(!blind&&size>=9){
+    if(high(size)){
      const beat=b.pulse=setInterval(()=>{if(b.isConnected)sound('pulse');else clearInterval(beat)},1080)
     }
     return

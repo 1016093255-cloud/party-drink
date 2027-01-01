@@ -609,7 +609,7 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
  if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(seats).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
  if(id==='bombpass')r.until=Date.now()+(r.cfg100.timing*1000)+rand(({6:10,12:19,20:21})[r.cfg100.timing]*1000);
- if(id==='balloon'){r.size=0;r.mode=mode&3}
+ if(id==='balloon'){r.size=0;r.mode=mode&15}
  if(id==='croc'||id==='wire')r.trap=rand(r.cfg100.timing);
  if(id==='memory'){r.faces=shuffle([...range(8),...range(8)]);r.up=[]}
  if(id==='rps'||id==='escape')r.phase=old?old.phase+1:0;
@@ -1070,7 +1070,7 @@ hub.onclick=async e=>{
   if(op==='restart96')return
  }
  if(op==='airRules'&&r?.id==='balloon'&&r.done&&me===r.dealer){
-  details('balloon');$('bpPay').value=r.mode&1;$('bpRisk').value=r.mode&2;return
+  details('balloon');$('bpRange').value=r.mode&12;$('bpPay').value=r.mode&1;$('bpRisk').value=r.mode&2;return
  }
  if(op==='fishRules'&&r?.p){document.documentElement.scrollTop=0;return details(r.id)}
  if(op==='p97')return cards97().click(r,v);

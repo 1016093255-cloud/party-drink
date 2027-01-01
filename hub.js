@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id),online=!!table,me=table?.me??0,names=table?.names||[],n=names.length,range=k=>Array.from({length:k},(_,i)=>i),ids=range(n),esc=x=>escapeHtml(String(x)),safe=i=>names[i]||'弃权',nm=i=>esc(safe(i)),list=a=>a.map(safe).join('、'),rand=k=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*k),one=a=>a[rand(a.length)],shuffle=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
-const groups=[['热门','人气开场','🎉','#ffca75'],['整蛊','整蛊互动','🎭','#bda4ff'],['竞技','竞技场','🏁','#75e1da'],['心动','心动深夜局','💗','#ff96c9'],['经典','经典桌游','🎡','#ffc879'],['♠️ 扑克','扑克专区','♠️','#ffda87']];
+const groups=[['热门','人气开场','🎉','#ffca75'],null,['竞技','竞技场','🏁','#75e1da'],['心动','心动深夜局','💗','#ff96c9'],['经典','经典桌游','🎡','#ffc879'],['♠️ 扑克','扑克专区','♠️','#ffda87']];
 const games={};
 let chatLines=[];
 function ensureChatUI(){
@@ -27,18 +27,9 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 0 likely 👉 谁最有可能 3 选出最符合描述的人。只公布票数，不能投自己。
 0 high 🃏 扑克比大小 2 偷看牌面，可换一次暗牌。A最大，同点并列。
 0 race 🏇 疯狂赛马 2 选一匹马，可以选同一匹。揭晓后一起看比赛。
-1 lies 🤥 两真一假 3 出题人写三句话，指定一句假话。其余玩家猜哪句是假的。
-1 choice ⚖️ 终极二选一 2 各选一边，少数派做鬼脸。平票或全选同边则大家赢。
-1 traitor 🎭 谁是内鬼 4 一人收到秘密任务，其余人观察。内鬼完成任务且没被单独票出就赢。
-1 king 👑 国王下令 3 国王选号码和挑战，再揭晓执行者。挑战可拒绝。
-1 secret 🫧 匿名爆料 3 各写一件自己的趣事，抽一条猜作者。只写愿意公开的内容。
-1 heart 💌 心动连线 2 秘密选择一人，只公布互相选择的组合。可以弃权。
 2 croc 🐊 鳄鱼拔牙 2 轮流拔牙，拔到坏牙的人中招。
 2 balloon 🎈 气球爆炸 2 每次充气一至三下，气球在谁手里爆掉谁输。
-2 wire 🧨 幸运拆弹 2 轮流剪线，剪到唯一的引爆线就输。
-2 rps ✊ 石头剪刀布 2 同时出拳，输家淘汰。三种拳同时出现或全同则重来。
 2 ten ⏱️ 极限十秒 2 按开始，凭感觉十秒后按停。误差最小获胜。
-2 escape 🚪 幸运大逃杀 3 选一间房，每轮封锁一间有人房。全员同房则重选。
 2 memory 🍓 记忆翻牌 2 轮流翻两张。同图得分继续翻，翻错换人，配完比总分。
 0 drawguess 🎨 你画我猜 2 一人画图，其他人抢答。轮流作画，答对得分。
 0 describeguess 🗣️ 你说我猜 2 一人描述词语，其他人抢答。不能直接说出答案。
@@ -76,6 +67,7 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 4 scoreboard 🏆 记分榜 1 查看战绩`.split('\n')){
  let [g,id,icon,title,m,rule]=line.split(' ');games[id]={group:+g,id,icon,title,min:+m,rule}
 }
+const gameCount=Object.keys(games).filter(id=>id!=='scoreboard').length;
 const arr=x=>x.split('|'),questions=arr('旅行去哪 海边 山里|约会 看电影 散步|晚餐 在家做 下馆子|养宠物 猫 狗|假日 睡懒觉 早起|沟通 电话 文字|生活 随性 计划|季节 夏天 冬天|感情 主动 等暗示|收到礼物 惊喜 事先商量|旅行 故地重游 探索新城|矛盾 立即沟通 冷静再聊|一起听歌 摇滚 民谣|聚会 大桌热闹 三五好友|合拍 爱好相同 性格互补|浪漫 鲜花 手写信|散心 独处 找好友|生活地点 繁华都市 安静小镇|遇到难题 想听安慰 想听建议|周末 出门玩 宅在家').map(x=>x.split(' ')),
 missions=arr('让人主动夸你|让人问时间|带动一次鼓掌|让人说你名字两次|引出家乡话|让大家倒数三秒|让人讲笑话|让人提到水果|让人哼歌|让人说真的假的|让人说一种颜色|引出明天的计划|引出一个地名|让大家讨论一道菜|让人说一部电影|让朋友模仿你|引出生日快乐|让人自报星座|引出童年故事|引出一声猫叫'),
 horses=arr('闪电|桃子|追风|阿福|小满|乌龙'),rooms=arr('🌲森林|🏖海滩|🏰城堡|🌋火山|🌙月球'),rps=arr('石头 ✊|剪刀 ✌️|布 🖐️'),letters=arr('你笑起来很好看。|今晚有你在，气氛真好。|谢谢你总是照顾大家。|很高兴今天认识你。|你真的很有趣！|下次还想和你一队。|希望你最近一切顺利。|你值得被认真喜欢。'),challenges=arr('夸夸自己|模仿刚睡醒的猫|给今晚起电影名|哼首歌让人猜|说绕口令|分享小确幸');
@@ -131,7 +123,6 @@ async function losers100(r,v,a,rev,e){
  }
  if(id==='speed'||id==='ten')return [...a.filter(i=>v[i]<0),...rank100(c,a.filter(i=>v[i]>=0),i=>-Math.abs(v[i]-(id==='ten'?10000:0)))];
  if(id==='high')return rank100(c,a,i=>v[i]%13);
- if(id==='race')return a.filter(i=>v[i]!==r.order[0]);
  if(id==='choice'){
  const left=a.filter(i=>v[i]===0),right=a.filter(i=>v[i]===1);
  return !left.length||!right.length||left.length===right.length?[]:a
@@ -163,6 +154,7 @@ function credit101(entries){
 function post101(r){
  if(!r.done||posted101.has(r.uid))return;
  posted101.add(r.uid);
+ if(r.id==='race')return credit101(r.seats.map(i=>[i,Race240.cost(r,i)]));
  if(r.id==='shuiyu'){
   const p=r.p;
   return credit101(p.rows.map(row=>[row.diff>0?p.bank:row.j,row.diff?row.mult*p.opts.base:0]))
@@ -333,19 +325,9 @@ bombpass|💣 接住|小林 → 小雨|💥 时间到|炸弹随机落到一人�
 speed|🟠 准备|🟢 现在点|⚡ 268 ms|每个人在自己屏幕点准备开始。|等按钮变绿再点，提前点算抢跑。|按有效反应时间排名，用时越短越好。
 likely|谁最爱熬夜？|👉 小雨|小雨 2 票|大家看到同一道题。|选择最符合描述的朋友，不能投自己。|公布统计票数，不显示投票人。
 high|♠ 7|保留 / 换牌|♥ A 胜出|点查看私密牌，记住手里的点数。|可以保留，也可以盲换一次。|比较最终点数，A 最大，同点并列。
-race|③ 追风|🏇 最后冲刺|🏆 冲线排名|从六匹马中选一匹，可以和朋友选同一匹。|全员交齐后倒数三秒，一起看比赛。|最先冲线的马夺冠，名次旁列出选它的人。
-lies|两真一假|🤔 猜第 2 句|✓ 揭晓假话|出题人写三句话，点选其中的假话提交。|其他人分别猜哪句是假的。|揭晓假话和猜对的人，下一局换人出题。
-choice|海边 / 山里|🌊 选海边|3 票 vs 1 票|根据同一道题二选一。|每人独立决定，不用跟随别人。|少数派做鬼脸，平票或全员一致都过关。
-traitor|🎭 偷看身份|秘密行动|🔎 投票|只有一人收到秘密任务。|内鬼暗中完成任务，其他人观察。|投票后核实完成情况，内鬼完成且未被单独票出就赢。
-king|👑 国王|3 号哼首歌|🎤 揭晓 3 号|查看自己是国王还是持有号码。|国王选号并点一项挑战。|发起人揭晓号码对应的人，挑战可以拒绝。
-secret|🫧 一件趣事|随机抽出一条|🕵 猜作者|每人写一件愿意公开的小故事。|抽中一条后，全桌阅读。|选出你认为的作者，再看正确答案。
-heart|💌 秘密选择|小林 ⇄ 小雨|💕 双向心动|各自点选一人，也可以跳过。|例如小林选小雨，小雨也选小林。|只展示双向组合，单向选择不会出现在名单中。
 croc|12 颗牙|按下 5 号|咔嚓！|轮到你时，从没被拔掉的牙齿里选一颗。|安全就交给下一人，拔过的不能再选。|拔到隐藏的坏牙就中招，立即结算。
 balloon|轮流充气|逐下加压|气球爆裂|每人每回合选择充 1、2 或 3 下。|气球逐下变大，爆裂时立即停止。|撑爆者喝，其他玩家免喝。
-wire|🧨 12 根线|✂ 剪 7 号|💥 引爆|只有一根是引爆线。|按顺序点一根还没剪断的线。|剪到安全线就换人，剪中引爆线就结束。
-rps|✊ ✌️ 🖐|石头胜剪刀|🏆 最后赢家|各自选一个手势，提交后一起揭晓。|只有两种手势时淘汰输家，否则重来。|晋级的人继续出拳，直到剩一人。
 ten|⏱ 开始|心里数十秒|9.84 秒|点准备开始后计时，屏幕不显示秒数。|觉得十秒到了就按停。|比较绝对误差，早停晚停都算，最接近者胜。
-escape|🚪 选一间房|🌋 火山封锁|🏃 继续逃生|秘密选择一个地点躲藏。|每轮随机封锁一间有人选择的房间。|没被封锁的人继续，所有人同房则重选。
 memory|🂠 选两张|🍓 🍓|＋ 1 分|轮到你时连续翻两张牌。|图案相同得分并继续，不同则翻回换人。|全部配对后比较总分。
 vote|🫶 选择话题|谁最懂浪漫？|小雨 3 票|发起人从轻松、暧昧、深夜三档中选一档。|读题后选一位朋友，不投自己。|只展示票数，最高票并列也算。
 duo|👫 随机搭档|电影 / 散步|默契度 80%|随机两人做搭档，其余人负责预测。|搭档各自答题，其余人竞猜两人是否一致。|共五题，例如一致四题就是 80%。
@@ -422,8 +404,8 @@ const guide=document.createElement('dialog');guide.id='tour95';guide.setAttribut
 const tourButton=id=>'<button type="button" class="tourBtn95" data-tour="'+id+'">▷ 玩法预览</button>';
 let tourId,step;
 function showStep(){
- const g=games[tourId],p=tourId==='balloon'?Balloon239.preview(tours[tourId],preview?null:round):tours[tourId];
- const pic=tourId==='balloon'?Balloon239.icon():tourId==='race'?'<span class="demoHorse">'+pony(2)+'</span>':g.icon;
+ const g=games[tourId],p=tourId==='race'?Race240.preview(preview?Number($('mode')?.value):round?.mode):tourId==='balloon'?Balloon239.preview(tours[tourId],preview?null:round):tours[tourId];
+ const pic=tourId==='balloon'?Balloon239.icon():tourId==='race'?Race240.icon():g.icon;
  guide.innerHTML='<div class="tourHead"><b id="tourTitle95">'+g.title+'</b><button data-change="close" aria-label="关闭预览">✕</button></div>'+
  '<div class="demo95 '+(rules[tourId]?'pink95':'')+'"><small>'+(g.group===5?'默认规则示例':'玩法示例')+'　'+(step+1)+' / 3</small><div class="demoIcon">'+pic+'</div><b>'+p[step]+'</b></div>'+
  '<p aria-live="polite">'+p[step+3]+'</p>'+(step===2?drinkRule(tourId):'')+
@@ -475,8 +457,8 @@ guide.addEventListener('close',()=>{if(!guide.open)anchor.append(mascot)});
 function home(){
  document.body.classList.add('home95');
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
- let a=Object.values(games).filter(x=>x.group===cat||cat===3&&x.id==='heart');
- hub.innerHTML='<div class="rail">'+[0,5,1,2,3,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><p class="legal110 legalTop110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p><strong>'+(online?n+' 人已入座':'今晚喝点啥 · 47 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.id==='longmen'?'3 或 4 人':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div><p class="legal110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p>';
+ let a=Object.values(games).filter(x=>x.group===cat);
+ hub.innerHTML='<div class="rail">'+[0,5,2,3,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><p class="legal110 legalTop110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p><strong>'+((online?n+' 人已入座':'今晚喝点啥')+' · '+gameCount+' 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.id==='longmen'?'3 或 4 人':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div><p class="legal110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p>';
  if(cat===0){
  const classics=Object.values(games).filter(g=>g.group===4&&g.id!=='scoreboard');
  hub.querySelector('.rail').insertAdjacentHTML('afterend','<div class="sub"><b>经典游戏</b>'+button('pick','🏆 记分榜','scoreboard','tiny')+'</div><div class="quick91">'+classics.map(g=>button('pick',g.icon+' '+g.title,g.id,'quickGame')).join('')+'</div>')
@@ -491,10 +473,11 @@ let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
  document.body.classList.remove('home95');
+ if(id==='race')Race240.preload();
  if(id==='balloon')Balloon239.preload();
  if(id==='croc')Croc238.preload();
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(id==='balloon'?Balloon239.settings():g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(id==='race'?Race240.settings():id==='balloon'?Balloon239.settings():g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -606,7 +589,6 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(id==='mind'){let [q,...opts]=one(arr('收到深夜告白，第一反应？ 立刻回拨 假装睡了 截图问朋友|最招架不住哪一招？ 直球表白 温柔照顾 眼神拉丝|约会快结束了，会怎么做？ 约下一次 再走一段 等对方开口|发现好友暗恋自己，会怎么办？ 当面问清 先装不懂 试探一下|最怕被谁看到聊天记录？ 前任 暗恋对象 父母')).split(' ');r.q=q;r.opts=opts}
  if(id==='date'){r.q='午夜十二点，你会在哪里等心动的人？';r.opts=['天台看星星','海边听浪','街角吃夜宵','末班车站'].slice(0,Math.min(4,seats.length))}
  if(id==='choice')r.opts=one(questions);
- if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
  if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(seats).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
  if(id==='bombpass')r.until=Date.now()+(r.cfg100.timing*1000)+rand(({6:10,12:19,20:21})[r.cfg100.timing]*1000);
  if(id==='balloon'){r.size=0;r.mode=mode&15}
@@ -636,6 +618,7 @@ async function settle(){
  let r=round;if(me!==r.dealer||r.done||openLock)return;
  let a=submitted(r),id=r.id,ids=r.seats;if(!a.length&&id!=='task')return showToast('还没人提交');
  if(a.length<eligible(r).length&&id!=='task'&&!confirm('有人未提交，按现有结果揭晓？'))return;
+ if(id==='race')return send('end',{order:shuffle(range(6)),startAt:Date.now()+450,answers:r.answers},r);
  openLock=true;
  try{
  let v={},out='',extra={};for(let i of a)v[i]=await read(r.answers[i]);
@@ -676,7 +659,6 @@ async function settle(){
  let order=ok.filter(i=>v[i]>=0).sort((i,j)=>Math.abs(v[i]-(id==='ten'?10000:0))-Math.abs(v[j]-(id==='ten'?10000:0)));
  out=order.map((i,j)=>(j+1)+'. '+safe(i)+'　'+(id==='speed'?v[i]+' ms':(v[i]/1000).toFixed(3)+' 秒')).concat(ok.filter(i=>v[i]<0).map(i=>safe(i)+' 抢跑')).join('\n')
  }
- if(id==='race')out=r.order.map((x,j)=>(j+1)+'. '+horses[x]+'　'+list(ok.filter(i=>v[i]===x))).join('\n');
  if(id==='lies'){let correct=await read(r.correct);out='假话是「'+r.lines[correct]+'」\n猜对：'+(list(ok.filter(i=>v[i]===correct))||'无人')}
  if(id==='secret'&&!r.story){
    if(!ok.length)return send('end',{out:'本轮全员跳过'});
@@ -745,6 +727,7 @@ function receive({value,seat:i}){
    return
  }
  if(t==='chair236'){if(r&&uid===r.uid)transfer236(r,i,x);return}
+ if(t==='new'&& !Object.prototype.hasOwnProperty.call(games,x.id)){round=null;lobby();showToast('该游戏已下线，请返回大厅');return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
    if(x.chairTicket&&(!hasChair(r)||!r.done||r.id!==x.id||x.chairTicket.uid!==r.uid||x.chairTicket.rev!==(r.chairRev||0)))return;
    if(r?.id===x.id&&r.done&&hasChair(r)&&(!x.chairTicket||i!==chair(r)))return;
@@ -753,6 +736,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='race'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='balloon'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='croc'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&(r?.id==='twentyone'||r?.id==='golden')&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -762,6 +746,14 @@ function receive({value,seat:i}){
  if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
  if(!r||r.uid!==uid||r.done)return;
  if(!r.seats.includes(i))return;
+ if(r.id==='race'){
+   if(t==='racePick'&&!r.answers[i]&&(x===null||Number.isInteger(x)&&x>=0&&x<6)){
+    r.answers[i]={pick:x};
+    if(view===uid)render();
+    countdown(r);return
+   }
+   if(t!=='end'||i!==r.dealer||!Race240.valid(x))return
+ }
  if(t==='chat'){if(typeof x==='string'&&x.length<=120)showChatLine(safe(i),x);return}
  if(r.p){
    if(t==='lmGift'&&r.id==='longmen'){cards97().longmen().gift(r,i,x);return}
@@ -804,12 +796,12 @@ let revealTimer, pendingAnswers;
 function countdown(r){
  if(r.done||['mail','task','king'].includes(r.id)||!submitted(r).length||submitted(r).length!==eligible(r).length||pendingAnswers===r.answers)return;
  clearInterval(revealTimer);
- const batch=pendingAnswers=r.answers, deadline=Date.now()+(r.cfg100?.timing||3)*1000;
+ const batch=pendingAnswers=r.answers, deadline=Date.now()+(r.id==="race"?0.15:r.cfg100?.timing||3)*1000;
  async function tick(){
    if(r!==round||r.done||r.answers!==batch){clearInterval(revealTimer);return}
    const left=Math.ceil((deadline-Date.now())/1000);
    const status=$('count9');
-   if(status&&view===r.uid)status.textContent=left>0?'全员已提交 · '+left+' 秒后'+(r.id==='secret'&&!r.story?'抽取故事':'揭晓结果'):'等待发起人同步结果…';
+   if(r.id!=="race"&&status&&view===r.uid)status.textContent=left>0?'全员已提交 · '+left+' 秒后'+(r.id==='secret'&&!r.story?'抽取故事':'揭晓结果'):'等待发起人同步结果…';
    if(left>0||openLock)return;
    clearInterval(revealTimer);
    if(me===r.dealer){
@@ -826,74 +818,6 @@ function progress(){
  if(round.answers[me]&&$('answer9')&&round.id!=='task'&&round.id!=='mail')$('answer9').innerHTML=help('已提交，全员交齐后倒数 '+(round.cfg100?.timing||3)+' 秒自动揭晓。')
 }
 const silks=['#ffce55','#ff829e','#66ebd2','#a6a3ff','#9ade63','#76c4ff'];
-function pony(i){
- const coat=['#b35d32','#e4c3a2','#835047','#ab6547','#c87b3c','#d9def1'][i];
- return `<svg viewBox="0 0 90 56" aria-hidden="true" class="pony" style="--coat:${coat};--silk:${silks[i]};--phase:-${i*.07}s">
- <ellipse cx="44" cy="52" rx="32" ry="2" fill="#101524" opacity=".4"/>
- <g class="gallop" stroke-linecap="round" stroke-linejoin="round">
- <path class="leg rear far" d="M29 31L23 41 15 48 11 48"/>
- <path class="leg front far" d="M56 31L64 40 73 47 77 47"/>
- <path fill="#392332" d="M28 26Q19 16 9 25L1 24Q6 31 19 28L10 33Q20 33 28 26"/>
- <path fill="#392332" d="M47 27Q53 11 71 11L58 26Z"/>
- <path fill="var(--coat)" stroke="#301d2b" stroke-width="1.3" d="M22 31Q20 20 33 22L49 25Q58 17 65 14L65 8 70 14 75 13 83 22Q85 27 79 27L68 23Q64 29 60 36Q55 41 39 37Q23 40 22 31Z"/>
- <path class="leg rear" d="M29 31L23 41 15 48 11 48"/>
- <path class="leg front" d="M56 31L64 40 73 47 77 47"/>
- <path stroke="#342033" stroke-width="1.5" fill="none" d="M77 17L73 25Q64 31 54 21"/>
- <circle cx="73" cy="18" r="1.5" fill="#241621"/>
- <path d="M33 23L50 24 48 34 34 33Z" fill="var(--silk)" stroke="#fff"/>
- <path d="M42 21L51 25 46 30" stroke="white" stroke-width="5" fill="none"/>
- <path d="M46 30L42 33" stroke="#282232" stroke-width="4"/>
- <path d="M42 20L53 11" stroke="var(--silk)" stroke-width="9"/>
- <path d="M52 13L54 21 63 21" stroke="var(--silk)" stroke-width="4" fill="none"/>
- <circle cx="59" cy="10" r="5" fill="#ffcea4"/>
- <path d="M53 9Q55 -2 64 6L67 8Z" fill="var(--silk)"/>
- <path d="M60 10L63 10" stroke="#201830" stroke-width="2"/>
- </g></svg>`
-}
-function derby(){
- return '<section class="derby"><div class="sky"><b>龙门杯 ‧ 冲刺赛</b><span id="call94" aria-live="polite">各就各位</span></div>'+
- horses.map((x,i)=>'<div class="lane" style="--team:'+silks[i]+'"><b>'+(i+1)+' '+x+'</b><div class="runway"><div class="runner">'+pony(i)+'</div></div><em></em></div>').join('')+'</section>'
-}
-function runDerby(r){
- const track=hub.querySelector('.derby'),panel=$('podium94');
- if(!track||!panel)return;
- const reduced=window.replayingTable||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- const call=$('call94'),lanes=[...track.querySelectorAll('.lane')];
- const finish=()=>{
-   if(!track.isConnected)return;
-   call.textContent='🏆 '+horses[r.order[0]]+' 夺冠';
-   lanes.forEach((lane,i)=>{
-     const rank=r.order.indexOf(i);
-     lane.classList.remove('running');
-     lane.querySelector('em').textContent=rank+1;
-     lane.classList.toggle('winner',rank===0)
-   });
-   panel.hidden=false
- };
- if(reduced||!track.animate){
-   lanes.forEach(l=>l.querySelector('.runner').style.transform='translateX(100%)');
-   finish();return
- }
- const cue=(ms,text)=>setTimeout(()=>{if(track.isConnected)call.textContent=text},ms);
- cue(450,'开跑！');cue(2350,'弯道加速');cue(3850,'最后冲刺！');
- // Use the room's shared pace and finishing order, never local randomness.
- const runs=lanes.map((lane,i)=>{
-   const runner=lane.querySelector('.runner'),rank=r.order.indexOf(i);
-   const pace=(r.mid[i]-42)/22;
-   lane.classList.add('running');
-   const frames=[0,19+pace*7,43-pace*9,68+pace*6,85-pace*3,100].map((x,j)=>({
-     offset:[0,.21,.43,.67,.84,1][j],transform:'translateX('+x+'%)'
-   }));
-   const anim=runner.animate(frames,{duration:4400+rank*190,delay:450,fill:'both'});
-   anim.onfinish=()=>{
-     lane.classList.remove('running');
-     lane.querySelector('em').textContent=rank+1;
-     if(!rank){lane.classList.add('winner');call.textContent='🏆 '+horses[i]+' 夺冠'}
-   };
-   return anim.finished
- });
- Promise.all(runs).then(finish,finish)
-}
 function burst(id){
  const icon={wire:'💥',bombpass:'💥',memory:'🏆'}[id];
  return icon?'<div class="burst" aria-hidden="true">'+icon+range(14).map(i=>'<i style="--angle:'+i*360/14+'deg;background:'+silks[i%6]+'"></i>').join('')+'</div>':''
@@ -909,6 +833,7 @@ function refreshAway(){
  if(r.p&&!r.done&&missing.length&&r.seats.includes(me))html+=cards97().away(r);
  if(!r.done&&turns.includes(r.id)&&r.id!=='bombpass'&&missing.includes(r.turn)&&r.seats.includes(me))
    html+=button('pass96','跳过暂离玩家');
+ if(r.id==='race'&&!r.done&&me===r.dealer&&missing.length&&submitted(r).length)html+=button('settle','按已选开跑');
  if(missing.length&&(parent.canStartHub()||me===r.dealer))
    html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
  if(r.id==='twentyone'||r.id==='golden')hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
@@ -934,6 +859,11 @@ function render(){
  queueMicrotask(refreshAway);
  if(!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
+ }
+ if(id==='race'){
+   const header=h.slice(0,h.indexOf('<h2>'))+'<h2>疯狂赛马</h2>'+help(Race240.subtitle(r.mode))+'<div id="away96"></div>';
+   const actions=()=>dock((lead?go('again','开启下一局')+button('raceRules','改桌规'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
+   Race240.table(hub,r,{header,actions,me,nm,send,addLink101});return
  }
  if(id==='balloon'){
    const header=h.slice(0,h.indexOf('<h2>'))+'<h2>气球爆炸</h2>'+help(Balloon239.subtitle(r.mode))+'<div id="away96"></div>';
@@ -979,10 +909,9 @@ function render(){
  if(r.done){
  document.documentElement.scrollTop=0;
  let more=(id==='rps'||id==='escape')&&r.alive.length>1||id==='duo'&&r.phase<4;
- const racing=id==='race';
  const result='<div class="box"><strong>本轮结果</strong>'+drinkResult(r)+txt(r.out)+'</div>'+dock((lead?go(more?'next':'again',more?'下一轮':'再来一局'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
- hub.innerHTML=h+(racing?derby()+'<div id="podium94" hidden>'+result+'</div>':reveal95(id)+result);
- addLink101(hub.querySelector('.bill100'));if(racing)runDerby(r);
+ hub.innerHTML=h+reveal95(id)+result;
+ addLink101(hub.querySelector('.bill100'));
  return
  }
  if(['memory','wire','bombpass'].includes(id)){
@@ -1016,7 +945,6 @@ function render(){
  if(['mind','pulse','line','date'].includes(id))a=options('answer',r.opts);
  if(id==='choice')a=txt(r.opts[0])+options('answer',r.opts.slice(1));
  if(id==='high')a=options('card',['保留原牌','换一张']);
- if(id==='race')a=line(horses.map((x,i)=>'<button class="opt racePick" data-do="answer" data-v="'+i+'" style="color:'+silks[i]+'">'+pony(i)+(i+1)+' '+x+'</button>').join(''));
  if(id==='speed'||id==='ten')a=go('clock','准备开始');
  if(id==='rps'||id==='escape'){h+=help('第 '+(r.phase+1)+' 轮 · '+esc(list(r.alive)));a=options('answer',id==='rps'?rps:rooms)}
  if(id==='lies'){
@@ -1069,17 +997,18 @@ hub.onclick=async e=>{
   if(op==='again')return me===chair(r)&&begin(r.id,r.mode,r,true,me);
   if(op==='restart96')return
  }
+ if(op==='raceRules'&&r?.id==='race'&&r.done&&me===r.dealer){details('race');$('mode').value=r.mode;return}
  if(op==='airRules'&&r?.id==='balloon'&&r.done&&me===r.dealer){
   details('balloon');$('bpRange').value=r.mode&12;$('bpPay').value=r.mode&1;$('bpRisk').value=r.mode&2;return
  }
  if(op==='fishRules'&&r?.p){document.documentElement.scrollTop=0;return details(r.id)}
  if(op==='p97')return cards97().click(r,v);
- if(op==='cat'){cat=k;return home()}
+ if(op==='cat'&&groups[k]){cat=k;return home()}
  if(op==='return'){privateMode=false;view=r.uid;return render()}if(op==='home'){privateMode=false;letterText='';return lobby()}
  if(op==='online')return window.openLobby();
  if(op==='task'){if(round!==task&&round&&!round.done&&!confirm('返回秘密任务会结束当前游戏，继续吗？'))return;return send('restore',{},task)}
  if(op==='pick'){document.documentElement.scrollTop=0;
-  let g=games[v];if(v==='scoreboard'&&online){board101.showModal();window.update101();return}
+  let g=games[v];if(!g)return showToast('该游戏已下线，请返回大厅');if(v==='scoreboard'&&online){board101.showModal();window.update101();return}
   if(g.group===4){
    if(!online)classic();
    document.querySelector('[data-tab="'+v+'"]').click();return

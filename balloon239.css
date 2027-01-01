@@ -1,0 +1,72 @@
+body:has(.bpTable,.bpRules):has(dialog[open]) #bear95{visibility:hidden}
+.bpRules{display:grid;gap:9px;margin:15px 0;padding:12px;border:1px solid #ad91655e;border-radius:16px}
+.bpRules legend{color:#ffdb91;font-weight:bold;padding:0 6px}
+.bpRules label{display:flex;align-items:center;justify-content:space-between}
+#hub .bpRules select{width:60%;margin:0;padding:10px 6px}
+.bpIcon{display:inline-block;width:145px;height:80px;position:relative}
+.bpIcon img{position:absolute;width:100%;left:0;top:0}
+#hub .txTable.bpTable{height:calc(100dvh - 222px - env(safe-area-inset-bottom));min-height:450px;gap:6px;padding:13px 11px;background:radial-gradient(ellipse at 50% 81%,#238064,#094133 58%,#062922)}
+#hub:has(.bpTable)>h2+p{font-size:clamp(11px,3.3vw,14px)}
+#hub .bpTable .txSeats button{height:41px;gap:0}
+#hub .bpTable .txSeats .bpTurn{background:#197c6c;border:2px solid #77e7cc}
+#hub .bpTable .txSeats .bpHit{background:#842a32;border-color:#ff7767}
+#hub .bpBadge{border-radius:22px;background:#102e28cc;border:1px solid #d7be786b;padding:0 16px;font-size:15px;color:#ffebbd;line-height:29px}
+#hub .bpHot .bpBadge{background:#551519;color:#ffab9b;border-color:#e05042;animation:bpWarn .65s infinite alternate}
+.bpStage{overflow:clip;position:relative;flex:1;min-height:0;width:100%;container-type:size;pointer-events:none}
+.bpRig{position:absolute;left:50%;top:50%;width:min(117cqw,111cqh);aspect-ratio:1;transform:translate(-50%,-49%);isolation:isolate}
+.bpLarge .bpRig{width:min(126cqw,112cqh)}
+.bpRig:before{content:'';position:absolute;inset:81% 9% 4% 12%;background:radial-gradient(ellipse,#00160ff5 15%,#00150f9e 39%,transparent 71%);transform:rotate(-4deg)}
+.bpRig img,.bpBall,.bpBall>div,.bpBlast,.bpBlast b{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bp-body{filter:drop-shadow(0 4px 2px #001810ad)}
+.bp-pointer{transform-origin:42.453% 79.424%;transition:transform .18s cubic-bezier(.23,1.7,.45,1)}
+.bpBall,.bpBall>div,.bp-latex{transform-origin:50% 57.58%}
+.bpBall .bp-latex{opacity:.96}
+.bpBall{transition:transform .125s cubic-bezier(.18,1.22,.5,1)}
+.bpBall>.bpMove{animation:bpBoing .19s ease-out}
+.bp-lever.bpMove{animation:bpPump .22s ease-in-out}
+.bp-cap,.bp-torn,.bpBlast{opacity:.001}
+.bpBlind .bp-cap,.bpPop .bp-torn,.bpPop .bpBlast{opacity:1}
+.bpBlind .bp-pointer,.bpPop .bpBall{opacity:0}
+.bpHot .bp-latex{animation:bpTremble .115s infinite alternate;filter:saturate(1.16) drop-shadow(0 0 6px #ff3c354d)}
+.bpStretch .bp-latex{animation:none;transform:scale(1.025)}
+.bpBlast{top:35%;height:100%;will-change:opacity}
+.bpBall,.bp-torn{will-change:opacity,transform}
+.bpBlast i{position:absolute;width:52%;aspect-ratio:1;left:24%;top:-26%;border:6px solid #fff;border-radius:50%;box-shadow:0 0 14px #fff9,inset 0 0 12px #fff7}
+.bpBlast b{top:-50%}
+.bpBlast .bp-shard{width:var(--w);height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.bpPop .bpBlast b{animation:bpFly var(--time) cubic-bezier(.16,.7,.36,1) forwards}
+.bpPop .bpBlast i{animation:bpWave .44s ease-out forwards}
+.bpPop .bpRig{animation:bpShake .26s}
+#hub .bpStage .bpTitle{position:absolute;inset:29% auto auto 50%;transform:translate(-50%,-50%);width:100%;z-index:1;font-size:clamp(16px,5vw,23px);font-weight:1000;line-height:1.6;overflow:hidden;text-overflow:ellipsis;color:#281312}
+.bpTitle:after{overflow:hidden;text-overflow:ellipsis}
+.bpPop .bpTitle{animation:bpReveal .25s ease-out}
+.bpLoading .bpRig{opacity:0}
+.bpLoading .bpStage:before{content:'气泵准备中…';position:absolute;inset:40% 0}
+.bpLoading .bpStage button{position:relative;pointer-events:auto}
+.bpKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+#hub .bpKeys button{display:flex;justify-content:center;align-items:center;position:relative;height:49px;min-width:0;margin:0;padding:0 2px;white-space:nowrap;border-radius:14px;border:1px solid #ffffff5e;box-shadow:inset 0 -4px #00150829,0 2px 4px #001a1288;color:#064935;background:linear-gradient(#acffdb,#52cd96);font-weight:900;font-size:17px}
+#hub .bpKeys button:nth-child(2){background:linear-gradient(#ffe397,#eea73b);color:#6c390c}
+#hub .bpKeys button:last-child{background:linear-gradient(#ff8981,#d7333f);color:white}
+.bpKeys small{font-size:10px;font-weight:700;line-height:16px;border-radius:6px;background:#8f171bab;margin-left:3px;padding:0 2px;color:#ffe8b7}
+.bpWait{display:none;line-height:47px;border-radius:14px;background:#092a24a8;border:1px solid #cbad63;color:#ffe5a8;width:100%;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpWaiting .bpKeys,.txDone .bpWait,.txDone .bpBadge,.bpTable.txDone~.bpNotice{display:none}
+.bpWaiting:not(.txDone) .bpWait{display:block}
+.bpNotice{text-align:center;font-size:11px;color:#d0d7d6}
+#hub .bpTable.txDone{height:auto;min-height:0;padding-block:12px}
+.bpTable.txDone .bpStage{flex:none;height:clamp(100px,calc(100dvh - 565px - env(safe-area-inset-bottom)),244px)}
+.bpTable.txDone .bpRig{width:min(118cqw,172cqh);top:58%;transform:translate(-50%,-71%)}
+#hub .bpTable.txDone .bpTitle{top:10%}
+.bpBill{padding:8px;margin:6px 0;background:#14202b;border:1px solid #b492685e;border-radius:15px;color:#ffdf9e;text-align:center;animation:bpIn .25s ease-out}
+.bpBill small{display:block;color:#dae5e2;font-size:12px;line-height:19px}
+#hub .bpBill .link101{margin:4px 0 0;padding:5px;min-height:0;height:35px}
+@keyframes bpPump{42%{transform:translateY(8%)}85%{transform:translateY(-.5%)}}
+@keyframes bpBoing{35%{transform:scale(1.048,.99)}74%{transform:scale(.988,1.018)}}
+@keyframes bpTremble{from{transform:rotate(-.38deg)}to{transform:rotate(.38deg)}}
+@keyframes bpWarn{to{background:#952424;box-shadow:0 0 13px #ff5e5077}}
+@keyframes bpWave{from{transform:scale(.42);opacity:1}to{transform:scale(1.59);opacity:0}}
+@keyframes bpFly{0%{transform:translate(0,0);opacity:1}58%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes bpShake{20%,67%{translate:-4px 4px}46%,85%{translate:4px -2px}}
+@keyframes bpReveal{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
+@keyframes bpIn{from{opacity:0;transform:translateY(10px)}}
+@supports not (width:1cqw){.bpRig,.bpLarge .bpRig,.bpTable.txDone .bpRig{width:min(97vw,41vh)}}
+@media(prefers-reduced-motion:reduce){.bpTable *{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}

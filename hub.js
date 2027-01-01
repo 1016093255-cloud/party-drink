@@ -341,7 +341,7 @@ king|👑 国王|3 号哼首歌|🎤 揭晓 3 号|查看自己是国王还是持
 secret|🫧 一件趣事|随机抽出一条|🕵 猜作者|每人写一件愿意公开的小故事。|抽中一条后，全桌阅读。|选出你认为的作者，再看正确答案。
 heart|💌 秘密选择|小林 ⇄ 小雨|💕 双向心动|各自点选一人，也可以跳过。|例如小林选小雨，小雨也选小林。|只展示双向组合，单向选择不会出现在名单中。
 croc|12 颗牙|按下 5 号|咔嚓！|轮到你时，从没被拔掉的牙齿里选一颗。|安全就交给下一人，拔过的不能再选。|拔到隐藏的坏牙就中招，立即结算。
-balloon|🎈 开始充气|＋ 2 下|🎉 砰！|每人轮流选择充气一到三下。|每次充气都会累加，气球会越来越大。|达到隐藏上限时气球爆开，最后操作的人中招。
+balloon|轮流充气|逐下加压|气球爆裂|每人每回合选择充 1、2 或 3 下。|气球逐下变大，爆裂时立即停止。|撑爆者喝，其他玩家免喝。
 wire|🧨 12 根线|✂ 剪 7 号|💥 引爆|只有一根是引爆线。|按顺序点一根还没剪断的线。|剪到安全线就换人，剪中引爆线就结束。
 rps|✊ ✌️ 🖐|石头胜剪刀|🏆 最后赢家|各自选一个手势，提交后一起揭晓。|只有两种手势时淘汰输家，否则重来。|晋级的人继续出拳，直到剩一人。
 ten|⏱ 开始|心里数十秒|9.84 秒|点准备开始后计时，屏幕不显示秒数。|觉得十秒到了就按停。|比较绝对误差，早停晚停都算，最接近者胜。
@@ -422,8 +422,8 @@ const guide=document.createElement('dialog');guide.id='tour95';guide.setAttribut
 const tourButton=id=>'<button type="button" class="tourBtn95" data-tour="'+id+'">▷ 玩法预览</button>';
 let tourId,step;
 function showStep(){
- const g=games[tourId],p=tours[tourId];
- const pic=tourId==='race'?'<span class="demoHorse">'+pony(2)+'</span>':g.icon;
+ const g=games[tourId],p=tourId==='balloon'?Balloon239.preview(tours[tourId],preview?null:round):tours[tourId];
+ const pic=tourId==='balloon'?Balloon239.icon():tourId==='race'?'<span class="demoHorse">'+pony(2)+'</span>':g.icon;
  guide.innerHTML='<div class="tourHead"><b id="tourTitle95">'+g.title+'</b><button data-change="close" aria-label="关闭预览">✕</button></div>'+
  '<div class="demo95 '+(rules[tourId]?'pink95':'')+'"><small>'+(g.group===5?'默认规则示例':'玩法示例')+'　'+(step+1)+' / 3</small><div class="demoIcon">'+pic+'</div><b>'+p[step]+'</b></div>'+
  '<p aria-live="polite">'+p[step+3]+'</p>'+(step===2?drinkRule(tourId):'')+
@@ -465,7 +465,7 @@ function loveStage(id,r){
 }
 function reveal95(id){
  if(rules[id])return loveStage(id,round);
- if(['wire','bombpass','balloon','memory'].includes(id))return burst(id);
+ if(['wire','bombpass','memory'].includes(id))return burst(id);
  return '<div class="medal95" aria-hidden="true">'+games[id].icon+'</div>'
 }
 
@@ -491,9 +491,10 @@ let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
  document.body.classList.remove('home95');
+ if(id==='balloon')Balloon239.preload();
  if(id==='croc')Croc238.preload();
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(id==='balloon'?Balloon239.settings():g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -608,7 +609,7 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(id==='race'){r.order=shuffle(range(6));r.mid=horses.map(()=>20+rand(45))}
  if(id==='match'||id==='duo'){r.questions=old?.questions||shuffle(questions).slice(0,id==='duo'?5:10);r.duo=old?.duo||shuffle(seats).slice(0,2);r.phase=old?old.phase+1:0;r.points=old?.points||0;r.score=old?.score||r.score}
  if(id==='bombpass')r.until=Date.now()+(r.cfg100.timing*1000)+rand(({6:10,12:19,20:21})[r.cfg100.timing]*1000);
- if(id==='balloon'){r.size=0;r.limit=r.cfg100.timing+rand(({4:9,7:18,12:13})[r.cfg100.timing])}
+ if(id==='balloon'){r.size=0;r.mode=mode&3}
  if(id==='croc'||id==='wire')r.trap=rand(r.cfg100.timing);
  if(id==='memory'){r.faces=shuffle([...range(8),...range(8)]);r.up=[]}
  if(id==='rps'||id==='escape')r.phase=old?old.phase+1:0;
@@ -717,7 +718,7 @@ function act(r,x,i){
  else if(ids.includes(x)&&x!==i)r.turn=x
  }
  if(r.id==='balloon'&&[1,2,3].includes(x)){
- r.beforeSize=r.size;r.size+=x;r.log=safe(i)+' 充了 '+x+' 下';if(r.size>=r.limit)end('🎈 第 '+r.limit+' 下爆了，'+safe(i)+' 中招！');else next()
+ if(Balloon239.pump(r,i,x))end('气球爆了');else next()
  }
  if(['croc','wire'].includes(r.id)&&range(r.cfg100.timing).includes(x)&&!r.used.includes(x)){
  if(r.id==='croc'&&x!==r.trap)r.score[i]++;
@@ -752,6 +753,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='balloon'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='croc'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&(r?.id==='twentyone'||r?.id==='golden')&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='sangong'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -893,7 +895,7 @@ function runDerby(r){
  Promise.all(runs).then(finish,finish)
 }
 function burst(id){
- const icon={wire:'💥',bombpass:'💥',balloon:'🎉',memory:'🏆'}[id];
+ const icon={wire:'💥',bombpass:'💥',memory:'🏆'}[id];
  return icon?'<div class="burst" aria-hidden="true">'+icon+range(14).map(i=>'<i style="--angle:'+i*360/14+'deg;background:'+silks[i%6]+'"></i>').join('')+'</div>':''
 }
 
@@ -932,6 +934,11 @@ function render(){
  queueMicrotask(refreshAway);
  if(!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
+ }
+ if(id==='balloon'){
+   const header=h.slice(0,h.indexOf('<h2>'))+'<h2>气球爆炸</h2>'+help(Balloon239.subtitle(r.mode))+'<div id="away96"></div>';
+   const actions=()=>dock((lead?go('again','开启下一局')+button('airRules','改桌规'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
+   Balloon239.table(hub,r,{header,actions,me,nm,send,addLink101});return
  }
  if(id==='croc'){
    const header=h.slice(0,h.indexOf('<h2>'))+'<h2>鳄鱼拔牙</h2>'+help('轮流按一颗牙，按到坏牙会被咬中！每人 1 口')+'<div id="away96"></div>';
@@ -978,15 +985,12 @@ function render(){
  addLink101(hub.querySelector('.bill100'));if(racing)runDerby(r);
  return
  }
- if(['balloon','memory','wire','bombpass'].includes(id)){
+ if(['memory','wire','bombpass'].includes(id)){
  let mine=r.turn===me;
  h+='<div class="box"><strong>'+(mine?'轮到你了':'轮到 '+nm(r.turn))+'</strong>'+help(r.log);
  if(id==='bombpass'){
  h+='<div class="orb fuse">💣</div>'+(mine?players('act',ids.filter(i=>i!==me)):help('等对方传递炸弹'));
  timer=setInterval(()=>{if(Date.now()>=r.until){clearInterval(timer);if(mine||(!present(r.turn)&&me===ids.find(present)))send('expire',r.turn,r)}},150)
- }else if(id==='balloon'){
- const scale=n=>.46+n*.032;
- h+='<div class="pump"><i style="--from:'+scale(r.beforeSize||0)+';--size:'+scale(r.size)+'"></i></div>'+txt('已充 '+r.size+' 下')+(mine?options('air',['充 1 下','充 2 下','充 3 下']):'')
  }
  else{
  let mem=id==='memory';
@@ -1065,6 +1069,9 @@ hub.onclick=async e=>{
   if(op==='again')return me===chair(r)&&begin(r.id,r.mode,r,true,me);
   if(op==='restart96')return
  }
+ if(op==='airRules'&&r?.id==='balloon'&&r.done&&me===r.dealer){
+  details('balloon');$('bpPay').value=r.mode&1;$('bpRisk').value=r.mode&2;return
+ }
  if(op==='fishRules'&&r?.p){document.documentElement.scrollTop=0;return details(r.id)}
  if(op==='p97')return cards97().click(r,v);
  if(op==='cat'){cat=k;return home()}
@@ -1120,7 +1127,7 @@ hub.onclick=async e=>{
    do{to=nextSeat(r.seats,to)}while(!seats.includes(to));
    return send('skipSeat',{from:r.turn,to})
  }
- if(op==='start')return await begin(preview,Number($('mode')?.value||0));
+ if(op==='start')return await begin(preview,preview==='balloon'?Balloon239.mode():Number($('mode')?.value||0));
  if(op==='answer')return await submit(k);
  if(op==='skip')return await submit(null);
  if(op==='peek'){
@@ -1129,7 +1136,7 @@ hub.onclick=async e=>{
  }
  if(op==='card'){let a=await read(r.cards[me]);return await submit(a[k])}
  if(op==='act'){if(r.id!=='bombpass'||Date.now()<r.until)send('act',k);return}
- if(op==='air')return send('act',k+1);
+ if(op==='air'&&r?.id==='balloon'&&!r.done&&r.turn===me)return send('act',k+1);
  if(op==='settle')return await settle();
  if(op==='next'||op==='again')return await begin(r.id,r.mode,op==='next'||r.id==='lies'?r:null);
  if(op==='claim'||op==='refuse')return send(op);

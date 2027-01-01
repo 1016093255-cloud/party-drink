@@ -322,7 +322,7 @@ sangong|♠ 自己看牌|👑 闲家比庄|🏆 按赢家赔付|点击或上拖�
 longmen|♦ 出牌方块|💣 变子组炸|🚨 报单|持有方块2的人首出，第一手必须带它。|所有10和启用的变子都能组炸，按炸数再按点数比较。|有普通牌能接就要接，保炸和接一炸有例外。剩牌最多者结算。
 shuiyu|👑 房主定桌规|两两组牌 · 锁定|庄家逐家回应|先确认是否带王、同点规则及倍数。每人四张，庄家最后拿牌。|A 算 1，10 至 K 算 0，取个位。选两张或点智能摆牌，确认后锁定。对子大于散点，对 A 最大。|闲家选开、盖或强攻。庄家可走过或杀，强攻必比。头比头、尾比尾，双对为水鱼，四张相同为至尊。
 cardbomb|本局炸弹 8|♠ 5 安全|💥 ♥ 8|从 A 至 K 随机指定一个危险点数。|轮到你时点翻一张，没踩雷就传给下一位。|四种花色都算，第一张撞中该点数的牌结束本局。
-twentyone|♠ A ＋ ♥ 6|再要一张 4|21 点|两副牌，每人两张，J、Q、K 算 10，A 自动算 1 或 11。|点要牌继续，或停牌。到 21 自动停，超过 21 爆点。|庄家补到至少 17 点，未爆者与庄家比点数，同点为平。
+twentyone|A ＋ 5|双倍 ×2|黑杰克 › 五小龙 › 普通|两副牌，A 算 1 或 11。庄家默认软 17 停牌，普通同点默认平局。爆点先输。|仅起手两张可双倍，补一张即停。满五张不爆自动停。起手 A 配 10 或 J/Q/K 才是黑杰克。|经典翻倍按赢家牌型，普通 1 口、黑杰克 2 口、五小龙 3 口。双倍至少 2 口，取高不叠加。基础固定 1 口。相同特殊牌平局免喝，系统庄家不入榜。
 golden|♠ 9 ♠ 10 ♠ J|跟分 / 弃牌 / 比牌|同花顺|可先看自己的手牌。豹子大于同花顺、同花、顺子、对子、散牌。|每次跟或比加 1 分，比牌输者出局，同牌型比点数，完全相同发起者出局。|A23 为最小顺子，QKA 最大。最后赢家分桌面积分，分数仅本局有效。
 bluff|声称两张 A|相信 / 质疑|翻开验牌|每人五张。报 A 的人可盖下任意一至四张，真假自选。|下家相信就接着报 2。质疑时只查上一手，有假则出牌者收整堆，否则质疑者收。|质疑赢家继续报下个点数。最后一手也要经下家确认或查验。
 indian|只看别人|保留 / 盲换|A 最大|每人头顶一张牌，只有自己的看不见。|比较其他人的牌，再决定是否换牌，不能看替换牌。|所有人决定后统一翻牌。A 最大，2 最小，同点并列。
@@ -677,6 +677,7 @@ function receive({value,seat:i}){
    if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='twentyone'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='sangong'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='holdem'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='maida'&&uid===r.uid){Maida229.gift(r,i,x);return}
@@ -710,7 +711,7 @@ function receive({value,seat:i}){
  if(t==='public'){r.log=safe(i)+' 公开了一封来信：'+String(x).slice(0,45)}
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x.out||x;r.cups=r.id==='king'?[x.who]:[]}
  }
- if(r?.done&&r.id==='sangong'&&board101.open)board101.close();
+ if(r?.done&&(r.id==='sangong'||r.id==='twentyone')&&board101.open)board101.close();
  if(r?.done)post101(r);
  if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
@@ -830,6 +831,7 @@ function refreshAway(){
    html+=button('pass96','跳过暂离玩家');
  if(missing.length&&(parent.canStartHub()||me===r.dealer))
    html+=button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局');
+ if(r.id==='twentyone')hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
  if(r.id==='holdem'||r.id==='sangong'){
   hub.querySelectorAll('.txSeats [data-player]').forEach(el=>el.classList.toggle('txAway',missing.includes(Number(el.dataset.player))));
   html=missing.length&&(parent.canStartHub()||me===r.dealer)?button('restart96',r.done?'按在线人数再来一局':'在线玩家重新开局'):''
@@ -852,7 +854,7 @@ function render(){
  if(r.p){
    if(r.done)document.documentElement.scrollTop=0;
    let actions='';
-   const dealerGame=['maida','yuxiexie','sangong','shuiyu','golden','twentyone'].includes(id);
+   const dealerGame=['maida','yuxiexie','sangong','shuiyu','golden'].includes(id);
    if(r.done){
     if(dealerGame){
      actions=me===r.p.bank?
@@ -863,6 +865,9 @@ function render(){
     actions+=button('home','回到大厅')
    }
    hub.innerHTML=(id==='longmen'?'':h)+cards97().table(r)+(r.done?dock(actions):id==='longmen'?'':help('仅供熟人娱乐 · 暗牌仅界面隐藏 · 无现金交易'));
+   if(id==='twentyone'){
+    Twenty235.header(hub,r);
+   }
    if(id==='yuxiexie'){
     hub.querySelector('h2').textContent='鱼虾蟹';
     const again=hub.querySelector('[data-do=again]');
@@ -979,7 +984,7 @@ hub.onclick=async e=>{
   if(round?.id===v&&!round.done){view=round.uid;return render()}
   return details(v)
  }
- if(r?.p&&['maida','yuxiexie','sangong','shuiyu','golden','twentyone'].includes(r.id)&&['maidaChange','maidaStart','again'].includes(op)){
+ if(r?.p&&['maida','yuxiexie','sangong','shuiyu','golden'].includes(r.id)&&['maidaChange','maidaStart','again'].includes(op)){
   if(!r.done||me!==r.p.bank)return;
   if(op==='again')return begin(r.id,r.mode,r,true,me);
   const eligible=j=>j!==me&&r.seats.includes(j)&&present(j);

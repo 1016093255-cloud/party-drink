@@ -1,0 +1,49 @@
+body:has(.bjTable){background:radial-gradient(ellipse at 50% 48%,#11463e,#091b1a 86%)!important}
+#hub .bjTable{gap:6px}
+#hub .bjTable .txSeats button{height:44px}
+#hub .bjTable .txSeats .bjTurn{border:2px solid #ffdb87;box-shadow:0 0 10px #ffe19469}
+.bjGroup{width:100%;--cw:min(22vw,108px,11dvh)}
+.bjGroup strong{display:block;font-size:16px;line-height:24px;margin:0 auto 10px}
+.bjHouse strong,.bjMine strong span,.bjBill strong{color:#ffdf9d}
+.bjMine strong span{background:#dbad4e33;border-radius:18px;padding:3px 10px;font-size:14px}
+#hub .bjGroup .sgCard{display:block;position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.43);border-radius:7px;overflow:hidden;box-shadow:0 4px 9px #00292080}
+.bjGroup .sgHand:has(:nth-child(4)){--cw:min(19vw,95px,10dvh);gap:6px}
+.bjGroup .sgHand:has(:nth-child(5)){--cw:min(16vw,85px,10dvh);gap:5px}
+.bjFoot{width:100%}
+.bjFoot [role=status]{font-size:14px;line-height:22px;margin-bottom:8px}
+.bjKeys{display:flex;gap:8px}
+#hub .bjKeys button{flex:1;min-width:0;margin:0;min-height:48px;padding:4px;font-size:17px;color:white;border:1px solid #fff6;border-radius:14px;background:#ffffff16}
+#hub .bjKeys button:first-child{background:linear-gradient(#96efd0,#46c7a6);color:#073b36}
+#hub .bjKeys button:last-child{background:linear-gradient(#ffdf89,#e3a54b);color:#52320e}
+#hub .bjKeys button:disabled{opacity:.51;filter:grayscale(.6)}
+.bjBust [role=status]{border-radius:10px;background:#781e27;color:#ffe7cb;animation:bjShake .27s;font-weight:bold}
+@keyframes bjShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+#hub .bjTable.txBusy~.actionDock,#hub .bjTable.txBusy~.bjBill{display:none!important}
+#hub .bjTable.txDone{padding-block:12px;gap:5px}
+#hub .bjTable.txDone .txSeats button{height:38px}
+#hub .bjTable.txDone .sgHand{--cw:min(15vw,70px,7dvh)}
+.bjTable.txDone strong{font-size:14px;line-height:20px;margin:0 auto 4px}
+#hub .bjTable .txTitle{display:block;animation:sgPop .32s ease-out;margin:4px auto 0}
+#hub .bjBill{line-height:19px;border-radius:14px;background:#111925;border:1px solid #ffffff24;padding:5px 8px;color:#ebeeee}
+.bjRows{overflow:auto;max-height:82px;overscroll-behavior:contain;margin-top:3px}
+.bjRows>div{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 40% 24% 19%;border-top:1px solid #ffffff21;height:41px;font-size:12px}
+.bjRows b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bjRows b:last-child{color:#ffda97}
+#hub:has(.bjTable) .actionDock p{margin:0;font-size:12px}
+#hub:has(.bjTable) .actionDock button{white-space:nowrap}
+@media(max-height:760px){
+ #hub .bjTable.txDone .sgHand{--cw:46px}
+ .bjRows{max-height:55px}
+}
+@media(min-width:700px){
+ #hub .bjTable.txDone .sgHand{--cw:48px}
+}
+
+#hub .bjTable .txSeats button{padding-inline:1px}
+#hub .bjTable .txSeats .txDealer{border-color:#ffda84;background:linear-gradient(135deg,#825e23,#503d21)}
+#hub .bjTable .txSeats .txDealer.txMe{box-shadow:inset 0 0 0 1px #7ff0d7}
+#hub .bjTable .bjMine strong{color:#f5fffa}
+#hub .bjTable .bjMine .sgFront{font-size:19px}
+#hub .bjTable .txSeats small{font-size:11px}
+#hub .bjTable .txSeats button:has(em) b{gap:3px}
+#hub .bjTable .bjKeys [data-v=double]{white-space:nowrap}

@@ -117,7 +117,7 @@
   if(local?.uid!==r.uid)local={uid:r.uid,up:new Set()};
 
   queueMicrotask(()=>mount(r,ctx));
-  return '<section class="txTable lmFelt sgTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v234</span>'+
+  return '<section class="txTable lmFelt sgTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v235</span>'+
    seats(r,ctx)+(done?'':'<div class="sgMeta"><span>'+modes[mode]+'</span><b>庄家 '+nm(p.bank)+'</b></div>')+
    (!bank?'<div class="sgLabel sgBankLabel">庄家手牌</div>'+hand(false,done):'')+
    (p.hands[me]?'<div class="sgLabel sgSelfLabel">'+(bank?'我的庄牌':'我的手牌')+'</div>'+hand(true,done):'')+
@@ -252,5 +252,6 @@
   await Promise.all(flips);
   if(board.isConnected)settled(r,board,ctx)
  }
+ window.TableCardArt={warm,prepare,paint,slot,cue};
  window.Sangong234={settings,configure,grade,amount,render,refresh}
 })();

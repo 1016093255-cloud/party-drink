@@ -1,5 +1,5 @@
 (()=>{
- const lid='shared/dice/assets/cup-lid.webp?v=234',tray='shared/dice/assets/tray.webp?v=234';
+ const lid='shared/dice/assets/cup-lid.webp?v=235',tray='shared/dice/assets/tray.webp?v=235';
  const cache=new Map(),escape=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
  // Six local axes: +Y, +Z, +X, -Z, -X, -Y. A pose map is shared by every roll.
  const N=288, maps=[], inks=new Map(), prepared=new Map();

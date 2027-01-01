@@ -2,7 +2,7 @@
  const src=k=>'croc238/'+k+'.webp?v=238';
  const art=new Map();
  function preload(){
-  return Promise.all(['upper','lower','closed','blink','tooth'].map(k=>{
+  return Promise.all(['upper','lower','closed','tooth'].map(k=>{
    if(!art.has(k)){
     const img=new Image();
     img.src=src(k);
@@ -66,7 +66,54 @@
    const sunk=r.used.includes(j),active=fresh&&r.used.at(-1)===j;
    return '<div class="crSocket'+(sunk?' sunk':'')+(active?' pressed':'')+'" style="left:'+x/10+'%;top:'+y/10+'%"><div>'+img('tooth')+'</div><span>'+(j+1)+'</span></div>'+
     '<button class="crKey" data-do="act" data-v="'+j+'" aria-label="第 '+(j+1)+' 号牙" style="left:'+(x-72)/10+'%;top:'+(y-85)/10+'%;clip-path:'+targets[j]+'"'+(!mine||sunk?' disabled':'')+'></button>'
-  }).join('')+'<div class="crHead">'+img('upper')+img('blink')+'</div>'+img('closed')+'</div>'
+  }).join('')+'<div class="crHead">'+img('upper')+'<canvas class="crLids" width="1000" height="480"></canvas></div>'+img('closed')+'</div>'
+ }
+ // Eye openings in the upper jaw's 1000-unit render, mirrored about its centre.
+ function blink(board){
+  const canvas=board.querySelector('.crLids'),ctx=canvas.getContext('2d');
+  if(!ctx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  ctx.scale(2,2);
+  const rim=new Path2D('M59 94 Q23 131 28 185 Q29 208 38 228 Q120 215 225 203 L225 162 C188 161 172 134 142 124 Q77 103 59 94 Z');
+  const shade=ctx.createLinearGradient(0,110,0,223);
+  shade.addColorStop(0,'#397818');shade.addColorStop(.58,'#69ab30');shade.addColorStop(1,'#458619');
+  const ease=x=>(1-Math.cos(Math.PI*Math.min(1,x)))/2;
+  function draw(amount){
+   ctx.clearRect(0,0,500,240);
+   if(!amount)return;
+   for(const mirror of [false,true]){
+    ctx.save();
+    if(mirror){ctx.translate(500,0);ctx.scale(-1,1)}
+    ctx.clip(rim);
+    ctx.fillStyle=shade;
+    const edge=new Path2D();
+    edge.moveTo(24,90+87*amount);
+    edge.quadraticCurveTo(112,139+73*amount,228,161+17*amount);
+    const upper=new Path2D(edge);
+    upper.lineTo(228,70);upper.lineTo(24,70);upper.closePath();
+    ctx.fill(upper);
+    const lower=new Path2D();
+    lower.moveTo(24,235-58*amount);
+    lower.quadraticCurveTo(112,217-5*amount,228,205-27*amount);
+    lower.lineTo(228,235);lower.lineTo(24,235);lower.closePath();
+    ctx.fill(lower);
+    ctx.strokeStyle='#204d12';ctx.lineWidth=5*amount;ctx.stroke(edge);
+    ctx.restore()
+   }
+  }
+  function cycle(){
+   if(!board.isConnected||board.matches('.danger,.snap,.shut'))return;
+   const start=performance.now();
+   function tick(now){
+    const t=Math.max(0,now-start);
+    if(!board.isConnected)return;
+    if(board.matches('.danger,.snap,.shut'))return draw(0);
+    draw(t<110?ease(t/110):t<150?1:1-ease((t-150)/110));
+    if(t<260)requestAnimationFrame(tick);
+    else setTimeout(cycle,5140)
+   }
+   requestAnimationFrame(tick)
+  }
+  setTimeout(cycle,4800)
  }
  let last='',timer;
  function table(hub,r,{header,actions,me,nm,send,addLink101}){
@@ -80,12 +127,40 @@
    const status=done?(victim?'被咬·1口':'免喝'):turn?'拔牙中':count?'安全'+(count>1?'×'+count:''):'待轮';
    return '<button data-player="'+i+'" class="'+(me===i?'txMe ':'')+(victim?'crHit':turn?'txTurn crTurn':'')+'" '+(me===i?'disabled':'')+'><b><span>'+nm(i)+'</span>'+(me===i?'<em>我</em>':'')+'</b><small>'+status+'</small></button>'
   }).join('');
-  hub.innerHTML=header+'<section class="lmFelt txTable crTable loading'+(n<=5?' crWide':'')+(left<=4?' danger':'')+'"><span class="lmVersionStamp">v238</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats(false)+'</div>'+
-    '<strong class="crBadge">剩 '+(r.done?left+1:left)+' 颗牙 · 小心被咬！</strong><div class="crStage">'+toy(r,mine,fresh)+'</div>'+
-    '<strong class="crHint" role="status">'+(r.done?'咔…':mine?'轮到你了 · 点一颗牙按下去':'轮到 '+nm(r.turn)+' 拔牙中…')+'</strong></section><div class="crNotice">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
+  const current=hub.querySelector('.crTable');
+  const reuse=current?.dataset.round===r.uid&&current.querySelector('.crToy');
+  const hint=r.done?'咔…':mine?'轮到你了 · 点一颗牙按下去':'轮到 '+nm(r.turn)+' 拔牙中…';
+  const badge='剩 '+(r.done?left+1:left)+' 颗牙 · 小心被咬！';
+  if(reuse){
+   if(current.dataset.biting)return;
+   current.classList.toggle('danger',left<=4);
+   current.classList.remove('safePress');
+   current.querySelector('.txSeats').innerHTML=seats(false);
+   current.querySelector('.crBadge').textContent=badge;
+   current.querySelector('.crHint').innerHTML=hint;
+   current.querySelectorAll('.crKey').forEach((btn,j)=>{
+    const sunk=r.used.includes(j);
+    btn.disabled=!mine||sunk;
+    btn.previousElementSibling.classList.toggle('sunk',sunk);
+    btn.previousElementSibling.classList.toggle('pressed',fresh&&r.used.at(-1)===j)
+   });
+   void current.offsetWidth
+  }else hub.innerHTML=header+'<section class="lmFelt txTable crTable loading'+(n<=5?' crWide':'')+(left<=4?' danger':'')+'"><span class="lmVersionStamp">v238.1</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats(false)+'</div>'+
+    '<strong class="crBadge">'+badge+'</strong><div class="crStage">'+toy(r,mine,fresh)+'</div>'+
+    '<strong class="crHint" role="status">'+hint+'</strong></section><div class="crNotice">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
   const board=hub.querySelector('.crTable'),stage=board.querySelector('.crStage');
-  TablePlayers.bind(board,r,{nm,send});
-  const later=(delay,fn)=>setTimeout(()=>{if(board.isConnected)fn()},delay);
+  if(!reuse){
+   board.dataset.round=r.uid;
+   TablePlayers.bind(board,r,{nm,send});
+   // Decode the actual mounted nodes once and keep both poses alive for the round.
+   board.artReady=Promise.all([preload(),...Array.from(stage.querySelectorAll('img'),img=>img.decode?.())])
+    .then(([loaded])=>loaded).catch(()=>null);
+   blink(board)
+  }
+  if(r.done)board.dataset.biting='1';
+  const revision=board.revision=(board.revision||0)+1;
+  const valid=()=>board.isConnected&&board.revision===revision;
+  const later=(delay,fn)=>setTimeout(()=>{if(valid())fn()},delay);
   function settle(){
    board.classList.add('txDone');
    board.classList.remove('snap');
@@ -97,6 +172,8 @@
    if(fresh){sound('bite');navigator.vibrate?.([45,30,65])}
    later(fresh?110:0,()=>{
     board.classList.add('shut');
+    // Keep the open jaw behind the closed pose through its first paint.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>board.classList.add('latched')));
     board.querySelector('.txSeats').innerHTML=seats(true);
     board.querySelector('.crHint').innerHTML='第 '+(r.trap+1)+' 号！'+nm(r.turn)+' 被咬中了 · 1 口';
     const title=board.querySelector('.crHint');
@@ -106,7 +183,9 @@
    })
   }
   async function start(){
-   if(!await preload()){
+   const loaded=await board.artReady;
+   if(!valid())return;
+   if(!loaded){
     if(board.isConnected){stage.innerHTML='<button class="crRetry">玩具加载失败 · 点击重试</button>';stage.firstChild.onclick=()=>table(hub,r,{header,actions,me,nm,send,addLink101})}
     return
    }

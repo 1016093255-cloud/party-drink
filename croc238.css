@@ -10,8 +10,8 @@ body:has(.crTable):has(dialog[open]) #bear95{visibility:hidden}
 .crToy:before{content:'';position:absolute;inset:82% 14% 1%;background:radial-gradient(ellipse,#00150f 30%,transparent 71%)}
 .crToy img,.crHead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .crHead{transform-origin:50% 46%;animation:crBreathe 3s ease-in-out infinite}
-.crblink{animation:crBlink 5.4s infinite;opacity:0}
-.crclosed{visibility:hidden}
+.crLids{position:absolute;left:25%;top:0;width:50%;height:24%;pointer-events:none}
+.crclosed{opacity:.001;will-change:opacity;z-index:4}
 .crSocket{position:absolute;width:14%;height:14%;margin-left:-7%;margin-top:-9.38%;pointer-events:none}
 .crSocket>div{position:absolute;inset:0 0 8%;overflow:hidden;border-radius:0 0 47% 47%}
 .crSocket span{position:absolute;left:50%;top:61%;z-index:2;transform:translateX(-50%);font:bold 10px/16px system-ui;min-width:16px;padding:0 2px;color:#fff4cd;background:#69392bde;border-radius:9px;box-shadow:0 1px 2px #3008}
@@ -25,15 +25,16 @@ body:has(.crTable):has(dialog[open]) #bear95{visibility:hidden}
 .crGlow{position:absolute;inset:38% 18% 18%;background:radial-gradient(ellipse,#ff6f0066,#f2040033 54%,transparent 70%);opacity:0;pointer-events:none}
 .danger .crGlow{animation:crLight .76s infinite alternate}
 .danger .crHead{filter:contrast(1.13) saturate(1.18)}
-.danger .crblink{display:none}
 .loading .crToy{visibility:hidden}
 .loading .crStage:after{content:'正在装好牙齿…';color:#ffe6b7}
 .snap .crHead{animation:crSnap .12s ease-in forwards}
 .snap .crGlow{animation:none;opacity:1;background:radial-gradient(#ffba30,#fa392488,transparent 70%)}
-.shut .crToy>*:not(.crclosed){visibility:hidden}
-.shut .crclosed{visibility:visible}
+.shut .crToy>*:not(.crclosed,.crlower){opacity:0}
+.shut .crlower{transform:scale(.8);transform-origin:50% 72%}
+.latched .crlower{opacity:0}
+.shut .crclosed{opacity:1}
 .shut.snap .crclosed{animation:crBounce .32s ease-out}
-.shut.snap .crToy:after{content:'';position:absolute;inset:52% 19% 1%;border:10px solid #ffdb73;border-radius:50%;box-shadow:0 0 24px #fa3020,inset 0 0 17px #fff2bf;animation:crWave .46s ease-out forwards}
+.shut.snap .crToy:after{z-index:5;content:'';position:absolute;inset:52% 19% 1%;border:10px solid #ffdb73;border-radius:50%;box-shadow:0 0 24px #fa3020,inset 0 0 17px #fff2bf;animation:crWave .46s ease-out forwards}
 .shut.snap .crStage{animation:crShake .28s}
 #hub .shut .crBadge{visibility:hidden}
 #hub .shut .crHint{border:0;-webkit-text-stroke:3px #2d190b;font-weight:1000;font-size:clamp(16px,5vw,22px);filter:drop-shadow(0 3px #211308)}
@@ -47,7 +48,6 @@ body:has(.crTable):has(dialog[open]) #bear95{visibility:hidden}
 .crBill small{display:block;color:#d4e1dc;font-size:12px;line-height:19px}
 #hub .crBill .link101{margin:4px 0 0;min-height:0;padding:6px;height:35px}
 @keyframes crBreathe{50%{transform:translateY(-.9%) scale(1.009)}}
-@keyframes crBlink{0%,89%,94%,100%{opacity:0}90%,93%{opacity:1}}
 @keyframes crDown{from{transform:none;filter:none}75%{transform:translateY(71%)}}
 @keyframes crNod{32%{transform:translateY(3%) rotate(1deg)}68%{transform:translateY(-1%) rotate(-.6deg)}}
 @keyframes crAlarm{to{background:#ac2221;box-shadow:0 0 16px #ff5a32a1}}

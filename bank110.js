@@ -17,7 +17,7 @@ window.makeBank105=({me,nm,range,shuffle,one,send,button,help})=>{
  ];
  function settings(id,online){
   if(id==='maida')return help('三粒骰子买大买小。4–10 为小，11–17 为大，围骰时大小都输，押围骰则赢三杯。先选酒量，庄家摇盅后开骰。');
-  if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，三颗骰子直接展示并结算。中几颗庄家记几口，没中的闲家记 1 口，按座位轮庄。');
+  if(id==='yuxiexie')return help('三颗鱼虾蟹骰子。闲家先选图案，庄家手动摇盅、手动开盅，三颗骰子直接展示并结算。中几颗庄家记几口，没中的闲家记 1 口，默认连庄，结算后可换庄。');
   return Sangong234.settings(online&&me===0,help)
  }
  function start(r){

@@ -110,9 +110,9 @@ async function toggleVoice(){
 }
 el('voiceBtn').onclick=toggleVoice;
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
-const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src+'?v=235';s.onload=ok;s.onerror=no;document.head.append(s)});
+const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src+'?v=236';s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const previewVersion='235';
+const previewVersion='236';
 const url=()=>location.origin+location.pathname+'?v='+previewVersion+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{
  if(window.welcomePending){window.addEventListener('welcomeaccepted',openLobby,{once:true});return}
@@ -423,7 +423,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v235.html?v='+previewVersion+'#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v236.html?v='+previewVersion+'#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{
@@ -438,6 +438,8 @@ function accept(a,seat){
  if(a.group==='base'&&a.idx>=0&&engine.hostOnly(a.idx)&&seat!==0)return;
  const move={seat,group:a.group,idx:a.idx,value:a.value};apply(move);broadcast({t:'move',move,n:seq.length});
 }
+// Only dealer handoffs consult this flag. A closed tab can keep its data channel open for a while.
+window.chairReachable=i=>i===me||!roster[i]?.chairAway;
 window.partyPresent=i=>i===me||(!!roster[i]?.on&&!roster[i].away);
 window.canStartHub=()=>host||!!(relayKey&&roster[0]?.away);
 window.playMove=a=>{
@@ -475,7 +477,18 @@ function incoming(c){
  if(!name||roster.some(p=>p.name===name))return reject('昵称已被使用，请换一个');
  i=roster.length;tokens[i]=m.token;roster.push({name,on:true})
  }
- let old=connections.get(i);connections.set(i,c);c.seat=i;roster[i].on=true;roster[i].away=false;old?.close();snapshot(c);sync()
+ let old=connections.get(i);connections.set(i,c);c.seat=i;roster[i].on=true;roster[i].away=false;old?.close();
+ const pc=c.peerConnection;
+ const checkSeat=()=>{
+  if(connections.get(c.seat)!==c)return;
+  const seat=roster[c.seat],away=['failed','closed','disconnected'].includes(pc.connectionState);
+  if(!!seat.chairAway===away)return;
+  seat.chairAway=away;
+  if(engine?.chairTable236?.())sync()
+ };
+ delete roster[i].chairAway;
+ pc?.addEventListener('connectionstatechange',checkSeat);
+ snapshot(c);sync()
  });
  c.on('close',()=>{
  let i=c.seat;if(i==null||connections.get(i)!==c)return;

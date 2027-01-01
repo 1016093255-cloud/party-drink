@@ -117,7 +117,7 @@
   if(local?.uid!==r.uid)local={uid:r.uid,up:new Set()};
 
   queueMicrotask(()=>mount(r,ctx));
-  return '<section class="txTable lmFelt sgTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v235</span>'+
+  return '<section class="txTable lmFelt sgTable '+(done?'txDone txBusy':'')+'"><span class="lmVersionStamp">v236</span>'+
    seats(r,ctx)+(done?'':'<div class="sgMeta"><span>'+modes[mode]+'</span><b>庄家 '+nm(p.bank)+'</b></div>')+
    (!bank?'<div class="sgLabel sgBankLabel">庄家手牌</div>'+hand(false,done):'')+
    (p.hands[me]?'<div class="sgLabel sgSelfLabel">'+(bank?'我的庄牌':'我的手牌')+'</div>'+hand(true,done):'')+
@@ -155,8 +155,7 @@
   hint.innerHTML='<strong class="giftWords225 sgWords">'+text+'</strong>';
   hint.firstChild.dataset.words=text;
   const bill=board.parentNode.querySelector('.sgBill');
-  const next=r.seats[(r.seats.indexOf(bank)+1)%r.seats.length];
-  bill.insertAdjacentHTML('afterbegin','<div class="sgHeading"><strong>▼ 逐家结算 · '+rows.length+' 家'+(rows.length>1?' · 可滑动':'')+'</strong><span>下一庄 '+nm(next)+'</span></div><div class="sgRows">'+
+  bill.insertAdjacentHTML('afterbegin','<div class="sgHeading"><strong>▼ 逐家结算 · '+rows.length+' 家'+(rows.length>1?' · 可滑动':'')+'</strong><span>本局庄 '+nm(bank)+'</span></div><div class="sgRows">'+
    rows.map(x=>'<div><b>'+nm(x.j)+'</b><div class="sgMini">'+p.hands[x.j].map(()=>slot()).join('')+'</div>'+badge(p.hands[x.j])+
     '<span>'+(x.loser===null?'平局免喝':(x.loser===bank?'庄家':'闲家')+'喝 '+x.amount+' 口')+'</span></div>').join('')+
    '</div><div class="sgTotal"><strong>本局累计</strong>'+p.drinks.map(d=>'<span><b>'+nm(d.i)+'</b>'+d.sips+'口</span>').join('')+'</div>');

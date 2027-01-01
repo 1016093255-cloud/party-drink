@@ -2,7 +2,7 @@
 window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
  const streets=['翻牌前','翻牌','转牌','河牌'],ranks='23456789TJQKA',suits='♠♥♦♣';
  const names=['高牌','一对','两对','三条','顺子','同花','葫芦','四条','同花顺'];
- let dealer=null,base=1;
+ let base=1;
  function value(cards){
   const ranks=cards.map(c=>c%13+2).sort((a,b)=>b-a),unique=[...new Set(ranks)];
   const groups=unique.map(r=>[ranks.filter(k=>k===r).length,r]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
@@ -33,7 +33,7 @@ window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
    (online&&me===0?'<label>每位非赢家口数 <select id="holdemBase">'+range(4).map(i=>'<option value="'+i+'" '+(i===base?'selected':'')+'>'+(i?i+' 口':'只记分')+'</option>').join('')+'</select></label>':'')
  }
  function start(r){
-  const s=r.seats,d=dealer==null?s[0]:s.find(i=>i>dealer)??s[0];
+  const s=r.seats,d=r.dealer??s[0];
   const next=i=>s[(s.indexOf(i)+1)%s.length],sb=s.length===2?d:next(d),bb=next(sb);
   const deck=shuffle(range(52)),p=r.p={dealer:d,hands:{},board:[],deck,street:0,bet:2,raised:false,active:[...s],pending:[...s],staked:{},paid:{},rev:0,base:Number(document.getElementById('holdemBase')?.value??base)};
   for(const i of s){p.hands[i]=deck.splice(0,2);p.staked[i]=p.paid[i]=i===sb?1:i===bb?2:0}
@@ -52,7 +52,7 @@ window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
   });
   p.drinks=r.seats.map(i=>({i,sips:winners.includes(i)?0:p.base}));
   p.winners=winners;p.bestFive=grades[winners[0]]?.cards||[];
-  p.showdown=showdown;r.done=true;dealer=p.dealer;base=p.base
+  p.showdown=showdown;r.done=true;base=p.base
  }
  // Every live player starts with the same hand cap. Between streets they
  // have equal commitments, so a called shove cannot leave a side pot.
@@ -166,7 +166,7 @@ window.makeHoldem110=({me,nm,range,shuffle,send,button,help})=>{
   const msg=me===r.turn?'轮到我': '等待 '+nm(r.turn);
   queueMicrotask(()=>mount(r,hand,msg));
   return '<section class="txTable lmFelt txBusy '+(r.done?'txDone':'')+'" data-rev="'+p.rev+'">'+
-   '<span class="lmVersionStamp">v235</span><div class="plBar txSeats" style="--cols:'+cols+'">'+r.seats.map(i=>seat(r,i)).join('')+'</div>'+
+   '<span class="lmVersionStamp">v236</span><div class="plBar txSeats" style="--cols:'+cols+'">'+r.seats.map(i=>seat(r,i)).join('')+'</div>'+
    '<div class="txPot"><b>🪙 底池 '+pot+' 分</b><span>'+streets[p.street]+(p.street?'圈':'')+'</span></div>'+
    '<div class="txBoard">'+row(range(5))+'</div>'+
    (r.done?'<strong class="giftWords225 txTitle" data-words="'+title+'">'+title+'</strong>':'')+

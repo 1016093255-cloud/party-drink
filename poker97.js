@@ -28,7 +28,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
  const cards=field('count','起手张数',5,range(6).map(i=>i+' 张'));
  const specs={
    cardbomb:[field('bomb','炸弹点数',0,['每局随机',...ranks]),field('shown','点数公开',1,['踩中再揭晓','开局公布']),mult('hit','踩中炸弹'),mult('first','首张踩中')],
-   twentyone:[field('mode','赔付模式',0,['经典翻倍','基础 1 口']),field('stand','庄家停牌点数',17,range(20).map(i=>i+' 点')),field('tie','普通同点',0,['平局','庄家赢','玩家赢'])],
+   twentyone:[field('house','坐庄方式',0,['真人坐庄','系统庄家']),field('mode','赔付模式',0,['经典翻倍','基础 1 口']),field('stand','庄家停牌点数',17,range(20).map(i=>i+' 点')),field('tie','普通同点',0,['平局','庄家赢','玩家赢'])],
    golden:[field('limit','行动上限',3,range(6).map(i=>'人数 × '+i+' 次')),field('tie','比牌同点同型',0,['发起者输','被挑战者输']),mult('fold','主动弃牌'),mult('duel','比牌出局'),mult('loss','摊牌落败')],
    bluff:[cards,field('max','最多盖几张',4,range(5).map(i=>i+' 张')),field('who','结算对象',0,['剩牌最多者','除赢家外所有人','曾收牌者（赢家除外）']),mult('loss','普通落败'),mult('caught','吹牛被抓'),mult('wrong','质疑失败')],
    indian:[field('swap','允许盲换',1,['不能换牌','可换一次']),field('ace','A 的大小',1,['A 最小','A 最大']),field('who','结算对象',0,['最低点','非最高点']),mult('loss','保留后输'),mult('changed','换牌后输')],
@@ -120,7 +120,7 @@ window.makePoker97=({me,safe,nm,esc,range,one,shuffle,send,button,help,present,r
    const opts=dealRules(id);
    const p=r.p={opts,folds:[],faults:{},peak:[],deck,rev:0,hands:{},vault:{},fold:[],points:{},open:[],line:[],lines:[null,null,null,null],bank:Number.isInteger(r.dealer)?r.dealer:r.turn,pile:[],target:0,active:seats.slice(),status:'',steps:0};
    const count={twentyone:2,golden:3,bluff:opts.count,indian:1,pyramid:opts.count}[id]||0;
-   for(let i of seats){p.hands[i]=deck.splice(0,count);p.points[i]=id==='golden'?1:0}
+   for(let i of seats){p.hands[i]=deck.splice(0,id==='twentyone'&&!opts.house&&i===p.bank?0:count);p.points[i]=id==='golden'?1:0}
    if(id==='chain'){
      for(let k=0;deck.length;k++)p.hands[seats[k%seats.length]].push(deck.pop());
      seats.forEach(i=>p.hands[i].sort((a,b)=>a-b));

@@ -39,11 +39,26 @@ for(let k=0;k<500;k++){
  api.start(g);
  while(!g.done){
   const p=g.p;
-  assert(api.step(g,g.turn,{op:k%3===0?'double':'hit',rev:p.rev}));
+  assert(api.step(g,g.turn,{op:k%3===0&&!p.houseTurn?'double':'hit',rev:p.rev}));
   assert(p.rev<=30)
  }
  const {deck,house,hands,drinks}=g.p;
  assert.deepEqual([...deck,...house,...Object.values(hands).flat()].sort(),[...range(52),...range(52)].sort());
- assert(deck.length>=49&&drinks.length===10&&drinks.every(d=>Number.isInteger(d.sips)))
+ assert(deck.length>=54&&drinks.length===10&&drinks.every(d=>Number.isInteger(d.sips)))
+}
+for(const system of [0,1]){
+ const r={turn:1,seats:[0,1],p:{bank:0,hands:{0:system?[12,10]:[],1:[9,8]},rev:0,opts:{house:system,tie:0,mode:0,stand:17},deck:[9,9],house:[3,2]}};
+ begin(r);assert(step(r,1,{rev:0,op:'hit'}));
+ if(system)assert(step(r,0,{rev:1,op:'stand'}));
+ assert(r.done);assert.equal(r.p.house.length,system?3:2)
+}
+for(const mode of [0,1]){
+ const r={turn:1,seats:[0,1,2,3],p:{bank:0,hands:[[],[0,11],[9,8],[9,7]],rev:0,opts:{house:0,tie:0,mode},deck:[0],house:[13,5]}};
+ begin(r);assert.equal(r.turn,2);
+ assert(step(r,2,{op:'stand',rev:0}));assert(step(r,3,{op:'stand',rev:1}));
+ assert(r.p.houseTurn);assert(!step(r,0,{op:'double',rev:2}));
+ assert(step(r,0,{op:'hit',rev:2}));assert(!r.done);
+ assert(step(r,0,{op:'stand',rev:3}));assert(r.done);
+ assert.equal(r.p.drinks.find(d=>d.i===0).sips,mode?2:3)
 }
 console.log('OK: payouts, soft 17, double restrictions, five-card stops, 500 full tables');

@@ -51,3 +51,14 @@ body.home95 #hub .rail button{padding-inline:1px}
 .rcPick>span{position:relative;overflow:hidden;background:none}
 .rcPick>span:before{content:"";position:absolute;width:100%;height:100%;inset:0;background:url(race240/field.webp?v=240) var(--pos)/300% 200%}
 @media(max-width:430px){.rcPick>span:before{width:max(100%,calc(39dvh - 195px));left:50%;transform:translateX(-50%)}}
+/* Reserve a dedicated photo-finish strip even before the result is known. */
+.rcScene{background:#092d26}
+.rcScene canvas{inset:48px 0 0;height:calc(100% - 48px);border-radius:10px}
+.rcScene strong{top:8px;border:1px solid #aa986c}
+.rcScene .rcTitle{top:0;padding:1px 0}
+.rcScene .rcTitle small{background:none;color:#ffdaad}
+body.home95 #chatDock128{position:absolute;inset:84px max(14px,calc((100vw - 650px)/2)) auto auto!important;width:min(300px,90vw)}
+body.home95 #chatDock128:has(#chatBody128[hidden]){background:none;border:0;box-shadow:none;padding:0;width:auto}
+body.home95 #chatToggle128{height:33px;padding:0 9px;border-radius:20px;margin:0;background:#302341;color:#ffdfa2;border:1px solid #b89c66;font-size:12px}
+body.home95:has(#chatDock128) #hub .rail{margin-right:75px}
+body.home95:has(#chatDock128) #anchor95 #bear95{top:-43px;right:40%;width:27px;height:35px}

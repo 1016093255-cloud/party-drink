@@ -59,51 +59,85 @@ function preload(){
 for(const type of ['click','touchend'])document.addEventListener(type,()=>{
  if(document.querySelector('.rcBoard,.rcRules'))DiceAudio.unlock()
 },{passive:true,capture:true});
-function sound(event){
+function sound(event,pace=0,step=0){
  if(document.hidden||window.replayingTable||typeof Sound!=='undefined'&&Sound.muted)return;
  const c=DiceAudio.unlock();if(!c)return;
- function hit(f,end,s,v,delay=0,noise=false){
+ const out=c.createGain();out.gain.value=.77;out.connect(c.destination);
+ function hit(f,end,s,v,delay=0,noise=false,pan=0){
   const t=c.currentTime+delay,g=c.createGain(),o=noise?c.createBufferSource():c.createOscillator();
   if(noise){
    const buf=c.createBuffer(1,Math.ceil(c.sampleRate*s),c.sampleRate),arr=buf.getChannelData(0);
-   for(let j=0;j<arr.length;j++)arr[j]=Math.random()*2-1;
-   const filter=c.createBiquadFilter();filter.type='bandpass';filter.frequency.value=f;
+   for(let j=0;j<arr.length;j++)arr[j]=(Math.random()*2-1)*(s>1?.78+.22*Math.sin(j/c.sampleRate*18):1);
+   const filter=c.createBiquadFilter();filter.type='bandpass';filter.frequency.value=f;filter.Q.value=s>1?2:.85;
    o.buffer=buf;o.connect(filter).connect(g)
   }else{o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+s);o.connect(g)}
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(s>1?.24:.006));g.gain.exponentialRampToValueAtTime(.0001,t+s);
-  g.connect(c.destination);o.start(t);o.stop(t+s)
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(s>1?.19:.004));
+  if(s>1)g.gain.setValueAtTime(v*.65,t+s*.64);
+  g.gain.exponentialRampToValueAtTime(.0001,t+s);
+  if(pan&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p).connect(out)}else g.connect(out);
+  o.start(t);o.stop(t+s)
  }
- if(event==='gate'){hit(2300,0,.39,.25,0,true);hit(190,48,.24,.18);hit(1110,1100,.6,.07)}
+ if(event==='gate'){
+  for(const d of [0,.072,.14]){hit(2050,0,.28,.18,d,true);hit(265,65,.16,.12,d)}
+  for(const f of [1110,1640,2620])hit(f,f*.997,.81,.047,.09)
+ }
  if(event==='count')hit(740,725,.13,.07);
- if(event==='pass')hit(450,870,.17,.038);
- if(event==='hoof')for(const d of [0,.045,.103]){hit(175,54,.098,.106,d);hit(750,0,.077,.12,d,true)}
- if(event==='crowd')for(const f of [620,1260,1770])hit(f,0,3,.065,0,true);
- if(event==='finish'){hit(1300,1290,1,.09);hit(1850,1820,.82,.046,.09);hit(290,62,.42,.1,.5);sound('crowd')}
+ if(event==='pass')hit(430,760,.22,.036);
+ if(event==='hoof'){
+  // Stagger dirt impacts across the pack, with a quiet late reflection on the straight.
+  for(const [j,delay] of [0,.063,.179,.245,.316].entries()){
+   const d=(delay+.009*Math.sin(step*4+j*8))*(1-.17*pace)+.012;
+   const vol=[1,.52,.83,.45,.3][j],side=Math.sin(j*7+step)*.58;
+   hit(117+16*Math.sin(step+j),43,.125,.12*vol,d,false,side);
+   hit(230+j*37,0,.137,.36*vol,d,true,side);
+   hit(1350+j*107,0,.09,.07*vol,d+.007,true,side);
+   if(pace>.15)hit(460,0,.2,.052*pace*vol,d+.083,true,-side)
+  }
+ }
+ if(event==='crowd'||event==='finish'){
+  for(const f of [560,910,1460,2380])hit(f,0,event==='finish'?2:3.6,event==='finish'?.106:.023+pace*.014,0,true)
+ }
+ if(event==='finish')for(const [j,f] of [1350,2010,3210].entries())hit(f,f*.997,1.35,.102/(1+j),.018*j)
 }
-// Shared elapsed time, not frame counts. Columns are finish places, not horse numbers.
+// Relative gaps in camera space. Each column follows one authoritative finishing place.
 const splits=[
- [1.5,0,0,0,0,0,0],[2.4,42,65,89,24,52,8],[3.2,79,100,48,56,6,30],
- [4.1,113,66,89,50,40,1],[5,82,105,132,64,4,33],[6.1,134,146,109,58,45,13],
- [7.45,154,165,149,94,25,55],[8.5,184,174,158,114,78,48],[9.7,202,192,176,132,96,66]
+ [2,0,0,0,0,0,0],[4,42,51,66,30,23,14],[6,72,88,77,59,31,43],
+ [8,107,91,98,74,56,40],[10,114,119,130,90,62,73],
+ [12,143,151,140,116,98,87],[14,162,171,154,133,110,118],
+ [16,184,171,158,144,130,114]
 ];
-const clamp=x=>Math.max(0,Math.min(1,x));
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
 function positions(t,order){
- const j=splits.findIndex(s=>s[0]>=t),a=splits[Math.max(0,j-1)],b=splits[j<0?splits.length-1:j];
- const u=j<0?1:clamp((t-a[0])/(b[0]-a[0]||1)),ease=u*u*(3-2*u);
- return names.map((_,i)=>{const k=order.indexOf(i)+1;return a[k]+ease*(b[k]-a[k])})
+ const j=splits.findIndex(s=>s[0]>=t),b=splits[j<0?splits.length-1:j],a=j>0?splits[j-1]:b;
+ const u=smooth((t-a[0])/(b[0]-a[0]||1));
+ return names.map((_,i)=>{const k=order.indexOf(i)+1;return a[k]+u*(b[k]-a[k])})
 }
-function paint(canvas,t,pos,order,mine){
+// The sprite atlas is 840px wide. These are the rightmost muzzle pixels (+ half a pixel).
+const noses=[365.5,368.5,356.5,345.5,350.5,351.5];
+function project(w,elapsed,finishOrder){
+ const t=Math.min(elapsed,splits.at(-1)[0]),run=Math.max(0,t-2);
+ const pos=positions(t,finishOrder),bend=Math.sin(Math.PI*smooth((run-2)/6));
+ const start=.35*w+Math.sin(run*1.4)*bend*4,unit=w*.48/184;
+ const nose=pos.map(v=>start+v*unit);
+ const lineX=.83*w+Math.max(0,14-run)*156;
+ const touched=nose[finishOrder[0]]+1e-6>=lineX;
+ return {t,run,bend,nose,lineX,touched,order:names.map((_,i)=>i).sort((a,b)=>nose[b]-nose[a]||a-b)}
+}
+function paint(canvas,view,mine,age){
+ const {t,run,bend,nose,order}=view;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!runners)return;
- const scale=Math.min(devicePixelRatio,2);
+ const scale=Math.min(devicePixelRatio,1.75);
  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
  const g=canvas.getContext('2d');g.setTransform(scale,0,0,scale,0,0);
- const speed=Math.max(0,t-1.5)-Math.max(0,t-8.5)*.89,dist=speed*278;
- const bend=Math.sin(Math.PI*clamp(speed/4.1)),zoom=clamp((t-5)/3),compact=h<300;
- const step=h*.122,far=h*.222,curve=x=>h*(.034*(1-x/w)+bend*(.28*(x/w-.58)**2-.025));
+ const drift=smooth((age-.1)/.77),speed=run+drift*.064,dist=speed*172;
+ const zoom=smooth((t-10)/5),compact=canvas.closest('.txDone')!==null;
+ const step=h*.125,far=h*.164,curve=x=>h*(.022*(1-x/w)+bend*(.38*(x/w-.59)**2-.045+.05*(x/w-.5)));
  const ground=(x,l)=>far+curve(x)+step*l;
  const box=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(x,y,a,b)};
  const line=(x,y,l,m,c,s)=>{g.strokeStyle=c;g.lineWidth=s;g.beginPath();g.moveTo(x,y);g.lineTo(l,m);g.stroke()};
- g.drawImage(course,-dist*.13,0,w+310,h*.335);
+ g.save();g.translate(w/2,h*.1);g.rotate(-.039*bend);g.translate(-w/2,-h*.1);
+ g.drawImage(course,-dist*.081-12-bend*18,-h*(.036+.03*zoom),w+264+zoom*50,h*.33);
+ g.restore();
  const sand=g.createLinearGradient(0,far,0,h);
  sand.addColorStop(0,'#a07340');sand.addColorStop(.2,'#d6a76a');sand.addColorStop(.75,'#bf8548');sand.addColorStop(1,'#8d572f');
  g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+6;x+=6)g.lineTo(x,ground(x,0));g.lineTo(w,h);g.fillStyle=sand;g.fill();
@@ -113,63 +147,73 @@ function paint(canvas,t,pos,order,mine){
   for(let left=-off;left<w;left+=tw)g.drawImage(dirt,0,j*64,512,64,left,j*dy,tw+.5,dy+.5)
  }
  g.restore();
- for(let i=0;i<540;i++){
-  const z=(i*137%1249)/1249,x=(i*61.71-dist*(.81+z*.49)+4000*w)%w;
-  box(x,ground(x,z*6),1+z,1,i%3?'#59270d29':'#ffeac74a')
- }
  function fence(l){
   const gap=l?72:46;
   for(let x=gap-dist*(l?1.35:.84)%gap;x<w;x+=gap){
    const y=ground(x,l);line(x,y,x+10,y+4,'#2418044a',3);box(x,y-13,4,15,'#fcf7db')
   }
-  for(let x=0;x<w;x+=8)for(const [dy,c] of [[-9,'#787762'],[-12,'#fffce8']])line(x,ground(x,l)+dy,x+8,ground(x+8,l)+dy,c,3)
+  for(const [dy,c] of [[-9,'#787762'],[-12,'#fffce8']]){
+   g.beginPath();g.strokeStyle=c;g.lineWidth=3;
+   for(let x=0;x<=w+8;x+=8)g.lineTo(x,ground(x,l)+dy);
+   g.stroke()
+  }
  }
  fence(0);
- const stepX=(w-38)/306,origin=l=>stepX*(102-l*4)+(1-clamp((t-6)/2))*l*5,finish=l=>origin(l)+stepX*(184+Math.max(0,8.5-t)*245);
- if(t>7.65){
+ const finish=view.lineX-drift*10;
+ if(finish<w){
+  const y=ground(finish,0),tile=step/9;
   for(let j=0;j<54;j++)for(let k=0;k<2;k++){
-   const z=j/9,x=finish(z)+k*5;box(x,ground(x,z),5,step/9+1,(j+k)%2?'#fffcea':'#19191d')
+   box(finish+k*5,y+j*tile,5,tile+.5,(j+k)%2?'#fffcea':'#19191d')
   }
-  const x=finish(0),y=ground(x,0);box(x,y-33,5,34,'#f6f4ed');box(x-5,y-36,16,10,'#172435');box(x+5,y-34,4,4,'#fa523c')
+  box(finish,y-26,5,27,'#f6f4ed');box(finish-5,y-30,16,10,'#172435');box(finish+5,y-28,4,4,'#fa523c')
  }
+ const behind=Math.max(...nose)>w-82;
  const labels=[];
  for(let i=0;i<6;i++){
-  const place=order.indexOf(i),x=origin(i)+stepX*pos[i],y=ground(x,.86+i);
-  const size=Math.min(x*.98,Math.min(step*2.02,w*.34)*(.84+i*.032+zoom*.08));
-  const gate=origin(i)-dist;
+  // Widen the photo finish around the winning nose without changing the ratios of the gaps.
+  const place=order.indexOf(i),x=compact?view.lineX-(view.lineX-nose[i])*2.55:nose[i],y=ground(x,.86+i);
+  const size=Math.min(x*.98,Math.min(step*(compact?2.13:1.91),w*.34)*(.84+i*.032+zoom*.08));
+  const gate=w*.35-dist;
   if(gate>-10){
    box(gate-size,y-step,size+4,step,'#183d33');box(gate-size,y-step,size+4,3,'#d5e4dc')
   }
-  g.fillStyle='#321b0e52';g.beginPath();g.ellipse(x-size*.48,y,size*.39,step*.077,-.04,0,7);g.fill();
-  if(speed>0)for(let k=0;k<10+zoom*12;k++){
-   const f=(speed*3.7+k*.179+i*.3)%1;
-   box(x-size*(.65+.7*f),y-step*f*(.2+k%4*.12),1+k%4,1+k%3,k%3?'#ffe2ab88':'#67301496')
+  for(const k of [1,.68]){
+   g.fillStyle=k===1?'#3318074c':'#31130355';g.beginPath();g.ellipse(x-size*.49,y,size*.44*k,step*.092*k,-.04,0,7);g.fill()
   }
-  const frame=t<1.5?2:Math.floor(speed*15+Math.max(0,Math.min(3.5,t-5))*3+i*1.7)%6;
+  if(speed>0)for(let k=0;k<17+zoom*18;k++){
+   const f=(speed*2.23+k*.179+i*.3)%1;
+   const dx=x-size*(.65+.65*f+.055*Math.sin(k)),dy=y-step*f*(1-f)*(1.25+k%6*.31);
+   g.globalAlpha=(1-f)*.72;
+   g.fillStyle=k%4?'#ffdda4':'#5c3618';const radius=.55+k%5*.48+f*.95;g.beginPath();g.arc(dx,dy,radius,0,7);g.fill()
+  }
+  g.globalAlpha=1;
+  const stride=speed*12+2.4*Math.max(0,speed-8)**2/12+i*1.7;
+  const frame=t<2?2:Math.floor(stride)%6;
   const sy=[0,0,334,334,680,680][frame],sh=[330,331,343,340,342,342][frame];
-  const nose=[668,676,653,632,642,643][frame],ratio=size/650;
-  const top=y-size*(.503+[.024,0,0,.026,-.003,0][frame]);
-  g.drawImage(runners[i],frame%2*420,sy*560/1024,420,sh*560/1024,x-nose*ratio,top,768*ratio,sh*ratio);
+  const ratio=size/650,anchor=noses[frame]*768/420;
+  const top=y-(t<2?0:Math.sin(stride*Math.PI/3)*size*.012)-size*(.503+[.024,0,0,.026,-.003,0][frame]);
+  g.drawImage(runners[i],frame%2*420,sy*560/1024,420,sh*560/1024,x-anchor*ratio,top,768*ratio,sh*ratio);
   if(gate>-10){
    const a=clamp(1-speed*6);
    box(gate,y-step,5,step,'#eee7c9');for(let j=0;j<5;j++)box(gate-22*a,y-j*step/5,23*a,3,'#fff2bf')
   }
-  const fs=compact?9:12;
+  const fs=compact?8:12;
   g.font='900 '+fs+'px system-ui';g.textAlign='center';
   box(x-size*.52,top+size*.18,fs+2,fs+2,colors[i]);g.fillStyle='white';g.fillText(i+1,x-size*.52+fs/2+1,top+size*.18+fs);
-  const bw=compact?54:73,bh=compact?14:20;
+  if(compact||age>=0)continue;
+  const bw=i===mine?75:65,bh=19;
   // Put the nameplate alongside the horse so it cannot hide the next rider.
-  const left=x+8+bw<w-8?x+8:x-size-5-bw;
+  const left=behind?x-size-3-bw:x+5;
   labels.push([i,Math.min(w-bw-2,Math.max(2,left)),y-step*.69,bw,bh,place])
  }
- fence(6.15);
+ fence(6.45);
  for(const [i,x,y,bw,bh,p] of labels){
   g.beginPath();g.roundRect(x,y,bw,bh,6);g.fillStyle=i===mine?'#004e43':'#071e20df';g.fill();g.lineWidth=i===mine?2:1;g.strokeStyle=i===mine?'#ffed85':'#ffffff99';g.stroke();
-  g.font='bold '+(compact?9:12)+'px system-ui';g.fillStyle=i===mine?'#83ffec':'white';g.fillText(tag(i)+(t<=1.5?'':' · '+(p+1)+'位'),x+bw/2,y+bh*.72)
+  g.font='bold 11px system-ui';g.fillStyle=i===mine?'#83ffec':'white';g.fillText((i===mine?'◆ ':'')+tag(i)+(t<2?'':' · '+(p+1)+'位'),x+bw/2,y+bh*.72)
  }
- if(t>=8.5){
-  if(t<8.69)box(0,0,w,h,'rgba(255,255,255,'+(.7*(8.69-t)/.19)+')');
-  for(let j=0;j<58;j++)box((j*79.23+Math.sin(j)*29+30)%w,(t-8.5)*h*(.16+j%9*.08)-j%6*11,3,6,['#fbe684','#fff','#ef435a','#43f4cf'][j%4])
+ if(age>=.08){
+  if(age<.26)box(0,0,w,h,'rgba(255,255,255,'+(.43*(.26-age)/.18)+')');
+  for(let j=0;j<58;j++)box((j*79.23+Math.sin(j)*29+30)%w,(age-.08)*h*(.16+j%9*.08)-j%6*11,3,6,['#fbe684','#fff','#ef435a','#43f4cf'][j%4])
  }
 }
 function table(hub,r,{header,actions,me,nm,send,addLink101}){
@@ -185,7 +229,7 @@ function table(hub,r,{header,actions,me,nm,send,addLink101}){
  };
  const choices='<div class="rcChoices">'+names.map(card).join('')+'</div><div class="rcFoot"><span>已提交 '+Object.keys(r.answers).length+'/'+n+' · 齐后倒数开跑</span><button data-horse="-1" '+(ready?'disabled':'')+'>跳过 / 弃权</button></div>';
  const track='<div class="rcScene"><canvas></canvas><strong></strong></div><div class="rcRank"></div>';
- hub.innerHTML=header+'<section class="txTable lmFelt rcBoard"><span class="lmVersionStamp">v240</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats(false)+'</div>'+(r.done?track:choices)+'</section><div class="rcNote">自愿参与，可换水或跳过</div>';
+ hub.innerHTML=header+'<section class="txTable lmFelt rcBoard"><span class="lmVersionStamp">v240.1</span><div class="plBar txSeats" style="--cols:'+(n<=5?n:Math.ceil(n/2))+'">'+seats(false)+'</div>'+(r.done?track:choices)+'</section><div class="rcNote">自愿参与，可换水或跳过</div>';
  const b=hub.querySelector('.rcBoard'),q=s=>b.querySelector(s);
  TablePlayers.bind(b,r,{nm,send});
  const assets=preload();
@@ -209,29 +253,37 @@ function table(hub,r,{header,actions,me,nm,send,addLink101}){
   addLink101(hub.querySelector('.rcBill'))
  };
  const scene=q('.rcScene'),canvas=q('canvas'),call=q('.rcScene strong');
- let previous='',phase='',beat=0,finished=false;
+ let previous='',phase='',beat=0,group=0,crowd=2,contact=null,finished=false;
  function tick(){
   if(!b.isConnected)return;
-  const t=Math.min(9.9,(Date.now()-r.startAt)/1000),pos=positions(Math.min(t,9.7),r.order);
-  const order=names.map((_,i)=>i).sort((a,b)=>pos[b]-pos[a]||a-b);
-  const next=t<1.5?'起跑倒数 '+Math.min(3,Math.ceil((1.5-t)*2)):t<2?'开闸！':t<5?'弯道拉锯':t<8.5?'最后冲刺 · 胜负一线！':'冲线';
+  const now=(Date.now()-r.startAt)/1000;
+  if(!canvas.clientWidth||!canvas.clientHeight){requestAnimationFrame(tick);return}
+  const view=project(canvas.clientWidth,now,r.order),{order,t,touched}=view;
+  if(touched&&contact===null)contact=now>18?now-1.3:now;
+  const age=touched?now-contact:-1;
+  const next=t<2?'起跑倒数 '+Math.min(3,Math.ceil((2-t)*1.5)):t<4?'开闸加速':t<10?'弯道拉锯':'最后冲刺 · 胜负一线！';
   if(phase!==next){
-   phase=next;call.textContent=next;call.className=t>=5?'rcSprint':'';
-   if(t<9.7)sound(t<1.5?'count':t<2?'gate':t<8.5?'crowd':'finish');
-   if(t>=8.5){call.remove();scene.insertAdjacentHTML('afterbegin',title)}
+   phase=next;call.textContent=next;call.className=t>=10?'rcSprint':'';
+   if(t<4)sound(t<2?'count':'gate')
   }
-  if(t>=1.5&&t<8.5&&t>=beat){sound('hoof');beat=t+(t<5?.274:.19)}
-  if(previous!==order.join('')||t>=1.5&&!b.dataset.order){
-   if(t>2&&t<8.5&&previous[0]!=order[0])sound('pass');
+  if(age>=.08&&call.isConnected){
+   call.remove();scene.insertAdjacentHTML('afterbegin',title);
+   if(age<1.2)sound('finish')
+  }
+  const pace=smooth((t-10)/5);
+  if(!touched&&t>=crowd){sound('crowd',pace);crowd=t+2.7}
+  if(!touched&&t>=2&&t>=beat){sound('hoof',pace,group++);beat=t+6/(12+2.4*pace)}
+  if(previous!==order.join('')||t>=2&&!b.dataset.order){
+   if(t>=4&&t<10&&previous[0]!=order[0])sound('pass');
    previous=order.join('');
-   if(t>=1.5)b.dataset.order=previous;
-   q('.rcRank').innerHTML=t<1.5?'各就各位':order.map((i,p)=>'<span class="'+(i===selected?'rcMine':'')+'">'+tag(i)+(p===5?'垫底':'')+'</span>').join('›')
+   if(t>=2)b.dataset.order=previous;
+   q('.rcRank').innerHTML=t<2?'各就各位':order.map((i,p)=>'<span class="'+(i===selected?'rcMine':'')+'">'+tag(i)+(p===5?'垫底':'')+'</span>').join('›')
   }
-  if(t>=9.8&&!finished){finished=true;panel()}
-  paint(canvas,Math.min(t,9.7),pos,order,selected);
+  if(age>=1.24&&!finished){finished=true;panel()}
+  paint(canvas,view,selected,age);
   if(!finished)requestAnimationFrame(tick)
   else{
-   const ro=new ResizeObserver(()=>{if(!canvas.isConnected)return ro.disconnect();paint(canvas,9.7,pos,order,selected)});ro.observe(canvas)
+   const ro=new ResizeObserver(()=>{if(!canvas.isConnected)return ro.disconnect();paint(canvas,project(canvas.clientWidth,now,r.order),selected,1.24)});ro.observe(canvas)
   }
  }
  assets.then(async()=>{if(!runners)await preload();tick()})

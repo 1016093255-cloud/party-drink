@@ -14,7 +14,7 @@ function ensureChatUI(){
  const moveChat=e=>{if(!dragging)return;const dx=e.clientX-startX,dy=e.clientY-startY;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;box.style.left=Math.max(4,startLeft+dx)+'px';box.style.top=Math.max(4,startTop+dy)+'px';box.style.right='auto';box.style.bottom='auto'};
  const stopChat=()=>{dragging=false};
  document.addEventListener('pointermove',moveChat);document.addEventListener('pointerup',stopChat);
- $('chatSend128').onclick=()=>{const input=$('chatInput128'),text=input.value.trim();if(!text||!round)return;send('chat',text,round);input.value=''};
+ $('chatSend128').onclick=()=>{const input=$('chatInput128'),text=input.value.trim();if(!text||(!round&&!document.body.classList.contains('home95')))return;send('chat',text,round);input.value=''};
  $('chatInput128').onkeydown=e=>{if(e.key==='Enter')$('chatSend128').click()};
 }
 function showChatLine(name,text){
@@ -455,6 +455,7 @@ function reveal95(id){
 document.body.classList.toggle('inRoom95',online);
 guide.addEventListener('close',()=>{if(!guide.open)anchor.append(mascot)});
 function home(){
+ ensureChatUI();if($('chatBody128'))$('chatBody128').hidden=true;
  document.body.classList.add('home95');
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat);

@@ -84,8 +84,8 @@ fs.mkdirSync(dir,{recursive:true});
   const box=await q('.actionDock').boundingBox();assert(box.y+box.height<=844);assert(!/免杯/.test(await q('#hub').innerText()));
   if(n===10){
    assert(await q('.fuse242Badge').isVisible());await shot('end');await q('[data-board101]').click();assert.match(await q('#board101').innerText(),/全桌累计 5 口/);await q('[data-close101]').first().click();
-   await f.evaluate(()=>{window.pausePump=false});
-   await p.setViewportSize({width:1280,height:936});await p.waitForTimeout(460);await shot('desk')
+   await f.evaluate(()=>{window.pausePump=false;window.draw(window.t0+2100)});
+   await p.setViewportSize({width:1280,height:936});await p.waitForTimeout(460);const shell=await q('.fuse242Shell').boundingBox();assert(Math.abs(shell.x+shell.width/2-640)<8);await shot('desk')
   }
   console.log('PASS',n)
  }

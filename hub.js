@@ -277,28 +277,7 @@ window.end100=(id,x)=>{
  }else classicCredit101(id,h);
  addLink101(el)
 };
-if($('wheelCanvas')){
- const disc=$('wheelCanvas').parentElement,wrap=document.createElement('div'),bar=document.createElement('div');
- wrap.className='pan100';bar.className='zoom100';
- const hint=document.createElement('small');hint.hidden=true;hint.textContent='可左右滑动查看 · 点百分比还原';hint.style.color='#ffdc9e';
- disc.before(bar,hint,wrap);wrap.append(disc);
- bar.innerHTML='<button type="button">− 缩小</button><button type="button" title="还原大小">100%</button><button type="button">＋ 放大</button>';
- let pct=100;
- function zoom(){
- const size=Math.min(340,wrap.clientWidth)*pct/100;if(!size)return;
- disc.style.cssText='margin:auto;width:'+size+'px;height:'+size+'px;max-width:none';
- hint.hidden=wrap.scrollWidth<=wrap.clientWidth;wrap.scrollLeft=(wrap.scrollWidth-wrap.clientWidth)/2;
- resizeAndDrawWheel();
- }
- const [minus,reset,plus]=bar.children;
- bar.onclick=e=>{
- if(!e.target.matches('button'))return;
- pct=e.target===reset?100:Math.min(160,Math.max(60,pct+(e.target===plus?20:-20)));
- reset.textContent=pct+'%';minus.disabled=pct===60;plus.disabled=pct===160;zoom()
- };
- if(window.ResizeObserver)new ResizeObserver(zoom).observe(wrap);
- window.addEventListener('resize',zoom)
-}
+
 
 
 const drinkRule=id=>rules[id]?help('🥂 '+rules[id]+'。可换水或跳过。'):'';
@@ -469,8 +448,17 @@ function home(){
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
 
+function enterWheel243(){
+ if(online){
+  if(n>5)return showToast('喝酒大转盘最多 5 人联机，请换小房间或单机轮流玩');
+  if(round?.id==='wheel'){view=round.uid;document.body.classList.add('hubMode');return render()}
+  if(me!==0)return showToast('请房主打开喝酒大转盘');
+  return begin('wheel')
+ }
+ document.body.classList.remove('home95');document.body.classList.add('hubMode');view='';preview='';Wheel243.open(hub,null,{me,nm,send})
+}
 function classic(){document.body.classList.remove('home95');requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
-back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',classic));
+back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',e.dataset.tab==='wheel'?enterWheel243:classic));
 let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
@@ -566,6 +554,7 @@ function transfer236(r,i,x){
 }
 async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(!online||n<games[id].min||openLock)return;
+ if(id==='wheel'&&(n>5||me!==0||ids.some(i=>!present(i))))return showToast('请房主在 2～5 人全部在线时开启转盘');
  const follow=round?.id===id&&round.done&&hasChair(round);
  if(follow&&chair(round)!==me)return showToast('等待庄家 '+safe(chair(round))+' 开启下一局');
  if(!follow&&!old&&!parent.canStartHub()&&round?.dealer!==me)return showToast('由房主选择游戏，房主暂离时可代选');
@@ -730,6 +719,10 @@ function receive({value,seat:i}){
    if(text)showChatLine(safe(i),text);
    return
  }
+ if(t==='new'&&x.id==='wheel'&&(n>5||n<2||x.seats?.length!==n||i!==0))return;
+ if(r?.id==='wheel'&&uid===r.uid&&['wAsk','wPlay','lmGift'].includes(t)){
+  Wheel243.receive(r,i,t,x,{me,send,credit:credit101});return
+ }
  if(t==='chair236'){if(r&&uid===r.uid)transfer236(r,i,x);return}
  if(t==='new'&& !Object.prototype.hasOwnProperty.call(games,x.id)){round=null;lobby();showToast('该游戏已下线，请返回大厅');return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
@@ -737,7 +730,7 @@ function receive({value,seat:i}){
    if(r?.id===x.id&&r.done&&hasChair(r)&&(!x.chairTicket||i!==chair(r)))return;
    if(hasChair(x)&&(!x.seats.includes(i)||dealtBy(x)!==i))return;
    document.querySelector('.chairPicker')?.close();
-   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='bombpass'&&x.start)Pass242.init(r,{me,present,send,current:()=>round===r});if(x.id==='memory'&&x.mm241)Memory241.init(x);if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
+   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='wheel')Wheel243.init(r);if(x.id==='bombpass'&&x.start)Pass242.init(r,{me,present,send,current:()=>round===r});if(x.id==='memory'&&x.mm241)Memory241.init(x);if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
  if(t==='lmGift'&&r?.id==='bombpass'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -871,6 +864,7 @@ function render(){
  if(!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
  }
+ if(id==='wheel'){Wheel243.open(hub,r,{me,nm,send});return}
  if(id==='bombpass'&&r.start){
    const header=h.slice(0,h.indexOf('<h2>'))+'<h2>定时炸弹</h2>'+help(Pass242.subtitle(r.mode))+'<div id="away96"></div>';
    const actions=()=>dock((lead?go('again','开启下一局')+button('fuse242Rules','改桌规'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
@@ -1032,6 +1026,7 @@ hub.onclick=async e=>{
  if(op==='task'){if(round!==task&&round&&!round.done&&!confirm('返回秘密任务会结束当前游戏，继续吗？'))return;return send('restore',{},task)}
  if(op==='pick'){document.documentElement.scrollTop=0;
   let g=games[v];if(!g)return showToast('该游戏已下线，请返回大厅');if(v==='scoreboard'&&online){board101.showModal();window.update101();return}
+  if(v==='wheel')return enterWheel243();
   if(g.group===4){
    if(!online)classic();
    document.querySelector('[data-tab="'+v+'"]').click();return

@@ -61,3 +61,10 @@ body:has(.wPanel) #playerCountLabel[data-wheel]:after{content:attr(data-wheel);f
 #hub .wWon strong{font-size:17px;color:#ffdf98;paint-order:stroke fill;text-shadow:0 2px 0 #140800}
 #hub .wWon strong{display:inline-block;position:relative}
 #hub .wWon strong:after{content:attr(data-caption);position:absolute;inset:0;background:linear-gradient(#fff 24%,#ffe3a1 55%,#ffbc51 80%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;text-shadow:none}
+#hub .wPanel .fishMenu{margin:auto;width:min(93vw,398px);padding:14px;text-align:center;color:#ffeac0;background:linear-gradient(150deg,#34354e,#19192e);border:2px solid #edc584;border-radius:20px}
+#hub .wPanel .lmMenu.fishMenu>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#hub .wPanel .lmMenu.fishMenu [data-item]{grid-column:auto!important;border-radius:12px;position:relative;display:grid;place-items:center;height:84px;background:radial-gradient(#42415b,#1d1e31 80%);border:1px solid #74738e;padding:4px}
+#hub .wPanel .fishMenu .close{border-radius:12px}
+#hub .wPanel .fishMenu [data-item] img{max-width:100%}
+#hub .wPanel .fishMenu>div{margin:12px auto}
+#hub .wPanel .fishMenu .close{min-height:42px}

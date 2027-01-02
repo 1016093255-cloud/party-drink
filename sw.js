@@ -1,9 +1,9 @@
-const CACHE_NAME = 'party-drink-ios-v243';
+const CACHE_NAME = 'party-drink-ios-v243-ui2';
 const ASSETS = [
  "./v243.html",
  "./v243.html?v=243",
  "./wheel243.js?v=243",
- "./wheel243.css?v=243",
+ "./wheel243.css?v=243&ui=2",
  "./wheel243/bezel.webp?v=243",
  "./wheel243/button.webp?v=243",
  "./wheel243/lamp.webp?v=243",

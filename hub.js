@@ -154,6 +154,7 @@ function credit101(entries){
 function post101(r){
  if(!r.done||posted101.has(r.uid))return;
  posted101.add(r.uid);
+ if(r.id==='memory'&&r.hits)return credit101(r.seats.map(i=>[i,Memory241.cost(r,i)]));
  if(r.id==='race')return credit101(r.seats.map(i=>[i,Race240.cost(r,i)]));
  if(r.id==='shuiyu'){
   const p=r.p;
@@ -404,7 +405,7 @@ const guide=document.createElement('dialog');guide.id='tour95';guide.setAttribut
 const tourButton=id=>'<button type="button" class="tourBtn95" data-tour="'+id+'">▷ 玩法预览</button>';
 let tourId,step;
 function showStep(){
- const g=games[tourId],p=tourId==='race'?Race240.preview(preview?Number($('mode')?.value):round?.mode):tourId==='balloon'?Balloon239.preview(tours[tourId],preview?null:round):tours[tourId];
+ const g=games[tourId],p=tourId==='memory'?Memory241.preview(preview?Memory241.mode():round?.mode):tourId==='race'?Race240.preview(preview?Number($('mode')?.value):round?.mode):tourId==='balloon'?Balloon239.preview(tours[tourId],preview?null:round):tours[tourId];
  const pic=tourId==='balloon'?Balloon239.icon():tourId==='race'?Race240.icon():g.icon;
  guide.innerHTML='<div class="tourHead"><b id="tourTitle95">'+g.title+'</b><button data-change="close" aria-label="关闭预览">✕</button></div>'+
  '<div class="demo95 '+(rules[tourId]?'pink95':'')+'"><small>'+(g.group===5?'默认规则示例':'玩法示例')+'　'+(step+1)+' / 3</small><div class="demoIcon">'+pic+'</div><b>'+p[step]+'</b></div>'+
@@ -474,11 +475,12 @@ let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
  document.body.classList.remove('home95');
+ if(id==='memory')Memory241.preload().catch(()=>{});
  if(id==='race')Race240.preload();
  if(id==='balloon')Balloon239.preload();
  if(id==='croc')Croc238.preload();
  preview=id;view='';let g=games[id],modes=id==='vote'?['轻松','暧昧','深夜']:id==='pick'?['只看票数','只看双向','自愿公开']:[];
- hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(id==='race'?Race240.settings():id==='balloon'?Balloon239.settings():g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>'
+ hub.innerHTML=button('home','‹ 返回大厅','','tiny')+'<div class="box"><div class="sub"><strong>'+(id==='longmen'?'3 或 4':g.min+'–10')+' 人</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+(rules[id]?loveStage(id):'')+txt(g.rule)+(id==='memory'?Memory241.settings():id==='race'?Race240.settings():id==='balloon'?Balloon239.settings():g.group<4?help('🥂 '+summary100(id)):drinkRule(id))+(modes.length?'<select id="mode">'+modes.map((a,i)=>'<option value="'+i+'">'+a+'</option>').join('')+'</select>':'')+(id==='holdem'?cards97().holdem().settings(online):cards97().isBank(id)?cards97().bank().settings(id,online):id==='longmen'?cards97().longmen().settings(online):id==='shuiyu'?cards97().fish().settings(online):g.group===5?cards97().settings(id,online):'')+(online?n<g.min?help('至少需要 '+g.min+' 人，当前 '+n+' 人'):go('start','邀请全桌开始'):go('online','进入联机大厅'))+help(g.group===5?'熟人娱乐 · 暗牌仅在界面隐藏，不防作弊。积分仅限当局，不可兑换。':warn)+'</div>';if(id==='memory')Memory241.tune()
 }
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),algorithm={name:'RSA-OAEP',hash:'SHA-256'};
 async function seal(i,x){const k=await crypto.subtle.importKey('spki',bytes(keys[i]),algorithm,false,['encrypt']);return b64(await crypto.subtle.encrypt(algorithm,k,new TextEncoder().encode(JSON.stringify(x))))}
@@ -594,7 +596,7 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  if(id==='bombpass')r.until=Date.now()+(r.cfg100.timing*1000)+rand(({6:10,12:19,20:21})[r.cfg100.timing]*1000);
  if(id==='balloon'){r.size=0;r.mode=mode&15}
  if(id==='croc'||id==='wire')r.trap=rand(r.cfg100.timing);
- if(id==='memory'){r.faces=shuffle([...range(8),...range(8)]);r.up=[]}
+ if(id==='memory')r.mm241=true
  if(id==='rps'||id==='escape')r.phase=old?old.phase+1:0;
  if(id==='lies')r.writer=old?nextSeat(seats,old.writer):r.turn;
  if(['spy','traitor','king','task','high'].includes(id)){
@@ -734,9 +736,10 @@ function receive({value,seat:i}){
    if(r?.id===x.id&&r.done&&hasChair(r)&&(!x.chairTicket||i!==chair(r)))return;
    if(hasChair(x)&&(!x.seats.includes(i)||dealtBy(x)!==i))return;
    document.querySelector('.chairPicker')?.close();
-   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
+   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='memory'&&x.mm241)Memory241.init(x);if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
+ if(t==='lmGift'&&r?.id==='memory'&&r.mm241&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='race'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='balloon'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
  if(t==='lmGift'&&r?.id==='croc'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -747,6 +750,10 @@ function receive({value,seat:i}){
  if(t==='lmGift'&&r?.id==='yuxiexie'&&uid===r.uid){FishTable227.gift(r,i,x);return}
  if(!r||r.uid!==uid||r.done)return;
  if(!r.seats.includes(i))return;
+ if(r.id==='memory'&&r.mm241){
+   if(t==='mm'){if(!Memory241.step(r,i,x,nextSeat,rank100))return}
+   else if(t!=='skipSeat')return
+ }
  if(r.id==='race'){
    if(t==='racePick'&&!r.answers[i]&&(x===null||Number.isInteger(x)&&x>=0&&x<6)){
     r.answers[i]={pick:x};
@@ -766,7 +773,7 @@ function receive({value,seat:i}){
    else return
  }
  if(t==='skipSeat'&&turns.includes(r.id)&&r.id!=='bombpass'&&x.from===r.turn&&r.seats.includes(x.to)&&x.from!==x.to){
-   if(r.id==='memory')r.up=[];
+   if(r.id==='memory'){if(r.mm241&&!Memory241.skip(r))return;r.up=[]}
    r.turn=x.to;r.log=safe(x.from)+' 暂离，本次跳过'
  }
  if(t==='answer'&&!r.answers[i]&&!r.done){r.answers[i]=x;if(i===me){privateMode=false;if(view===r.uid)render()}progress();return}
@@ -860,6 +867,11 @@ function render(){
  queueMicrotask(refreshAway);
  if(!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
+ }
+ if(id==='memory'&&r.mm241){
+   const header=h.slice(0,h.indexOf('<h2>'))+'<h2>记忆翻牌</h2>'+help(Memory241.subtitle(r.mode))+'<div id="away96"></div>';
+   const actions=()=>dock((lead?go('again','开启下一局')+button('mmRules','改桌规'):help('等待 '+nm(r.dealer)+' 开启下一局'))+button('home','回到大厅'));
+   Memory241.table(hub,r,{header,actions,me,nm,send,addLink101});return
  }
  if(id==='race'){
    const header=h.slice(0,h.indexOf('<h2>'))+'<h2>疯狂赛马</h2>'+help(Race240.subtitle(r.mode))+'<div id="away96"></div>';
@@ -998,6 +1010,7 @@ hub.onclick=async e=>{
   if(op==='again')return me===chair(r)&&begin(r.id,r.mode,r,true,me);
   if(op==='restart96')return
  }
+ if(op==='mmRules'&&r?.id==='memory'&&r.done&&me===r.dealer){details('memory');Memory241.tune(r.mode);return}
  if(op==='raceRules'&&r?.id==='race'&&r.done&&me===r.dealer){details('race');$('mode').value=r.mode;return}
  if(op==='airRules'&&r?.id==='balloon'&&r.done&&me===r.dealer){
   details('balloon');$('bpRange').value=r.mode&12;$('bpPay').value=r.mode&1;$('bpRisk').value=r.mode&2;return
@@ -1057,7 +1070,7 @@ hub.onclick=async e=>{
    do{to=nextSeat(r.seats,to)}while(!seats.includes(to));
    return send('skipSeat',{from:r.turn,to})
  }
- if(op==='start')return await begin(preview,preview==='balloon'?Balloon239.mode():Number($('mode')?.value||0));
+ if(op==='start')return await begin(preview,preview==='memory'?Memory241.mode():preview==='balloon'?Balloon239.mode():Number($('mode')?.value||0));
  if(op==='answer')return await submit(k);
  if(op==='skip')return await submit(null);
  if(op==='peek'){

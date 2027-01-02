@@ -67,6 +67,7 @@ const style=document.createElement('style');style.textContent=`
 #lobby small{color:#c5bedb;display:block;line-height:1.65;margin:10px 0}
 #partyBar{position:fixed;inset:0 0 auto;z-index:9998;background:#201931;color:#ffda86;font-size:13px;display:flex;align-items:center;padding:env(safe-area-inset-top) 12px 0;height:calc(48px + env(safe-area-inset-top));gap:8px}
 #partyBar button{padding:5px 10px;margin-left:auto;white-space:nowrap}
+#partyFrame[data-wheel-large]{height:100%;z-index:2147483646}
 #partyFrame{position:fixed;inset:auto 0 0;width:100%;height:calc(100% - 48px - env(safe-area-inset-top));background:#100d21;z-index:9997;border:0}
 #lobby [hidden],#partyBar[hidden]{display:none!important}
 #partyQR img{margin:10px auto;border-radius:10px}
@@ -112,7 +113,7 @@ el('voiceBtn').onclick=toggleVoice;
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src+'?v=238';s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const previewVersion='243';
+const previewVersion='243.1';
 const url=()=>location.origin+location.pathname+'?v='+previewVersion+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{
  if(window.welcomePending){window.addEventListener('welcomeaccepted',openLobby,{once:true});return}
@@ -423,7 +424,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v243.html?v='+previewVersion+'#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v243.1.html?v='+previewVersion+'#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{

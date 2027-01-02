@@ -3,7 +3,7 @@
 const tau=Math.PI*2,mod=x=>(x%tau+tau)%tau,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const titles=['微醺局','狂欢局','猛人局'],levels=['chill','spicy','wild'];
 const defaults=i=>Object.values(WHEEL_PRESETS)[i].map(s=>s.text);
-const images=['bezel','ruby','button','lamp'].map(name=>{let im=new Image();im.src='wheel243/'+name+'.webp?v=243';return im});
+const images=['onyx','ruby','button','lamp'].map(name=>{let im=new Image();im.src='wheel243/'+name+'.webp?v=243.1';return im});
 const ready=Promise.all(images.map(im=>im.decode())).catch(()=>false);
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n);
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('wheel243.'+k))??d}catch{return d}};
@@ -76,11 +76,17 @@ function draw(u,angle,ms,hit=-1){
   g.shadowColor='#351800';g.shadowBlur=5;g.shadowOffsetY=3;
   g.fillStyle=grad(-12,0,12,0,['#8f5320','#fff4cc','#f1cc86','#97591f']);g.beginPath();g.moveTo(-14,-24);g.lineTo(14,-24);g.lineTo(8,23);g.lineTo(-8,23);g.closePath();g.fill();g.restore()
  }
- for(let i=0;i<48;i++){
-  const t=tau*i/48,x=453*Math.sin(t),y=-453*Math.cos(t);
-  const lit=hit>=0?.84+.16*Math.sin(ms*.015):u.moving?.22+.78*Math.pow(.5+.5*Math.cos(t*3-ms*.018),4):i%3===0?.92:.32;
-  circle(x,y,6,'#916e47');g.globalAlpha=lit;
-  if(images[3].naturalWidth)g.drawImage(images[3],x-27,y-27,54,54);circle(x,y,5,'#ffffea');g.globalAlpha=1
+ for(let i=0;i<16;i++){
+  const t=tau*(i+.5)/16,x=455*Math.sin(t),y=-455*Math.cos(t);
+  const lit=hit>=0&&ms<1050?.56+.44*Math.cos(ms*.018):u.moving?.08+.92*Math.pow(.5+.5*Math.cos(2*t-ms*.012),6):.42;
+  circle(x,y,15,'#15100b');
+  circle(x,y,13,grad(x-9,y-10,x+8,y+10,['#ffefb7','#996539','#38291d','#fcd888']));
+  const aura=g.createRadialGradient(x,y,4,x,y,24+lit*27);
+  aura.addColorStop(0,'rgba(255,214,127,'+lit+')');aura.addColorStop(1,'#ff9d1800');
+  circle(x,y,52,aura);
+  g.globalAlpha=.3+.7*lit;
+  if(images[3].naturalWidth)g.drawImage(images[3],x-32,y-32,64,64);
+  circle(x,y,10,'#ffe2a2');circle(x,y,8,'#fffae7');g.globalAlpha=1
  }
  if(hit>=0&&ms<1050){
   for(let i=0;i<46;i++){let p=ms/1050;g.save();g.globalAlpha=1-p;g.translate(Math.sin(i*53)*470*p,-330+p*p*810-(i%9)*p*43);g.rotate(i+p*9);g.fillStyle=['#ffa920','#fff5c1','#ec4d40'][i%3];g.fillRect(0,0,8,18);g.restore()}
@@ -296,10 +302,52 @@ function update(u){
  }else if(z?.guard==null)q('.wShield')?.remove();
  if(u.loaded)animate(u)
 }
+function installView(u,disk){
+ const {panel,q,r}=u,area=q('.wSpace'),tools=q('.wTools'),toggle=q('.wExpand');
+ const narrow=matchMedia('(max-width:599px)');
+ let zoom,phone,timer;
+ function resize(){
+  if(!panel.isConnected){obs.disconnect();if(!document.querySelector('.wImmersive'))window.frameElement?.removeAttribute('data-wheel-large');return}
+  if(phone!==narrow.matches){
+   phone=narrow.matches;
+   zoom=clamp(Math.round(Number(read(phone?'phone':'large',100)))||100,75,phone?130:160);
+   tools.classList.remove('expanded')
+  }
+  const h=area.clientHeight,w=area.clientWidth;
+  if(!h||!w)return;
+  const d=Math.round(Math.min(w-4,h*.91)*zoom/100);
+  // Keep the ratchet and winning sector in view at high magnifications.
+  const top=Math.max(Math.round(d*.024),Math.round((h-d)/2));
+  disk.style.cssText='width:'+d+'px;top:'+top+'px;left:'+Math.round((w-d)/2)+'px;--cap:'+d*.062+'px';
+  for(const b of tools.querySelectorAll('output'))b.textContent=zoom+'%';
+  q('[data-view=less]').disabled=zoom<=75;
+  q('[data-view=more]').disabled=zoom>=(phone?130:160);
+  if(u.loaded&&!u.moving)draw(u,r.angle,1100,r.result?.index)
+ }
+ const obs=new ResizeObserver(resize);
+ obs.observe(area);obs.observe(panel);
+ function collapse(){tools.classList.remove('expanded');clearTimeout(timer)}
+ panel.addEventListener('pointerdown',e=>{if(!tools.contains(e.target))collapse()});
+ tools.onclick=e=>{
+  const op=e.target.closest('[data-view]')?.dataset.view;if(!op)return;
+  if(op==='large'){
+   const on=panel.classList.toggle('wImmersive');
+   toggle.textContent=on?'退出大盘':'大盘';toggle.setAttribute('aria-pressed',String(on));
+   if(window.frameElement)window.frameElement.toggleAttribute('data-wheel-large',on);
+   collapse();resize();return
+  }
+  if(op!=='expand'){
+   zoom=op==='reset'?100:clamp(zoom===75?80:zoom+(op==='more'?10:-10),75,phone?130:160);
+   save(phone?'phone':'large',zoom);resize()
+  }
+  if(phone){tools.classList.add('expanded');clearTimeout(timer);timer=setTimeout(collapse,3500)}
+ };
+ obs.observe(document.documentElement);resize()
+}
 function open(hub,round,ctx){
  const r=round||solo||(solo={uid:crypto.randomUUID(),dealer:0},init(solo,true),solo);
  const {me,nm,send}=ctx;
- hub.innerHTML='<div class="wTop"><button data-do="home">‹ 大厅</button><h2>喝酒大转盘</h2><small class="wStamp">v243</small>'+(r.local?'':'<button data-board101>查看累计榜 ›</button>')+'</div><section class="wPanel lmFelt"><div class="wNames '+(r.local?'':'plBar txSeats')+'" style="--cols:'+r.seats.length+'"></div><div class="wModes"></div><div class="wSpace"><div class="wDisk"><canvas></canvas><img class="wRuby" src="'+images[1].src+'"><button data-w="spin" disabled>开转</button></div></div><div class="wResult" role="status"></div><div class="wBottom"><button data-w="random">随机点名</button><button data-w="next">下一位</button></div></section><div class="wLegal">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
+ hub.innerHTML='<div class="wTop"><button data-do="home">‹ 大厅</button><h2>喝酒大转盘</h2><small class="wStamp">v243.1</small>'+(r.local?'':'<button data-board101>查看累计榜 ›</button>')+'</div><section class="wPanel lmFelt"><div class="wNames '+(r.local?'':'plBar txSeats')+'" style="--cols:'+r.seats.length+'"></div><div class="wModes"></div><div class="wSpace"><div class="wDisk"><canvas></canvas><img class="wRuby" src="'+images[1].src+'"><button data-w="spin" disabled>开转</button></div><div class="wTools"><div><button data-view="expand" aria-label="调节缩放"><output></output></button><button data-view="less" aria-label="缩小">−</button><button data-view="reset" aria-label="恢复原大"><output></output></button><button data-view="more" aria-label="放大">＋</button></div><button class="wExpand" data-view="large" aria-pressed="false">大盘</button></div></div><div class="wResult" role="status"></div><div class="wBottom"><button data-w="random">随机点名</button><button data-w="next">下一位</button></div></section><div class="wLegal">仅供熟人娱乐 · 自愿参与，可换水或跳过</div>';
  const panel=hub.querySelector('.wPanel'),q=s=>panel.querySelector(s);
  const u=ui={...ctx,r,panel,q,canvas:q('canvas'),pointer:q('.wRuby'),spinBtn:q('[data-w=spin]')};
  if(!r.local)TablePlayers.bind(panel,r,{nm,send});
@@ -325,11 +373,7 @@ function open(hub,round,ctx){
   if(d>17&&!u.spinBtn.disabled)cmd(u,'spin',d/Math.max(16,e.timeStamp-swipe.t)/1.8);
   swipe=null
  };
- const obs=new ResizeObserver(()=>{
-  if(!panel.isConnected)return obs.disconnect();
-  const area=q('.wSpace');disk.style.width=Math.min(area.clientWidth,Math.floor(area.clientHeight*.932),520)+'px';
-  if(u.loaded&&!u.moving)draw(u,r.angle,0,r.result?.index)
- });obs.observe(q('.wSpace'));
+ installView(u,disk);
  update(u);
  ready.then(()=>{if(ui!==u||!panel.isConnected)return;u.loaded=true;panel.classList.add('wLoaded');update(u)})
 }

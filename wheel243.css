@@ -7,7 +7,7 @@ body:has(.wPanel):has(dialog[open]) #bear95{visibility:hidden}
 #hub .wTop button{font-size:14px;border-radius:22px;padding:6px 10px;border:1px solid #ead7af4a;background:#ffffff0b;color:#fff0ca;min-height:32px;white-space:nowrap}
 #hub .wTop h2{margin:0;font-size:19px;color:#ffdda3;white-space:nowrap}
 #hub .wStamp{color:#ffdc95;background:#704e26;border:1px solid #bd9353;padding:1px 7px;border-radius:20px;font-weight:800}
-body:has(.wPanel) #chatDock128{inset:72px max(calc((100vw - 650px)/2),12px) auto auto!important;width:280px;max-width:90vw}
+body:has(.wPanel) #chatDock128{inset:72px max(calc((100vw - min(100vw, max(940px, 94dvh)))/2),12px) auto auto!important;width:280px;max-width:90vw}
 body:has(.wPanel) #chatDock128:has(#chatBody128[hidden]){width:auto;padding:0;border:0;box-shadow:none;background:transparent}
 body:has(.wPanel) #chatToggle128{margin:0;border:1px solid #c6a370;border-radius:18px;padding:0 10px;height:31px;min-height:0;font-size:12px}
 #hub .wPanel{position:relative;display:flex;flex-direction:column;align-items:stretch;flex:1;min-height:0;width:100%;padding:14px 10px;gap:9px;border:2px solid #cfad71;border-radius:25px;background:radial-gradient(ellipse at 48% 49%,#24815c,#0d533c 55%,#073429 85%);box-shadow:inset 0 0 0 4px #0c352a,inset 0 0 0 5px #d0b27970,inset 0 0 32px #001713bd}
@@ -25,11 +25,11 @@ body:has(.wPanel) #chatToggle128{margin:0;border:1px solid #c6a370;border-radius
 .wSpace{flex:1;min-height:0;display:grid;place-items:center;position:relative}
 .wDisk{aspect-ratio:1;position:absolute;touch-action:none;user-select:none;-webkit-user-select:none;opacity:0;isolation:isolate}
 .wLoaded .wDisk{opacity:1}
-.wDisk:before{content:"";position:absolute;inset:1% 0 -2%;border-radius:50%;background:linear-gradient(90deg,#111,#625943,#191919,#070807,#434035,#0b0908);box-shadow:0 13px 14px #00180d9e,0 4px 5px #000b}
+.wDisk:before{content:"";position:absolute;border-radius:50%;inset:1% 0 -2.4%;background:linear-gradient(90deg,#110e0c,#705939 7%,#2f2a22 20%,#151415 50%,#090807 77%,#473b27 93%,#0b0907);box-shadow:0 12px 19px #00160db5,0 5px 5px #0009}
 .wDisk canvas,.wRuby,#hub .wDisk button{position:absolute;display:block}
 .wDisk canvas{width:100%;height:100%;inset:0}
 .wRuby{width:14%;top:-2.2%;left:50%;transform:translateX(-50%);transform-origin:50% 15%;filter:drop-shadow(0 3px 3px #1b0909b3);pointer-events:none}
-#hub .wDisk button{inset:36.5%;width:27%;height:27%;border:none;border-radius:50%;padding:0;background:url(wheel243/button.webp?v=243) center/100% 100% no-repeat;color:#402605;filter:drop-shadow(0 4px 5px #160b00a6);font-size:clamp(16px,5.5vw,30px);font-weight:900;text-shadow:0 1px #fff9}
+#hub .wDisk button{inset:36.5%;width:27%;height:27%;border:none;border-radius:50%;padding:0;background:url(wheel243/button.webp?v=243.1) center/100% 100% no-repeat;color:#402605;filter:drop-shadow(0 4px 5px #160b00a6);font-size:clamp(16px,5.5vw,30px);font-weight:900;text-shadow:0 1px #fff9}
 #hub .wMoving .wDisk button{font-size:15px}
 #hub .wDisk button:active{transform:scale(.95)}
 .wResult{text-align:center;font-size:14px;line-height:1.45;color:#d9efdf;max-height:143px;overflow:auto}
@@ -68,3 +68,38 @@ body:has(.wPanel) #playerCountLabel[data-wheel]:after{content:attr(data-wheel);f
 #hub .wPanel .fishMenu [data-item] img{max-width:100%}
 #hub .wPanel .fishMenu>div{margin:12px auto}
 #hub .wPanel .fishMenu .close{min-height:42px}
+
+.wSpace{overflow:hidden;isolation:isolate}
+
+#hub .wDisk button{font-size:var(--cap)}
+#hub .wMoving .wDisk button{font-size:calc(var(--cap)*.73)}
+.wTools,.wTools>div{display:flex;align-items:center}
+.wTools{position:absolute;right:2px;bottom:2px;gap:6px}
+.wTools>div,#hub .wTools .wExpand{background:#052923ed;border:1px solid #d6b47799;border-radius:23px;box-shadow:0 2px 5px #03120755}
+#hub .wTools button{border:none;background:transparent;padding:0 8px;color:#ffe2ac;min-width:34px;min-height:34px;font-size:15px;line-height:1;white-space:nowrap}
+#hub .wTools output{color:#ffebc4;font:600 12px system-ui;pointer-events:none}
+#hub .wTools [data-view=reset]{border-inline:1px solid #f4dc9b35;border-radius:0}
+#hub .wTools .wExpand{font-size:12px;min-height:36px;padding:0 10px}
+#hub .wTools .wExpand:before{content:"⛶";font:16px system-ui;vertical-align:middle;margin-right:4px}
+#hub .wTools [data-view=expand]{display:none}
+@media(max-width:599px){
+ #hub .wTools:not(.expanded) div button{display:none}
+ #hub .wTools:not(.expanded) [data-view=expand]{display:block}
+ #hub .wTools [data-view=expand]:before{content:"";display:inline-block;vertical-align:middle;width:9px;height:9px;border:1.5px solid #efdcb5;border-radius:50%;margin:0 7px 3px 2px;box-shadow:5px 5px 0 -4px #efdcb5,7px 7px 0 -4px #efdcb5}
+}
+@media(min-width:600px){
+ #hub:has(.wPanel){max-width:none;width:min(100vw, max(940px, 94dvh));height:calc(100dvh - 82px - env(safe-area-inset-bottom))}
+ #hub .wTools button{min-height:38px;min-width:39px}
+ #hub .wTools .wExpand{min-height:40px}
+}
+body:has(.wImmersive){overflow:hidden}
+body:has(.wImmersive) :is(#chatDock128,#anchor95,#bear95,.wTop,.wLegal,.wNames,.wModes,.wBottom){display:none!important}
+#hub .wPanel.wImmersive{position:relative;inset:0;z-index:2147483640;width:100%;height:100dvh;box-sizing:border-box;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border-radius:15px;gap:4px}
+#hub .wImmersive .wResult:not(.wWon){display:none}
+#hub .wImmersive .wWon{align-self:center;width:min(680px,95%);margin-bottom:6px}
+#hub .wImmersive .wExpand{background:#f5d097;color:#201604}
+#hub .wImmersive .wExpand:before{content:"×"}
+
+body #hub:has(.wImmersive){position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;padding:0!important;z-index:2147483640}
+#hub .wImmersive .wWon{font-size:clamp(14px,1.9vw,18px)}
+#hub .wImmersive .wWon button{min-height:38px;font-size:16px}

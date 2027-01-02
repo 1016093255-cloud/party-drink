@@ -743,3 +743,4 @@ body:not(:has(.lmBoard)) .lmFlight{display:none}
 .lmReaction.poop{color:#bada68}
 .lmReaction.like:before{content:'';position:absolute;width:92px;height:92px;border-radius:50%;background:radial-gradient(#fffbc3,#ffb00055 48%,transparent 70%);animation:lmWave .72s both}
 @media(max-height:380px){.lmFlight.lmReaction{scale:.8}}
+#hub .banner:has(.legalTop110):after{top:auto;bottom:14px;transform:rotate(12deg);font-size:46px}

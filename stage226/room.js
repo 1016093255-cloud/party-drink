@@ -113,7 +113,7 @@ el('voiceBtn').onclick=toggleVoice;
 const random=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const load=src=>new Promise((ok,no)=>{let s=document.createElement('script');s.src=src+'?v=238';s.onload=ok;s.onerror=no;document.head.append(s)});
 const getAssets=()=>assets??=Promise.all([load('peer.js'),load('qr.js')]).catch(e=>{assets=null;throw e});
-const previewVersion='243.1';
+const previewVersion='244';
 const url=()=>location.origin+location.pathname+'?v='+previewVersion+(relayKey?'#join='+relayKey:'#room='+code);
 window.openLobby=()=>{
  if(window.welcomePending){window.addEventListener('welcomeaccepted',openLobby,{once:true});return}
@@ -221,6 +221,14 @@ async function startRelay(owner){
       }catch{}
     }
     seq=seq.concat(add).sort(compare);
+    // In Bull, separate seat reveals commute. Keep authority responses ordered.
+    if(!independent&&overlap.every(m=>m.group==='hub')){
+     try{
+      const ops=overlap.map(m=>JSON.parse(m.value));
+      independent=ops.every(o=>o.t==='bull'&&o.r===ops[0].r&&o.x?.seq===ops[0].x.seq&&['flip','opened'].includes(o.x?.op))&&
+       new Set(ops.filter(o=>o.x.op==='opened').map(o=>o.x.i)).size===ops.filter(o=>o.x.op==='opened').length;
+     }catch{}
+    }
     if(!independent)launch();
     else if(ready)for(const m of add)engine.applyMove(m);
     return
@@ -424,7 +432,7 @@ function snapshot(c){
 }
 function launch(){
  let first=!started;started=true;ready=false;if(first&&relayKey)shared.start();engine=null;window.partyConfig={...config,me};
- el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v243.1.html?v='+previewVersion+'#table';
+ el('partyFrame')?.remove();let frame=document.createElement('iframe');frame.id='partyFrame';frame.title='联机游戏';frame.src='./v244.html?v='+previewVersion+'#table';
  document.body.style.overflow='hidden';document.body.append(frame);el('partyBar').hidden=false;draw();lobby.close();bar('同步中…');
 }
 window.tableReady=w=>{

@@ -1,6 +1,6 @@
 (()=>{
 const $=id=>document.getElementById(id),online=!!table,me=table?.me??0,names=table?.names||[],n=names.length,range=k=>Array.from({length:k},(_,i)=>i),ids=range(n),esc=x=>escapeHtml(String(x)),safe=i=>names[i]||'弃权',nm=i=>esc(safe(i)),list=a=>a.map(safe).join('、'),rand=k=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*k),one=a=>a[rand(a.length)],shuffle=a=>{let b=[...a];for(let i=b.length-1;i;i--){let j=rand(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
-const groups=[['热门','人气开场','🎉','#ffca75'],null,['竞技','竞技场','🏁','#75e1da'],['心动','心动深夜局','💗','#ff96c9'],['经典','经典桌游','🎡','#ffc879'],['♠️ 扑克','扑克专区','♠️','#ffda87']];
+const groups=[['热门','人气开场','🎉','#ffca75'],null,['竞技','竞技场','🏁','#75e1da'],null,['经典','经典桌游','🎡','#ffc879'],['♠️ 扑克','扑克专区','♠️','#ffda87']];
 const games={};
 let chatLines=[];
 function ensureChatUI(){
@@ -23,28 +23,13 @@ function showChatLine(name,text){
 }
 for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单独票出卧底则平民赢，平票卧底赢。
 0 bombpass 💣 定时炸弹 2 选一人传递炸弹。限时随机，爆炸时拿着的人输。
-0 speed ⚡ 手速之王 2 各自点准备，变绿后立刻按下。按手机本地反应时间排名，抢跑无效。
-0 likely 👉 谁最有可能 3 选出最符合描述的人。只公布票数，不能投自己。
 0 high 🃏 扑克比大小 2 偷看牌面，可换一次暗牌。A最大，同点并列。
 0 race 🏇 疯狂赛马 2 选一匹马，可以选同一匹。揭晓后一起看比赛。
 2 croc 🐊 鳄鱼拔牙 2 轮流拔牙，拔到坏牙的人中招。
 2 balloon 🎈 气球爆炸 2 每次充气一至三下，气球在谁手里爆掉谁输。
 2 ten ⏱️ 极限十秒 2 按开始，凭感觉十秒后按停。误差最小获胜。
 2 memory 🍓 记忆翻牌 2 轮流翻两张。同图得分继续翻，翻错换人，配完比总分。
-0 drawguess 🎨 你画我猜 2 一人画图，其他人抢答。轮流作画，答对得分。
-0 describeguess 🗣️ 你说我猜 2 一人描述词语，其他人抢答。不能直接说出答案。
-0 quickbuzz ⚡ 抢答王 2 看到题目后抢先按铃，答对得分，答错扣分。
-0 memorymulti 🧠 记忆翻牌多人版 2 轮流翻牌配对，配对成功继续，最后按分数排名。
-3 vote 🫶 匿名投票局 3 轻松、暧昧、深夜三档话题。只公布票数，不能投自己。
-3 duo 👫 默契大考验 2 随机两人回答五题，其他人竞猜每题答案是否一致。
-3 task 🤫 秘密任务 2 偷看后收起，玩其他游戏时暗中完成。回来报完成、指认和揭晓。
-3 match 💘 灵魂匹配 2 各自回答十题，比较两两答案相似度。仅供娱乐。
-3 mail 📬 匿名信箱 2 各寄一封预设短笺。收件人可拒收、私读、公开或猜作者。
-3 pick 🌙 今晚你选谁 2 情境选人，可选择只看票数、双向匹配或自愿公开。
-3 pulse 💓 心动温度计 2 给同一个暧昧瞬间打分，只公布平均温度。
-3 line 🚦 恋爱红线 2 匿名表态，看看全桌能否达成共识。只公布总票数。
-3 mind 🔮 猜透你的心 2 随机一位主角公开答案，其他人猜主角会怎么选。
-3 date 🌃 午夜碰头 2 选个地点秘密赴约，揭晓各地点的人数，看看谁落单。
+5 niuniu 🐮 斗牛（牛牛） 2 真人坐庄，凑十亮牛。
 5 holdem ♠ 德州扑克 2 两张底牌配五张公共牌，比最佳五张。
 5 maida 🎲 买大买小 2 闲家选大小或围骰及酒量，庄家摇盅开骰。
 5 yuxiexie 🦀 鱼虾蟹 2 闲家各选一个图案，庄家开盅逐家结算。
@@ -59,11 +44,8 @@ for(let line of `0 spy 🕵️ 谁是卧底 4 各自看词，轮流描述。单�
 5 chain 🔗 扑克接龙 2 从指定牌开始，同花色向两侧接牌，其他花色可从相同点数开始。无牌自动跳过，先出完获胜。
 5 pyramid 🔺 死亡金字塔 2 从底层向上翻15张牌，手牌有同点数就按游戏规则计分。
 4 wheel 🎡 喝酒大转盘 1 自定义转盘
-4 kings 🃏 国王扑克牌 1 抽牌看规则
 4 cards 💬 真心话大冒险 1 153张题卡
 4 bomb 💣 数字炸弹 1 猜数字缩范围
-4 gate 🥅 射龙门 1 两张牌之间
-4 niuniu 🐮 斗牛 1 五张牌比大小
 4 scoreboard 🏆 记分榜 1 查看战绩`.split('\n')){
  let [g,id,icon,title,m,rule]=line.split(' ');games[id]={group:+g,id,icon,title,min:+m,rule}
 }
@@ -439,7 +421,7 @@ function home(){
  document.body.classList.add('home95');
  let g=groups[cat];hub.style.setProperty('--tint',g[3]);
  let a=Object.values(games).filter(x=>x.group===cat);
- hub.innerHTML='<div class="rail">'+[0,5,2,3,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><p class="legal110 legalTop110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p><strong>'+((online?n+' 人已入座':'今晚喝点啥')+' · '+gameCount+' 款游戏')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.id==='longmen'?'3 或 4 人':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div><p class="legal110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p>';
+ hub.innerHTML='<div class="rail">'+[0,5,2,4].map(i=>button('cat',groups[i][0],i,i===cat?'chosen':'')).join('')+'</div><div class="banner" data-icon="'+g[2]+'"><p class="legal110 legalTop110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p><strong>'+((online?n+' 人已入座':'今晚喝点啥')+' · '+gameCount+' 款游戏 · 4 分类')+'</strong><h2>'+g[1]+'</h2>'+help(cat===4?'单机或联机都能玩':online?'选择游戏，全桌同步':'和朋友一起玩 · 先进入联机大厅')+'</div>'+(task?button('task','🤫 查看秘密任务'):'')+(round&&!round.done&&round!==task?button('return','继续 · '+games[round.id].title):'')+'<div class="tiles">'+a.map(x=>'<button class="tile" data-do="pick" data-v="'+x.id+'"><small>'+(x.group===4?'经典':x.id==='longmen'?'3 或 4 人':x.min+'–10 人')+'</small><span>'+x.icon+'</span><b>'+x.title+'</b>'+help(x.rule.split(/[。，]/)[0])+'</button>').join('')+'</div><div class="foot">刘俊熙 制作 9.0版本</div><p class="legal110">本游戏仅供朋友娱乐，严禁赌博。饮酒自愿，拒绝劝酒，酒后严禁驾车。</p>';
  if(cat===0){
  const classics=Object.values(games).filter(g=>g.group===4&&g.id!=='scoreboard');
  hub.querySelector('.rail').insertAdjacentHTML('afterend','<div class="sub"><b>经典游戏</b>'+button('pick','🏆 记分榜','scoreboard','tiny')+'</div><div class="quick91">'+classics.map(g=>button('pick',g.icon+' '+g.title,g.id,'quickGame')).join('')+'</div>')
@@ -448,6 +430,13 @@ function home(){
 }
 function lobby(){document.body.classList.add('hubMode');if(!online)$('online').style.display='block';view='';preview='';home()}
 
+const bull=Bull244({hub,online,me,nm,send,read,seal,shuffle,credit101,at:i=>atTable236(i),chair:r=>chair(r),current:()=>round,show:r=>view===r.uid&&round===r,choose:r=>chooseChair(r)});
+function enterBull(){
+ document.body.classList.add('hubMode');
+ if(round?.id==='niuniu'){view=round.uid;render();return}
+ if(online)return begin('niuniu');
+ round=bull.offline();view=round.uid;document.body.classList.add('hubMode');render()
+}
 function enterWheel243(){
  if(online){
   if(n>5)return showToast('喝酒大转盘最多 5 人联机，请换小房间或单机轮流玩');
@@ -458,7 +447,8 @@ function enterWheel243(){
  document.body.classList.remove('home95');document.body.classList.add('hubMode');view='';preview='';Wheel243.open(hub,null,{me,nm,send})
 }
 function classic(){document.body.classList.remove('home95');requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));document.body.classList.remove('hubMode');view='';preview='';if(!online)$('online').style.display='none'}
-back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',e.dataset.tab==='wheel'?enterWheel243:classic));
+for(const b of document.querySelectorAll('[data-tab=kings],[data-tab=gate]')){b.disabled=true;b.remove()}
+back.onclick=lobby;document.querySelectorAll('[data-tab]').forEach(e=>e.addEventListener('click',e.dataset.tab==='wheel'?enterWheel243:e.dataset.tab==='niuniu'?enterBull:classic));
 let poker;
 function cards97(){return poker??=window.makePoker97({me,safe,nm,esc,range,one,shuffle,send,button,help,present,render})}
 function details(id){
@@ -488,7 +478,7 @@ const present=i=>parent.partyPresent?.(i)??true;
 const nextSeat=(seats,i)=>seats[(seats.indexOf(i)+1)%seats.length];
 const turns=['balloon','memory','croc','wire','bombpass'];
 // A settlement keeps its original dealer. Only the next deal follows the transfer.
-const hasChair=r=>!!r?.p&&(['maida','yuxiexie','sangong','holdem','golden'].includes(r.id)||r.id==='twentyone'&&r.p.opts.house===0);
+const hasChair=r=>!!r?.p&&(r.id==='niuniu'&&!r.mode?.all||['maida','yuxiexie','sangong','holdem','golden'].includes(r.id)||r.id==='twentyone'&&r.p.opts.house===0);
 window.chairTable236=()=>hasChair(round);
 const dealtBy=r=>r.id==='holdem'?r.p.dealer:r.p.bank;
 const chair=r=>r.nextChair??dealtBy(r);
@@ -521,12 +511,12 @@ function handoffBar(r){
  }
 }
 function chooseChair(r){
- if(!r.done||chair(r)!==me)return;
+ if(!r.done||chair(r)!==me&&!r.local244)return;
  const picker=document.createElement('dialog');
  picker.className='dealerPicker chairPicker';
  picker.refresh=()=>{
   const choices=r.seats.filter(i=>eligible236(r,i));
-  picker.innerHTML='<strong>选择新庄家</strong><div>'+choices.map(i=>'<button value="'+i+'">'+nm(i)+'</button>').join('')+'</div>'+
+  picker.innerHTML='<strong>选择新庄家</strong><div>'+choices.map(i=>'<button value="'+i+'">'+(r.local244?bull.name(r,i):nm(i))+'</button>').join('')+'</div>'+
    (choices.length?'':help('暂无其他在线玩家'))+'<button>取消</button>'
  };
  picker.refresh();
@@ -536,9 +526,10 @@ function chooseChair(r){
   const item=e.target.closest('button');
   if(!item)return;
   picker.close();
-  if(!item.value||round!==r||chair(r)!==me)return;
+  if(!item.value||round!==r||chair(r)!==me&&!r.local244)return;
   const to=Number(item.value);
   if(!eligible236(r,to))return showToast('玩家已离线，请重新选择');
+  if(r.local244)return transfer236(r,chair(r),{to,rev:r.chairRev||0});
   send('chair236',{to,rev:r.chairRev||0},r)
  };
  picker.showModal()
@@ -549,6 +540,7 @@ function transfer236(r,i,x){
  if(i!==chair(r)&&!(x.recover&&i===0&&x.to===0))return;
  r.nextChair=x.to;r.chairRev=x.rev+1;
  document.querySelector('.chairPicker')?.close();
+ if(r.id==='niuniu'){bull.bell();if(view===r.uid||me===x.to){view=r.uid;render()}return}
  if(view===r.uid){handoffBar(r);refreshAway()}
  else if(me===x.to){view=r.uid;preview='';render()}
 }
@@ -572,7 +564,7 @@ async function begin(id,mode=0,old=null,restart=false,forcedDealer=null){
  let r={id,mode,uid:crypto.randomUUID(),dealer:id==='maida'?(forcedDealer??old?.p?.bank??old?.dealer??me):(forcedDealer??me),seats,alive:id==="lies"?seats:old?.alive||seats,turn:one(seats),answers:{},used:[],phase:0,score:ids.map(()=>0),log:''};
  if(games[id].group<4)r.cfg100=config100(id);
  if(follow)r.chairTicket={uid:round.uid,rev:round.chairRev||0};
- if(games[id].group===5)cards97().start(r);
+ if(id==='niuniu'){r.p={bank:me};r.done=true;r.seq=0}else if(games[id].group===5)cards97().start(r);
  if(id==='likely')r.q=one(arr('谁最有可能突然辞职去旅行？|谁最可能追剧到天亮？|谁最可能走错婚礼现场？|谁最可能成为网红？|谁最可能带大家去吃夜宵？|谁最可能在荒岛上活到最后？|谁最可能开一家小店？|谁最可能忘记自己生日？'));
  if(id==='vote')r.q=one(arr(['谁最会偷偷攒钱？|谁最会选餐厅？|谁最能和陌生人聊起来？|谁最会拍照？|谁最擅长救场？','谁笑起来最让人心动？|谁最擅长制造惊喜？|谁最容易被表白？|谁最懂浪漫？','谁最能藏住心事？|谁最容易旧情复燃？|谁最可能写过没寄出的信？|谁最会假装不在乎？|谁最可能把心动说成玩笑？|谁最可能偷偷喜欢朋友很久？|谁最可能在散场后单独约人？|谁最可能先说喜欢又撤回？'][mode]));
  if(id==='pick')r.q=one(arr('一起去海边看日出，你选谁？|谁是最好的双人旅行搭子？|谁适合陪你听一场演唱会？|如果要搭档出演爱情电影，你选谁？|你想和谁交换一天生活？|一起开咖啡馆，你选谁？|散场想多走一站，你想和谁同行？|如果今晚要拍一张情侣照，你选谁？|谁说一句想你最容易让你失眠？|假装情侣一天，你选谁？'));
@@ -723,6 +715,12 @@ function receive({value,seat:i}){
  if(r?.id==='wheel'&&uid===r.uid&&['wAsk','wPlay','lmGift'].includes(t)){
   Wheel243.receive(r,i,t,x,{me,send,credit:credit101});return
  }
+ if(r?.id==='niuniu'&&uid===r.uid&&t!=='new'){
+  if(t==='chair236'){transfer236(r,i,x);return}
+  if(t==='lmGift')TablePlayers.gift(r,i,x);
+  else if(t==='bull')bull.receive(r,i,x);
+  return
+ }
  if(t==='chair236'){if(r&&uid===r.uid)transfer236(r,i,x);return}
  if(t==='new'&& !Object.prototype.hasOwnProperty.call(games,x.id)){round=null;lobby();showToast('该游戏已下线，请返回大厅');return}
  if(t==='new'&&games[x.id]&&x.dealer===i){
@@ -730,7 +728,7 @@ function receive({value,seat:i}){
    if(r?.id===x.id&&r.done&&hasChair(r)&&(!x.chairTicket||i!==chair(r)))return;
    if(hasChair(x)&&(!x.seats.includes(i)||dealtBy(x)!==i))return;
    document.querySelector('.chairPicker')?.close();
-   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='wheel')Wheel243.init(r);if(x.id==='bombpass'&&x.start)Pass242.init(r,{me,present,send,current:()=>round===r});if(x.id==='memory'&&x.mm241)Memory241.init(x);if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p)cards97().remember(x);if(x.id==='task')task=r
+   if(games[x.id].group<4)x.cfg100=config100(x.id);x.seats??=ids;r=round=x;if(x.id==='niuniu'){if(!x.p)return;bull.init(r)}if(x.id==='wheel')Wheel243.init(r);if(x.id==='bombpass'&&x.start)Pass242.init(r,{me,present,send,current:()=>round===r});if(x.id==='memory'&&x.mm241)Memory241.init(x);if(x.id==='shuiyu')cards97().fish().remember(x.p);else if(x.p&&x.id!=='niuniu')cards97().remember(x);if(x.id==='task')task=r
  }else if(t==='restore'&&task?.uid===uid){round=r=task}
  else{
  if(t==='lmGift'&&r?.id==='bombpass'&&uid===r.uid){TablePlayers.gift(r,i,x);return}
@@ -787,7 +785,7 @@ function receive({value,seat:i}){
  if(t==='syncEnd'&&i===r.dealer){r.done=true;r.out=x.out||x;r.cups=r.id==='king'?[x.who]:[]}
  }
  if(r?.done&&(r.id==='sangong'||r.id==='twentyone'||r.id==='golden')&&board101.open)board101.close();
- if(r?.done)post101(r);
+ if(r?.done&&r.id!=='niuniu')post101(r);
  if(guide.open&&(t==='new'||t==='restore'||r.done))guide.close();
  if(t==='new'||t==='restore'){document.documentElement.scrollTop=0;secret='';privateMode=false;draft=[];mailbox=[];letterText='';startedAt=0;clearTimeout(timeout);clearInterval(timer)}
  if(t==='new'||t==='restore'||view===r.uid){
@@ -830,6 +828,7 @@ function burst(id){
 
 function refreshAway(){
  const r=round,box=$('away96');
+ if(r?.id==='niuniu')return bull.away(r);
  if(!box||!r||view!==r.uid)return;
  const here=hasChair(r)&&r.done?atTable236:present;
  const missing=r.seats.filter(i=>!here(i));
@@ -861,9 +860,10 @@ function render(){
  let h='<div class="sub">'+button('home','‹ 大厅','','tiny')+'<strong>'+nm(r.dealer)+' 发起</strong>'+tourButton(id)+'</div><h2>'+g.icon+' '+g.title+'</h2>'+help(g.rule)+(r.cfg100?help('🥂 '+summary100(id,r.cfg100)+' · 自愿参与，可换水或跳过'):drinkRule(id));
  h+='<div id="away96"></div>';
  queueMicrotask(refreshAway);
- if(!r.done&&!ids.includes(me)){
+ if(id!=='niuniu'&&!r.done&&!ids.includes(me)){
    hub.innerHTML=h+txt('本局开始时你暂离了，正在观战。下一局自动入座。')+help(ids.length+' 人正在游戏')+button('home','回到大厅');return
  }
+ if(id==='niuniu')return bull.render(r);
  if(id==='wheel'){Wheel243.open(hub,r,{me,nm,send});return}
  if(id==='bombpass'&&r.start){
    const header=h.slice(0,h.indexOf('<h2>'))+'<h2>定时炸弹</h2>'+help(Pass242.subtitle(r.mode))+'<div id="away96"></div>';
@@ -1009,6 +1009,7 @@ hub.onclick=async e=>{
    return
   }
   if(op==='chairChange')return chooseChair(r);
+  if(op==='again'&&r.id==='niuniu')return;
   if(op==='again')return me===chair(r)&&begin(r.id,r.mode,r,true,me);
   if(op==='restart96')return
  }
@@ -1027,6 +1028,7 @@ hub.onclick=async e=>{
  if(op==='pick'){document.documentElement.scrollTop=0;
   let g=games[v];if(!g)return showToast('该游戏已下线，请返回大厅');if(v==='scoreboard'&&online){board101.showModal();window.update101();return}
   if(v==='wheel')return enterWheel243();
+  if(v==='niuniu')return enterBull();
   if(g.group===4){
    if(!online)classic();
    document.querySelector('[data-tab="'+v+'"]').click();return
